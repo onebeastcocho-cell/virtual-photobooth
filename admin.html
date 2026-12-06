@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Virtual Photobooth — Admin Dashboard</title>
-  <title>Virtual Event Photobooth</title>
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <link rel="apple-touch-icon" href="logo.jpg" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="config.js"></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
@@ -31,8 +31,11 @@
       padding: 9px 13px; border: none; border-radius: 8px; font-weight: 700;
       cursor: pointer; font-size: 0.85rem;
     }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: #3b82f6; color: #fff; }
     .btn-green { background: #10b981; color: #fff; }
+    .btn-teal { background: #0d9488; color: #fff; }
+    .btn-indigo { background: #6366f1; color: #fff; }
     .btn-gold { background: #f5c542; color: #0f172a; }
     .btn-purple { background: #8b5cf6; color: #fff; }
     .btn-danger { background: #ef4444; color: #fff; }
@@ -41,6 +44,9 @@
     .stat-box { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px; }
     .stat-num { font-size: 1.6rem; font-weight: 800; color: #f5c542; }
     .event-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .link-line { font-size: 0.82rem; color: #94a3b8; margin-top: 3px; word-break: break-all; }
+    .link-line a { color: #60a5fa; text-decoration: none; }
+    .link-line a:hover { text-decoration: underline; }
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; display: inline-block; }
     .badge-active { background: #065f46; color: #6ee7b7; }
     .badge-paused { background: #7f1d1d; color: #fca5a5; }
@@ -56,18 +62,12 @@
       padding: 8px; width: 160px; text-align: center; font-size: 0.78rem;
       display: flex; flex-direction: column; justify-content: space-between;
     }
-    .frame-chip img {
-      width: 100%; height: 120px; object-fit: contain;
-      background: #1e293b; border-radius: 6px;
-    }
+    .frame-chip img { width: 100%; height: 120px; object-fit: contain; background: #1e293b; border-radius: 6px; }
     .sticker-chip {
       background: #0f172a; border: 1px solid #334155; border-radius: 10px;
       padding: 8px; width: 112px; text-align: center; font-size: 0.74rem;
     }
-    .sticker-chip img {
-      width: 100%; height: 74px; object-fit: contain;
-      background: #1e293b; border-radius: 6px; padding: 4px;
-    }
+    .sticker-chip img { width: 100%; height: 74px; object-fit: contain; background: #1e293b; border-radius: 6px; padding: 4px; }
     .chip-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
     .chip-actions button { padding: 5px 6px; font-size: 0.72rem; }
     .upload-box {
@@ -78,9 +78,7 @@
       margin-top: 10px; padding: 12px; background: #0f172a; border-radius: 10px;
       display: grid; grid-template-columns: 1.2fr 1.4fr auto; gap: 8px; align-items: center;
     }
-    @media (max-width: 780px) {
-      .upload-box, .sticker-upload-box { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 780px) { .upload-box, .sticker-upload-box { grid-template-columns: 1fr; } }
     .hidden { display: none !important; }
     .msg { color: #f5c542; font-size: 0.85rem; margin-top: 8px; }
 
@@ -93,17 +91,9 @@
       padding: 18px; width: 100%; max-width: 440px; max-height: 85vh; overflow-y: auto;
     }
     .modal-wide { max-width: 760px; }
-    .wall-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 10px; margin-top: 12px;
-    }
-    .wall-item {
-      background: #0f172a; border: 1px solid #334155; border-radius: 10px;
-      padding: 8px; text-align: center;
-    }
-    .wall-item img {
-      width: 100%; height: 150px; object-fit: contain; border-radius: 6px; background: #1e293b;
-    }
+    .wall-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+    .wall-item { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 8px; text-align: center; }
+    .wall-item img { width: 100%; height: 150px; object-fit: contain; border-radius: 6px; background: #1e293b; }
   </style>
 </head>
 <body>
@@ -126,59 +116,29 @@
       <div class="top-bar">
         <div>
           <h1 style="margin:0;">Photobooth SaaS Admin</h1>
-          <small style="color:#94a3b8;">Manage events, frames, custom PNG stickers, QR codes &amp; Live Walls</small>
+          <small style="color:#94a3b8;">Manage events, frames, stickers, Public Galleries, Client ZIP backups &amp; cloud storage</small>
         </div>
         <button id="logoutBtn" class="btn-ghost">Sign Out</button>
       </div>
 
       <div class="stats">
-        <div class="stat-box">
-          <div style="font-size:0.8rem;color:#94a3b8;">Total Events</div>
-          <div id="statEvents" class="stat-num">0</div>
-        </div>
-        <div class="stat-box">
-          <div style="font-size:0.8rem;color:#94a3b8;">Active Events</div>
-          <div id="statActive" class="stat-num">0</div>
-        </div>
-        <div class="stat-box">
-          <div style="font-size:0.8rem;color:#94a3b8;">Total Guest Exports</div>
-          <div id="statDownloads" class="stat-num">0</div>
-        </div>
+        <div class="stat-box"><div style="font-size:0.8rem;color:#94a3b8;">Total Events</div><div id="statEvents" class="stat-num">0</div></div>
+        <div class="stat-box"><div style="font-size:0.8rem;color:#94a3b8;">Active Events</div><div id="statActive" class="stat-num">0</div></div>
+        <div class="stat-box"><div style="font-size:0.8rem;color:#94a3b8;">Total Guest Exports</div><div id="statDownloads" class="stat-num">0</div></div>
       </div>
 
       <div class="card">
         <h3>+ Create New Client Event</h3>
         <form id="createEventForm">
           <div class="grid-2">
-            <div>
-              <label>Event Link Slug (no spaces)</label>
-              <input id="evSlug" required placeholder="e.g. ana-marco-wedding" />
-            </div>
-            <div>
-              <label>Event Title</label>
-              <input id="evTitle" required placeholder="e.g. Ana & Marco Wedding" />
-            </div>
-            <div>
-              <label>Subtitle / Instructions</label>
-              <input id="evSubtitle" value="Snap or upload a photo, add stickers, then save or share!" />
-            </div>
-            <div>
-              <label>Guest Download Limit (0 = Unlimited)</label>
-              <input id="evLimit" type="number" min="0" value="0" />
-            </div>
-            <div>
-              <label>Expiration Date</label>
-              <input id="evExpiry" type="date" />
-            </div>
+            <div><label>Event Link Slug (no spaces)</label><input id="evSlug" required placeholder="e.g. ana-marco-wedding" /></div>
+            <div><label>Event Title</label><input id="evTitle" required placeholder="e.g. Ana & Marco Wedding" /></div>
+            <div><label>Subtitle / Instructions</label><input id="evSubtitle" value="Snap or upload a photo, add stickers, then save or share!" /></div>
+            <div><label>Guest Download Limit (0 = Unlimited)</label><input id="evLimit" type="number" min="0" value="0" /></div>
+            <div><label>Expiration Date</label><input id="evExpiry" type="date" /></div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-              <div>
-                <label>Theme Color</label>
-                <input id="evTheme" type="color" value="#1e3a5f" />
-              </div>
-              <div>
-                <label>Accent Color</label>
-                <input id="evAccent" type="color" value="#f5c542" />
-              </div>
+              <div><label>Theme Color</label><input id="evTheme" type="color" value="#1e3a5f" /></div>
+              <div><label>Accent Color</label><input id="evAccent" type="color" value="#f5c542" /></div>
             </div>
           </div>
           <div style="margin-top:12px;">
@@ -188,7 +148,7 @@
           <div style="margin-top:10px;">
             <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
               <input id="evWallEnabled" type="checkbox" checked style="width:auto;" />
-              Enable Live Projector Photo Wall (Premium Upsell)
+              Enable Live Projector Photo Wall &amp; Public Gallery
             </label>
           </div>
           <div style="margin-top:14px;">
@@ -207,10 +167,7 @@
     <div class="modal-card">
       <h3>Edit Frame Settings</h3>
       <input type="hidden" id="editFrameId" />
-      <div style="margin-bottom:12px;">
-        <label>Frame Name (shown on guest tabs)</label>
-        <input type="text" id="editFrameName" placeholder="e.g. Classic Night or White Christmas" />
-      </div>
+      <div style="margin-bottom:12px;"><label>Frame Name</label><input type="text" id="editFrameName" /></div>
       <div style="margin-bottom:12px;">
         <label>Frame Size / Aspect Ratio</label>
         <select id="editFrameRatio">
@@ -220,8 +177,7 @@
       </div>
       <div style="margin-bottom:16px;">
         <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
-          <input type="checkbox" id="editFrameAnim" style="width:auto;" />
-          Animated Snow &amp; Sparkles ❄️
+          <input type="checkbox" id="editFrameAnim" style="width:auto;" /> Animated Snow &amp; Sparkles ❄️
         </label>
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
@@ -231,14 +187,14 @@
     </div>
   </div>
 
-  <!-- Live Wall Moderation Modal -->
+  <!-- Live Wall / Gallery Moderation Modal -->
   <div id="wallModal" class="modal hidden">
     <div class="modal-card modal-wide">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 id="wallModalTitle" style="margin:0;">Live Wall Photos</h3>
+        <h3 id="wallModalTitle" style="margin:0;">Live Wall &amp; Gallery Photos</h3>
         <button type="button" class="btn-ghost" onclick="closeWallModal()">Close</button>
       </div>
-      <small style="color:#94a3b8;">Removing a photo here immediately removes it from the venue projector screen.</small>
+      <small style="color:#94a3b8;">Removing a photo here immediately removes it from the projector, public gallery, and Supabase Storage.</small>
       <div id="wallPhotosGrid" class="wall-grid"></div>
     </div>
   </div>
@@ -252,12 +208,43 @@
     const createMsg = document.getElementById('createMsg');
     const eventsContainer = document.getElementById('eventsContainer');
 
+    let eventLookup = {};
     let frameLookup = {};
+    let stickerLookup = {};
+    let wallPhotoLookup = {};
 
     function esc(str) {
       return String(str || '').replace(/[&<>"']/g, (m) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
+    }
+
+    function safeFilePart(str, fallback = 'item') {
+      const cleaned = String(str || '').trim().replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '');
+      return cleaned.slice(0, 40) || fallback;
+    }
+
+    function getFileExt(url, fallback = 'png') {
+      const clean = String(url || '').split('?')[0];
+      const match = clean.match(/\.([a-zA-Z0-9]{2,5})$/);
+      return match ? match[1].toLowerCase() : fallback;
+    }
+
+    function extractStoragePath(publicUrl, bucket) {
+      if (!publicUrl) return null;
+      const marker = `/storage/v1/object/public/${bucket}/`;
+      const idx = publicUrl.indexOf(marker);
+      if (idx === -1) return null;
+      return decodeURIComponent(publicUrl.slice(idx + marker.length).split('?')[0]);
+    }
+
+    async function removeStorageFiles(bucket, urls) {
+      const paths = urls.map((u) => extractStoragePath(u, bucket)).filter(Boolean);
+      if (!paths.length) return;
+      for (let i = 0; i < paths.length; i += 100) {
+        const { error } = await db.storage.from(bucket).remove(paths.slice(i, i + 100));
+        if (error) console.warn(`Storage cleanup warning (${bucket}):`, error.message);
+      }
     }
 
     function getBoothBaseUrl() {
@@ -326,7 +313,6 @@
         return;
       }
 
-      // Load custom stickers separately so dashboard never breaks if SQL hasn't been run yet
       let stickersByEvent = {};
       try {
         const { data: allStickers } = await db.from('event_stickers').select('*').order('created_at', { ascending: true });
@@ -340,7 +326,10 @@
       document.getElementById('statActive').textContent = events.filter(e => e.is_active).length;
       document.getElementById('statDownloads').textContent = events.reduce((s, e) => s + (e.download_count || 0), 0);
 
+      eventLookup = {};
       frameLookup = {};
+      stickerLookup = {};
+
       if (!events.length) {
         eventsContainer.innerHTML = `<div class="card">No client events yet. Create your first event above!</div>`;
         return;
@@ -349,21 +338,30 @@
       const baseUrl = getBoothBaseUrl();
       eventsContainer.innerHTML = events.map((ev) => {
         const eventUrl = `${baseUrl}?event=${encodeURIComponent(ev.slug)}`;
+        const galleryUrl = `${baseUrl}gallery.html?event=${encodeURIComponent(ev.slug)}`;
         const wallUrl = `${baseUrl}wall.html?event=${encodeURIComponent(ev.slug)}`;
         const limitText = ev.max_downloads > 0 ? `${ev.download_count} / ${ev.max_downloads}` : `${ev.download_count} / Unlimited`;
         const frames = (ev.event_frames || []).sort((a, b) => (a.sort_order - b.sort_order) || a.created_at.localeCompare(b.created_at));
         const stickers = stickersByEvent[ev.id] || [];
+
+        eventLookup[ev.id] = { ...ev, frames, stickers };
         frames.forEach(f => { frameLookup[f.id] = f; });
+        stickers.forEach(s => { stickerLookup[s.id] = s; });
 
         return `
           <div class="card">
             <div class="event-header">
               <div>
                 <h3 style="margin-bottom:4px;">${esc(ev.title)}</h3>
-                <div style="font-size:0.82rem;color:#94a3b8;">
-                  Booth: <a href="${eventUrl}" target="_blank" style="color:#60a5fa;">${eventUrl}</a>
+                <div class="link-line">
+                  <strong>Photobooth:</strong> <a href="${eventUrl}" target="_blank">${eventUrl}</a>
                 </div>
-                <div style="font-size:0.82rem;color:#cbd5e1;margin-top:4px;">
+                <div class="link-<strong>Photobooth:</strong> <a href="${eventUrl}" target="_blank">${eventUrl}</a>
+                </div>
+                <div class="link-line">
+                  <strong>Public Gallery:</strong> <a href="${galleryUrl}" target="_blank">${galleryUrl}</a>
+                </div>
+                <div style="font-size:0.82rem;color:#cbd5e1;margin-top:6px;">
                   Exports: <strong>${limitText}</strong> &nbsp;|&nbsp;
                   Expires: <strong>${ev.expires_at || 'Never'}</strong> &nbsp;|&nbsp;
                   Live Wall: <strong>${ev.wall_enabled !== false ? 'ON' : 'OFF'}</strong>
@@ -375,10 +373,15 @@
             </div>
 
             <div class="btn-row">
-              <button class="btn-primary" onclick="copyLink('${eventUrl}')">Copy Booth Link</button>
+              <button class="btn-green" onclick="window.open('${eventUrl}', '_blank')">📸 Open Photobooth</button>
+              <button class="btn-primary" onclick="copyLink('${eventUrl}', 'Photobooth link')">Copy Booth Link</button>
+              <button class="btn-indigo" onclick="window.open('${galleryUrl}', '_blank')">🖼️ Open Public Gallery</button>
+              <button class="btn-ghost" onclick="copyLink('${galleryUrl}', 'Public Gallery link')">Copy Gallery Link</button>
               <button class="btn-gold" onclick="downloadQR('${eventUrl}', '${esc(ev.slug)}')">Download QR</button>
               <button class="btn-purple" onclick="window.open('${wallUrl}', '_blank')">📺 Open Projector Wall</button>
-              <button class="btn-ghost" onclick="openWallModeration('${ev.id}', '${esc(ev.title)}')">Manage Wall Photos</button>
+              <button class="btn-ghost" onclick="copyLink('${wallUrl}', 'Projector Wall link')">Copy Wall Link</button>
+              <button class="btn-teal" id="zipBtn-${ev.id}" onclick="exportClientZip('${ev.id}')">📦 Download Client ZIP</button>
+              <button class="btn-ghost" onclick="openWallModeration('${ev.id}')">Manage Wall Photos</button>
               <button class="btn-ghost" onclick="toggleWall('${ev.id}', ${ev.wall_enabled !== false})">
                 ${ev.wall_enabled !== false ? 'Disable Wall' : 'Enable Wall'}
               </button>
@@ -386,7 +389,7 @@
                 ${ev.is_active ? 'Pause' : 'Activate'}
               </button>
               <button class="btn-ghost" onclick="editLimit('${ev.id}', ${ev.max_downloads})">Edit Limit</button>
-              <button class="btn-danger" onclick="deleteEvent('${ev.id}', '${esc(ev.title)}')">Delete</button>
+              <button class="btn-danger" id="delBtn-${ev.id}" onclick="deleteEvent('${ev.id}')">🗑️ Delete &amp; Wipe Files</button>
             </div>
 
             <div class="sub-heading">Event Frames</div>
@@ -440,7 +443,160 @@
       }).join('');
     }
 
-    // Frame Rename / Edit Modal
+    async function fetchCorsBlob(url) {
+      const sep = url.includes('?') ? '&' : '?';
+      const res = await fetch(`${url}${sep}dl=1`, { mode: 'cors' });
+      if (!res.ok) throw new Error('Failed to fetch ' + url);
+      return await res.blob();
+    }
+
+    window.exportClientZip = async (eventId) => {
+      const ev = eventLookup[eventId];
+      if (!ev) return;
+      const btn = document.getElementById(`zipBtn-${eventId}`);
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ Gathering files...';
+
+      try {
+        const { data: wallPhotos, error: wpErr } = await db
+          .from('wall_photos')
+          .select('*')
+          .eq('event_id', eventId)
+          .order('created_at', { ascending: true });
+        if (wpErr) throw wpErr;
+
+        const photos = wallPhotos || [];
+        const frames = ev.frames || [];
+        const stickers = ev.stickers || [];
+        const totalFiles = photos.length + frames.length + stickers.length;
+
+        const zip = new JSZip();
+        const root = zip.folder(`${ev.slug}-client-copy`);
+        let done = 0;
+
+        if (photos.length) {
+          const photoFolder = root.folder('01_Guest_Photos');
+          for (let i = 0; i < photos.length; i++) {
+            const p = photos[i];
+            done++;
+            btn.textContent = `📦 Zipping (${done}/${totalFiles})...`;
+            try {
+              const blob = await fetchCorsBlob(p.image_url);
+              const num = String(i + 1).padStart(3, '0');
+              const label = p.guest_name ? `_${safeFilePart(p.guest_name)}` : '';
+              photoFolder.file(`${num}${label}.${getFileExt(p.image_url, 'jpg')}`, blob);
+            } catch {}
+          }
+        }
+
+        if (frames.length) {
+          const frameFolder = root.folder('02_Event_Frames');
+          for (let i = 0; i < frames.length; i++) {
+            const f = frames[i];
+            done++;
+            btn.textContent = `📦 Zipping (${done}/${totalFiles})...`;
+            try {
+              const blob = await fetchCorsBlob(f.image_url);
+              frameFolder.file(`${i + 1}_${safeFilePart(f.name, 'frame')}.${getFileExt(f.image_url, 'png')}`, blob);
+            } catch {}
+          }
+        }
+
+        if (stickers.length) {
+          const stickerFolder = root.folder('03_Event_Stickers');
+          for (let i = 0; i < stickers.length; i++) {
+            const s = stickers[i];
+            done++;
+            btn.textContent = `📦 Zipping (${done}/${totalFiles})...`;
+            try {
+              const blob = await fetchCorsBlob(s.image_url);
+              stickerFolder.file(`${i + 1}_${safeFilePart(s.name, 'sticker')}.${getFileExt(s.image_url, 'png')}`, blob);
+            } catch {}
+          }
+        }
+
+        const summaryLines = [
+          `EVENT ARCHIVE — CLIENT COPY`,
+          `====================================`,
+          `Event Title: ${ev.title}`,
+          `Event Slug: ${ev.slug}`,
+          `Total Guest Exports Recorded: ${ev.download_count || 0}`,
+          `Archived Guest Photos: ${photos.length}`,
+          `Event Frames Included: ${frames.length}`,
+          `Custom Stickers Included: ${stickers.length}`,
+          `Exported On: ${new Date().toLocaleString()}`,
+          `Powered by: ${typeof BRAND_NAME !== 'undefined' ? BRAND_NAME : 'Virtual Photobooth'}`,
+          ``,
+          `GUEST SHOUTOUTS / MESSAGES:`,
+          ...(photos.length
+            ? photos.map((p, i) => `${String(i + 1).padStart(3, '0')}. ${p.guest_name || '(No message)'} [${new Date(p.created_at).toLocaleString()}]`)
+            : ['(No Live Wall / Gallery photos recorded for this event)'])
+        ];
+        root.file('Event_Summary.txt', summaryLines.join('\n'));
+
+        btn.textContent = '⏳ Packaging ZIP...';
+        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(zipBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${ev.slug}-client-copy.zip`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+
+        alert(`Client ZIP downloaded (${photos.length} guest photos, ${frames.length} frames, ${stickers.length} stickers).`);
+      } catch (err) {
+        alert('Could not create Client ZIP: ' + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    };
+
+    window.deleteEvent = async (eventId) => {
+      const ev = eventLookup[eventId];
+      if (!ev) return;
+
+      if (!confirm(
+        `PERMANENTLY DELETE "${ev.title}"?\n\n` +
+        `This deletes the event AND wipes all its Frames, Stickers, and Live Wall photos from Supabase Storage.\n\n` +
+        `Tip: Click "📦 Download Client ZIP" first if you need a USB or Google Drive backup!`
+      )) return;
+
+      const btn = document.getElementById(`delBtn-${eventId}`);
+      if (btn) { btn.disabled = true; btn.textContent = 'Wiping files...'; }
+
+      try {
+        const { data: wallPhotos } = await db.from('wall_photos').select('image_url').eq('event_id', eventId);
+        await removeStorageFiles('frames', [...(ev.frames || []).map(f => f.image_url), ...(ev.stickers || []).map(s => s.image_url)]);
+        await removeStorageFiles('wall_photos', (wallPhotos || []).map(p => p.image_url));
+        const { error } = await db.from('events').delete().eq('id', eventId);
+        if (error) throw error;
+        loadEvents();
+      } catch (err) {
+        alert('Delete failed: ' + (err.message || err));
+        if (btn) { btn.disabled = false; btn.textContent = '🗑️ Delete & Wipe Files'; }
+      }
+    };
+
+    window.deleteFrame = async (frameId) => {
+      const f = frameLookup[frameId];
+      if (!confirm('Remove this frame and delete its PNG from cloud storage?')) return;
+      if (f?.image_url) await removeStorageFiles('frames', [f.image_url]);
+      await db.from('event_frames').delete().eq('id', frameId);
+      loadEvents();
+    };
+
+    window.deleteSticker = async (stickerId) => {
+      const s = stickerLookup[stickerId];
+      if (!confirm('Remove this custom sticker and delete its file from cloud storage?')) return;
+      if (s?.image_url) await removeStorageFiles('frames', [s.image_url]);
+      await db.from('event_stickers').delete().eq('id', stickerId);
+      loadEvents();
+    };
+
     window.openEditModal = (frameId) => {
       const f = frameLookup[frameId];
       if (!f) return;
@@ -458,22 +614,17 @@
       const name = document.getElementById('editFrameName').value.trim() || 'Event Frame';
       const aspect_ratio = document.getElementById('editFrameRatio').value;
       const is_animated = document.getElementById('editFrameAnim').checked;
-
-      const { error } = await db
-        .from('event_frames')
-        .update({ name, aspect_ratio, is_animated })
-        .eq('id', id);
-
+      const { error } = await db.from('event_frames').update({ name, aspect_ratio, is_animated }).eq('id', id);
       if (error) return alert('Could not update frame: ' + error.message);
       closeEditModal();
       loadEvents();
     };
 
-    // Wall Moderation Modal
     let currentWallEventId = null;
-    window.openWallModeration = async (eventId, title) => {
+    window.openWallModeration = async (eventId) => {
+      const ev = eventLookup[eventId];
       currentWallEventId = eventId;
-      document.getElementById('wallModalTitle').textContent = `Live Wall — ${title}`;
+      document.getElementById('wallModalTitle').textContent = `Live Wall & Gallery — ${ev ? ev.title : 'Event'}`;
       document.getElementById('wallModal').classList.remove('hidden');
       await refreshWallPhotos();
     };
@@ -483,20 +634,13 @@
     async function refreshWallPhotos() {
       const grid = document.getElementById('wallPhotosGrid');
       grid.innerHTML = '<small style="color:#94a3b8;">Loading photos...</small>';
-      const { data, error } = await db
-        .from('wall_photos')
-        .select('*')
-        .eq('event_id', currentWallEventId)
-        .order('created_at', { ascending: false });
+      const { data, error } = await db.from('wall_photos').select('*').eq('event_id', currentWallEventId).order('created_at', { ascending: false });
 
-      if (error) {
-        grid.innerHTML = `<small style="color:#fca5a5;">Error: ${esc(error.message)}</small>`;
-        return;
-      }
-      if (!data.length) {
-        grid.innerHTML = '<small style="color:#94a3b8;">No guest photos posted to the Live Wall yet.</small>';
-        return;
-      }
+      if (error) { grid.innerHTML = `<small style="color:#fca5a5;">Error: ${esc(error.message)}</small>`; return; }
+      if (!data.length) { grid.innerHTML = '<small style="color:#94a3b8;">No guest photos posted yet.</small>'; return; }
+
+      wallPhotoLookup = {};
+      data.forEach((p) => { wallPhotoLookup[p.id] = p; });
 
       grid.innerHTML = data.map(p => `
         <div class="wall-item">
@@ -504,20 +648,22 @@
           <div style="font-size:0.75rem;margin:6px 0;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
             ${esc(p.guest_name || 'Guest')}
           </div>
-          <button class="btn-danger" style="width:100%;padding:5px;font-size:0.74rem;" onclick="deleteWallPhoto('${p.id}')">Remove from Wall</button>
+          <button class="btn-danger" style="width:100%;padding:5px;font-size:0.74rem;" onclick="deleteWallPhoto('${p.id}')">Remove &amp; Wipe</button>
         </div>
       `).join('');
     }
 
     window.deleteWallPhoto = async (photoId) => {
-      if (!confirm('Remove this photo from the Live Projector Wall?')) return;
+      const p = wallPhotoLookup[photoId];
+      if (!confirm('Remove this photo from the Live Wall, Public Gallery, and storage?')) return;
+      if (p?.image_url) await removeStorageFiles('wall_photos', [p.image_url]);
       await db.from('wall_photos').delete().eq('id', photoId);
       refreshWallPhotos();
     };
 
-    window.copyLink = async (url) => {
+    window.copyLink = async (url, label = 'Link') => {
       await navigator.clipboard.writeText(url);
-      alert('Client link copied:\n' + url);
+      alert(`${label} copied:\n${url}`);
     };
 
     window.downloadQR = (url, slug) => {
@@ -546,12 +692,6 @@
       loadEvents();
     };
 
-    window.deleteEvent = async (id, title) => {
-      if (!confirm(`Delete "${title}" and all its frames?`)) return;
-      await db.from('events').delete().eq('id', id);
-      loadEvents();
-    };
-
     window.uploadFrame = async (eventId) => {
       const nameInput = document.getElementById(`fname-${eventId}`);
       const ratioInput = document.getElementById(`fratio-${eventId}`);
@@ -564,28 +704,15 @@
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
       const path = `${eventId}/${Date.now()}-${safeName}`;
 
-      const { error: upErr } = await db.storage.from('frames').upload(path, file, {
-        contentType: 'image/png',
-        cacheControl: '31536000'
-      });
+      const { error: upErr } = await db.storage.from('frames').upload(path, file, { contentType: 'image/png', cacheControl: '31536000' });
       if (upErr) return alert('Upload failed: ' + upErr.message);
 
       const { data: { publicUrl } } = db.storage.from('frames').getPublicUrl(path);
       const { error: dbErr } = await db.from('event_frames').insert({
-        event_id: eventId,
-        name: label,
-        image_url: publicUrl,
-        aspect_ratio: ratioInput.value,
-        is_animated: animInput.checked
+        event_id: eventId, name: label, image_url: publicUrl,
+        aspect_ratio: ratioInput.value, is_animated: animInput.checked
       });
       if (dbErr) return alert('Database error: ' + dbErr.message);
-
-      loadEvents();
-    };
-
-    window.deleteFrame = async (frameId) => {
-      if (!confirm('Remove this frame?')) return;
-      await db.from('event_frames').delete().eq('id', frameId);
       loadEvents();
     };
 
@@ -599,26 +726,14 @@
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
       const path = `stickers/${eventId}/${Date.now()}-${safeName}`;
 
-      const { error: upErr } = await db.storage.from('frames').upload(path, file, {
-        contentType: file.type || 'image/png',
-        cacheControl: '31536000'
-      });
+      const { error: upErr } = await db.storage.from('frames').upload(path, file, { contentType: file.type || 'image/png', cacheControl: '31536000' });
       if (upErr) return alert('Sticker upload failed: ' + upErr.message);
 
       const { data: { publicUrl } } = db.storage.from('frames').getPublicUrl(path);
       const { error: dbErr } = await db.from('event_stickers').insert({
-        event_id: eventId,
-        name: label,
-        image_url: publicUrl
+        event_id: eventId, name: label, image_url: publicUrl
       });
-      if (dbErr) return alert('Database error (did you run the event_stickers SQL?): ' + dbErr.message);
-
-      loadEvents();
-    };
-
-    window.deleteSticker = async (stickerId) => {
-      if (!confirm('Remove this custom sticker?')) return;
-      await db.from('event_stickers').delete().eq('id', stickerId);
+      if (dbErr) return alert('Database error: ' + dbErr.message);
       loadEvents();
     };
 
