@@ -83,7 +83,6 @@
       transition: aspect-ratio 0.2s ease, max-width 0.2s ease;
     }
 
-    /* Compact vertical preview so 9:16 Story frames fit neatly on phone screens */
     .canvas-wrap.story-mode {
       aspect-ratio: 9 / 16;
       max-width: 280px;
@@ -158,7 +157,11 @@
     .slider-row span { width: 48px; }
     input[type="range"] { flex: 1; accent-color: var(--accent); }
 
-    .status { text-align: center; font-size: 0.82rem; color: var(--accent); min-height: 20px; }
+    .status { text-align: center; font-size: 0.82rem; color: var(--accent); min-height: 20px; line-height: 1.4; }
+    .status button {
+      background: none; border: none; color: #ffffff; text-decoration: underline;
+      padding: 2px 4px; font-size: 0.82rem; display: inline;
+    }
     .hidden { display: none !important; }
     input[type="file"], #liveVideo { display: none; }
 
@@ -173,7 +176,7 @@
     footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
 
     .modal {
-      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88);
       z-index: 999; padding: 20px; align-items: center; justify-content: center;
     }
     .modal.open { display: flex; }
@@ -181,7 +184,10 @@
       background: #1e293b; border: 1px solid rgba(255,255,255,0.2);
       border-radius: 16px; padding: 18px; max-width: 380px; width: 100%; text-align: center;
     }
-    .modal-box img { width: 100%; max-height: 55vh; object-fit: contain; border-radius: 10px; margin: 10px 0; display: block; }
+    .modal-box img {
+      width: 100%; max-height: 55vh; object-fit: contain; border-radius: 10px;
+      margin: 10px 0; display: block; -webkit-touch-callout: default; user-select: none;
+    }
     .modal-input {
       width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #475569;
       background: #0f172a; color: #fff; font-size: 0.92rem; margin: 10px 0 12px;
@@ -257,14 +263,17 @@
     Powered by <a id="brandFooterLink" href="#" target="_blank"></a>
   </footer>
 
-  <!-- Fallback Modal for iOS / In-App Browsers -->
+  <!-- Reliable Long-Press Save Modal (works on iPhone, Android WebViews & Messenger) -->
   <div id="saveModal" class="modal">
     <div class="modal-box">
-      <p style="font-size:0.85rem;color:#cbd5e1;margin:0 0 6px;">
-        <strong>Long-press (press &amp; hold)</strong> the photo below and tap <strong>Save to Photos</strong>, then post it to your Facebook Story!
+      <p style="font-size:0.86rem;color:#f8fafc;margin:0 0 6px;">
+        <strong>Press &amp; hold (long-press)</strong> the photo below and tap <strong>Save to Photos / Download image</strong>:
       </p>
       <img id="previewImg" alt="Framed photo" />
-      <button id="closeModalBtn" class="close-modal" type="button">Done</button>
+      <div class="action-grid" style="margin-top:8px;">
+        <button id="modalDownloadBtn" style="background:#10b981;color:#fff;" type="button">Direct Download</button>
+        <button id="closeModalBtn" class="close-modal" type="button">Done</button>
+      </div>
     </div>
   </div>
 
@@ -308,6 +317,7 @@
     const frameTabs = document.getElementById('frameTabs');
     const saveModal = document.getElementById('saveModal');
     const previewImg = document.getElementById('previewImg');
+    const modalDownloadBtn = document.getElementById('modalDownloadBtn');
     const wallSendModal = document.getElementById('wallSendModal');
     const guestNameInput = document.getElementById('guestNameInput');
 
@@ -319,6 +329,7 @@
     let loadedFrames = [];
     let activeFrameIndex = 0;
     let renderLoopId = null;
+    let lastCaptured = null;
 
     let mediaStream = null;
     let isCameraOn = false;
@@ -331,7 +342,6 @@
     let isDragging = false, startX = 0, startY = 0;
     let initialPinchDist = null, initialPinchScale = 1;
 
-    // Normalized particle positions (0..1) so animations work cleanly on both 1:1 and 9:16
     const snowflakes = Array.from({ length: 85 }, () => ({
       nx: Math.random(), ny: Math.random(),
       r: Math.random() * 4.5 + 2,
@@ -347,9 +357,17 @@
       speed: Math.random() * 0.06 + 0.03
     }));
 
-    function showStatus(msg) {
+    function showStatus(msg, allowManualSave = false) {
       statusMsg.textContent = msg;
-      setTimeout(() => { if (statusMsg.textContent === msg) statusMsg.textContent = ''; }, 4500);
+      if (allowManualSave) {
+        const br = document.createElement('br');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = 'Not in Gallery? Tap here to long-press save';
+        btn.onclick = () => openManualSaveModal();
+        statusMsg.appendChild(br);
+        statusMsg.appendChild(btn);
+      }
     }
 
     function showLocked(title, reason) {
@@ -400,7 +418,9 @@
       loadedFrames = frames.map((f) => {
         const img = new Image();
         img.crossOrigin = 'anonymous';
-        img.src = f.image_url;
+        // Cache-buster guarantees a fresh CORS-enabled fetch so canvas export never gets blocked
+        const sep = f.image_url.includes('?') ? '&' : '?';
+        img.src = `${f.image_url}${sep}cors=1`;
         img.onload = () => draw();
         return { ...f, img };
       });
@@ -450,7 +470,6 @@
       const frame = loadedFrames[idx];
       const isStory = frame?.aspect_ratio === '9:16';
 
-      // Resize canvas dynamically for 1:1 Square or 9:16 Story
       const targetH = isStory ? 1920 : 1080;
       const changedRatio = canvas.height !== targetH;
       canvas.width = 1080;
@@ -464,7 +483,6 @@
       syncRenderLoop();
     }
 
-    // Cover-crop video to fit either 1:1 (1080x1080) or 9:16 (1080x1920) without distortion
     function drawCoverVideo(targetCtx, video, targetW, targetH, mirror) {
       const vw = video.videoWidth;
       const vh = video.videoHeight;
@@ -623,7 +641,7 @@
       stopCamera();
       enableEditingControls();
       resetTransform(1.0);
-      showStatus('Nice shot! Adjust or save/post below.');
+      showStatus('Nice shot! Adjust or tap Save to Gallery below.');
     }
 
     openCamBtn.addEventListener('click', () => startCamera('user'));
@@ -700,10 +718,7 @@
     // Drag & Pinch
     function getPt(x, y) {
       const r = canvas.getBoundingClientRect();
-      return {
-        x: x * (canvas.width / r.width),
-        y: y * (canvas.height / r.height)
-      };
+      return { x: x * (canvas.width / r.width), y: y * (canvas.height / r.height) };
     }
     function getDist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
 
@@ -750,22 +765,127 @@
 
     canvas.addEventListener('touchend', () => { isDragging = false; initialPinchDist = null; });
 
-    // --- EXPORT, SHARE & LIVE WALL POST ---
-    async function verifyAndCountExport() {
-      const { data, error } = await db.rpc('record_download', { target_slug: currentEvent.slug });
-      if (error) return true;
-      if (data && !data.allowed) {
-        showLocked(currentEvent.title, data.reason);
-        return false;
+    // --- SYNCHRONOUS JPEG EXPORT (Preserves iOS & Android tap permissions) ---
+    function captureJpegSync() {
+      try {
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
+        const byteStr = atob(dataUrl.split(',')[1]);
+        const buf = new ArrayBuffer(byteStr.length);
+        const arr = new Uint8Array(buf);
+        for (let i = 0; i < byteStr.length; i++) arr[i] = byteStr.charCodeAt(i);
+        const blob = new Blob([arr], { type: 'image/jpeg' });
+        const fileName = `${currentEvent.slug}-${Date.now()}.jpg`;
+        const file = new File([blob], fileName, { type: 'image/jpeg' });
+        lastCaptured = { dataUrl, blob, file, fileName };
+        return lastCaptured;
+      } catch (err) {
+        showStatus('Export blocked by browser security. Refresh the page and try again.');
+        return null;
       }
-      return true;
     }
 
-    function getCanvasBlob(type = 'image/png', quality = 0.92) {
-      return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), type, quality));
+    // Log download in background so it NEVER delays or blocks phone save/share
+    function logExportInBackground() {
+      if (!currentEvent) return;
+      db.rpc('record_download', { target_slug: currentEvent.slug }).then(({ data }) => {
+        if (data && !data.allowed) showLocked(currentEvent.title, data.reason);
+      }).catch(() => {});
     }
 
-    // Compress to lightweight JPEG (~100 KB) for instant Live Projector Wall display
+    function triggerBlobDownload(captured) {
+      const url = URL.createObjectURL(captured.blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = captured.fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    function openManualSaveModal(captured) {
+      const cap = captured || lastCaptured || captureJpegSync();
+      if (!cap) return;
+      previewImg.src = cap.dataUrl; // Data URL ensures long-press Save works on every phone
+      saveModal.classList.add('open');
+    }
+
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isInAppBrowser = /FBAN|FBAV|Instagram|Messenger|Line\/|TikTok|Snapchat|\bwv\)/i.test(ua);
+
+    // SAVE TO GALLERY (Synchronous user gesture preserved)
+    downloadBtn.addEventListener('click', () => {
+      if (!userImg) return;
+      const cap = captureJpegSync();
+      if (!cap) return;
+      logExportInBackground();
+
+      // 1. In-App Browsers (Messenger, FB, QR Scanners): open Long-Press Save Modal immediately
+      if (isInAppBrowser) {
+        openManualSaveModal(cap);
+        return;
+      }
+
+      // 2. iPhone / iPad: trigger native iOS Share Sheet synchronously -> user taps "Save Image"
+      if (isIOS) {
+        if (navigator.canShare && navigator.canShare({ files: [cap.file] })) {
+          navigator.share({ files: [cap.file], title: currentEvent.title })
+            .then(() => showStatus('Done! Check your iPhone Photos app.', true))
+            .catch((err) => {
+              if (err && err.name !== 'AbortError') openManualSaveModal(cap);
+            });
+          return;
+        }
+        openManualSaveModal(cap);
+        return;
+      }
+
+      // 3. Android & Desktop: direct .jpg download + manual long-press fallback link
+      triggerBlobDownload(cap);
+      showStatus('Saved as JPG! Check your Gallery or Downloads folder.', true);
+    });
+
+    modalDownloadBtn.addEventListener('click', () => {
+      if (lastCaptured) triggerBlobDownload(lastCaptured);
+    });
+    document.getElementById('closeModalBtn').addEventListener('click', () => saveModal.classList.remove('open'));
+
+    // SHARE TO FACEBOOK / STORY (Synchronous user gesture preserved)
+    shareBtn.addEventListener('click', () => {
+      if (!userImg) return;
+      const cap = captureJpegSync();
+      if (!cap) return;
+      logExportInBackground();
+
+      if (navigator.clipboard && currentEvent?.caption) {
+        navigator.clipboard.writeText(currentEvent.caption).catch(() => {});
+      }
+
+      if (navigator.canShare && navigator.canShare({ files: [cap.file] })) {
+        navigator.share({
+          files: [cap.file],
+          title: currentEvent.title,
+          text: currentEvent.caption || ''
+        }).then(() => {
+          showStatus('Shared! Hashtags are copied if you want to paste them.');
+        }).catch((err) => {
+          if (err && err.name !== 'AbortError') openManualSaveModal(cap);
+        });
+        return;
+      }
+
+      // Desktop or In-App fallback
+      if (isInAppBrowser || isIOS) {
+        openManualSaveModal(cap);
+      } else {
+        triggerBlobDownload(cap);
+        showStatus('Photo saved & hashtags copied! Opening Facebook...', true);
+        setTimeout(() => window.open('https://www.facebook.com/', '_blank'), 900);
+      }
+    });
+
+    // POST TO LIVE PROJECTOR WALL
     function getWallJpegBlob() {
       return new Promise((resolve) => {
         const maxW = 720;
@@ -778,72 +898,6 @@
       });
     }
 
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const isInApp = /FBAN|FBAV|Instagram|Messenger/i.test(navigator.userAgent);
-
-    async function saveToGallery() {
-      const ok = await verifyAndCountExport();
-      if (!ok) return;
-
-      const blob = await getCanvasBlob();
-      if (!blob) return showStatus('Could not prepare photo.');
-
-      const file = new File([blob], `${currentEvent.slug}-photobooth.png`, { type: 'image/png' });
-
-      if (isIOS && !isInApp && navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title: currentEvent.title });
-          showStatus('Tap "Save Image" to add to your iPhone Photos!');
-          return;
-        } catch (err) {
-          if (err.name === 'AbortError') return;
-        }
-      }
-
-      if (isInApp || isIOS) {
-        previewImg.src = URL.createObjectURL(blob);
-        saveModal.classList.add('open');
-        return;
-      }
-
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${currentEvent.slug}-photobooth.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-      showStatus('Saved to your device Gallery / Downloads!');
-    }
-
-    downloadBtn.addEventListener('click', saveToGallery);
-    document.getElementById('closeModalBtn').addEventListener('click', () => saveModal.classList.remove('open'));
-
-    shareBtn.addEventListener('click', async () => {
-      const ok = await verifyAndCountExport();
-      if (!ok) return;
-
-      const blob = await getCanvasBlob();
-      const file = new File([blob], `${currentEvent.slug}-photobooth.png`, { type: 'image/png' });
-      try { await navigator.clipboard.writeText(currentEvent.caption || ''); } catch {}
-
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title: currentEvent.title, text: currentEvent.caption || '' });
-          showStatus('Shared! Hashtags are also copied if you want to paste them.');
-          return;
-        } catch (err) {
-          if (err.name === 'AbortError') return;
-        }
-      }
-
-      await saveToGallery();
-      showStatus('Photo saved & hashtags copied! Opening Facebook...');
-      setTimeout(() => window.open('https://www.facebook.com/', '_blank'), 1000);
-    });
-
-    // Post to Live Projector Wall
     wallPostBtn.addEventListener('click', () => {
       if (!userImg) return;
       wallSendModal.classList.add('open');
@@ -859,12 +913,7 @@
       confirmBtn.textContent = 'Sending...';
 
       try {
-        const ok = await verifyAndCountExport();
-        if (!ok) {
-          wallSendModal.classList.remove('open');
-          return;
-        }
-
+        logExportInBackground();
         const blob = await getWallJpegBlob();
         const path = `${currentEvent.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
 
@@ -895,12 +944,12 @@
       }
     });
 
-    videoBtn.addEventListener('click', async () => {
+    // ANIMATED VIDEO EXPORT
+    videoBtn.addEventListener('click', () => {
       if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
         return showStatus('Video recording not supported here — use Save to Gallery.');
       }
-      const ok = await verifyAndCountExport();
-      if (!ok) return;
+      logExportInBackground();
 
       const stream = canvas.captureStream(30);
       const mimeType = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm';
