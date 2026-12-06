@@ -20,76 +20,40 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
 
     body {
-      margin: 0;
-      padding: 16px;
-      min-height: 100vh;
+      margin: 0; padding: 16px; min-height: 100vh;
       background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
-      color: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      color: #f8fafc; display: flex; flex-direction: column; align-items: center;
     }
 
     .hidden { display: none !important; }
 
     /* ================= LANDING PAGE STYLES ================= */
     .landing-wrap { width: 100%; max-width: 860px; padding: 12px 4px 32px; }
-
     .hero-card {
-      text-align: center;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(12px);
-      border-radius: 22px;
-      padding: 32px 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      text-align: center; background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16); backdrop-filter: blur(12px);
+      border-radius: 22px; padding: 32px 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
     }
-
     .hero-pill {
-      display: inline-block;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(245, 197, 66, 0.16);
-      border: 1px solid rgba(245, 197, 66, 0.45);
-      color: var(--accent);
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      margin-bottom: 14px;
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: rgba(245, 197, 66, 0.16); border: 1px solid rgba(245, 197, 66, 0.45);
+      color: var(--accent); font-size: 0.78rem; font-weight: 700; margin-bottom: 14px;
     }
-
-    .hero-card h1 { margin: 0 0 10px; font-size: clamp(1.65rem, 4.5vw, 2.5rem); line-height: 1.18; color: #ffffff; }
+    .hero-card h1 { margin: 0 0 10px; font-size: clamp(1.65rem, 4.5vw, 2.5rem); line-height: 1.18; color: #fff; }
     .hero-card p { margin: 0 auto 22px; max-width: 560px; font-size: 0.96rem; line-height: 1.55; color: #cbd5e1; }
-
     .hero-cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-
     .cta-primary, .cta-secondary {
       padding: 13px 22px; border-radius: 12px; font-weight: 800; font-size: 0.95rem;
       text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
-
-    .cta-primary {
-      background: linear-gradient(135deg, #f5c542, #d97706);
-      color: #0f172a; box-shadow: 0 8px 22px rgba(245, 197, 66, 0.28);
-    }
-
-    .cta-secondary {
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      color: #ffffff;
-    }
-
-    .section-title { text-align: center; margin: 34px 0 16px; font-size: 1.25rem; color: #ffffff; }
-
+    .cta-primary { background: linear-gradient(135deg, #f5c542, #d97706); color: #0f172a; }
+    .cta-secondary { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.24); color: #fff; }
+    .section-title { text-align: center; margin: 34px 0 16px; font-size: 1.25rem; color: #fff; }
     .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
-    .feature-card {
-      background: rgba(15, 23, 42, 0.52); border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 16px; padding: 16px;
-    }
+    .feature-card { background: rgba(15, 23, 42, 0.52); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; padding: 16px; }
     .feature-icon { font-size: 1.5rem; margin-bottom: 8px; }
     .feature-card h3 { margin: 0 0 6px; font-size: 0.96rem; color: var(--accent); }
     .feature-card p { margin: 0; font-size: 0.84rem; color: #cbd5e1; line-height: 1.45; }
-
     .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
     .price-card {
       position: relative; background: rgba(255, 255, 255, 0.08);
@@ -104,38 +68,26 @@
     .price-card h3 { margin: 0 0 6px; font-size: 1.05rem; }
     .price-amount { font-size: 1.7rem; font-weight: 900; color: var(--accent); margin-bottom: 4px; }
     .price-sub { font-size: 0.8rem; color: #94a3b8; margin-bottom: 14px; }
-    .price-list {
-      list-style: none; padding: 0; margin: 0 0 18px;
-      display: flex; flex-direction: column; gap: 8px; font-size: 0.85rem; color: #e2e8f0;
-    }
+    .price-list { list-style: none; padding: 0; margin: 0 0 18px; display: flex; flex-direction: column; gap: 8px; font-size: 0.85rem; color: #e2e8f0; }
     .price-list li::before { content: "✓ "; color: #10b981; font-weight: 800; }
     .price-btn {
       display: block; width: 100%; text-align: center; padding: 11px; border-radius: 10px;
-      font-weight: 700; font-size: 0.88rem; text-decoration: none;
-      background: rgba(255, 255, 255, 0.15); color: #ffffff;
+      font-weight: 700; font-size: 0.88rem; text-decoration: none; background: rgba(255, 255, 255, 0.15); color: #fff;
     }
     .price-card.featured .price-btn { background: var(--accent); color: #0f172a; }
-
     .join-box {
-      margin-top: 28px; background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 16px;
-      padding: 18px; text-align: center;
+      margin-top: 28px; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px; padding: 18px; text-align: center;
     }
     .join-box h3 { margin: 0 0 6px; font-size: 1rem; }
     .join-box p { margin: 0 0 12px; font-size: 0.84rem; color: #cbd5e1; }
     .join-form { display: flex; gap: 8px; max-width: 420px; margin: 0 auto; }
-    .join-form input {
-      flex: 1; padding: 11px 12px; border-radius: 10px; border: 1px solid #475569;
-      background: #0f172a; color: #fff; font-size: 0.9rem;
-    }
-    .join-form button {
-      padding: 11px 16px; background: #3b82f6; color: #fff; border-radius: 10px;
-      border: none; font-weight: 700; cursor: pointer;
-    }
+    .join-form input { flex: 1; padding: 11px 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.9rem; }
+    .join-form button { padding: 11px 16px; background: #3b82f6; color: #fff; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; }
 
     /* ================= PHOTOBOOTH APP STYLES ================= */
     #boothHeader { text-align: center; margin-bottom: 14px; max-width: 420px; }
-    #boothHeader h1 { margin: 0; font-size: 1.25rem; color: #ffffff; }
+    #boothHeader h1 { margin: 0; font-size: 1.25rem; color: #fff; }
     #boothHeader p { margin: 4px 0 0; font-size: 0.85rem; color: #cbd5e1; }
 
     .booth-card {
@@ -143,6 +95,15 @@
       border: 1px solid rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px);
       border-radius: 18px; padding: 14px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     }
+
+    .mode-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
+    }
+    .mode-btn {
+      padding: 8px !important; border-radius: 10px; font-size: 0.8rem !important;
+      background: rgba(15, 23, 42, 0.5); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.18) !important;
+    }
+    .mode-btn.active { background: var(--accent); color: #0f172a; border-color: transparent !important; }
 
     .frame-tabs { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
     .tab-btn {
@@ -159,158 +120,103 @@
       transition: aspect-ratio 0.2s ease, max-width 0.2s ease;
     }
     .canvas-wrap.story-mode { aspect-ratio: 9 / 16; max-width: 280px; }
+    .canvas-wrap.strip-mode { aspect-ratio: 600 / 1800; max-width: 215px; }
 
     canvas { width: 100%; height: 100%; display: block; cursor: grab; }
     canvas:active { cursor: grabbing; }
 
     .controls { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
     .source-grid, .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .secondary-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .secondary-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .cam-controls { display: grid; grid-template-columns: 1fr 1.4fr 0.8fr; gap: 10px; }
 
-    .booth-card button, .upload-btn {
+    .booth-card button, .upload-btn, .ghost-link {
       padding: 12px 10px; border: none; border-radius: 10px; font-weight: 700;
-      font-size: 0.88rem; cursor: pointer; text-align: center;
+      font-size: 0.86rem; cursor: pointer; text-align: center; text-decoration: none;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .booth-card button:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .btn-cam { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
     .upload-btn { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; }
-    .btn-snap { background: #ef4444; color: #fff; font-size: 0.95rem; }
+    .btn-snap { background: #ef4444; color: #fff; font-size: 0.92rem; }
     .btn-flip { background: #334155; color: #fff; }
-    .btn-sticker-toggle {
+    .btn-tool {
       background: rgba(245, 197, 66, 0.16); color: var(--accent);
-      border: 1px solid rgba(245, 197, 66, 0.45) !important; width: 100%; padding: 10px !important;
+      border: 1px solid rgba(245, 197, 66, 0.45) !important; padding: 9px 8px !important; font-size: 0.8rem !important;
+    }
+    .btn-ai {
+      background: rgba(139, 92, 246, 0.22); color: #ddd6fe;
+      border: 1px solid rgba(167, 139, 250, 0.5) !important; padding: 9px 8px !important; font-size: 0.8rem !important;
     }
     #downloadBtn { background: var(--green); color: #fff; }
     #shareBtn { background: var(--fb); color: #fff; }
     #wallPostBtn { background: linear-gradient(135deg, #ec4899, #be185d); color: #fff; width: 100%; }
-    #videoBtn {
-      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
-      color: #fff; width: 100%; display: none;
-    }
+    #videoBtn { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; width: 100%; display: none; }
     #videoBtn.visible { display: inline-flex; }
 
-    .ghost-btn {
+    .ghost-btn, .ghost-link {
       background: rgba(255, 255, 255, 0.12); color: #f8fafc; font-size: 0.78rem;
       padding: 9px 6px !important; border: 1px solid rgba(255, 255, 255, 0.18) !important;
     }
 
-    /* Sticker Drawer & Selected Sticker Bar */
-    .sticker-panel {
-      background: rgba(15, 23, 42, 0.62);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
+    /* Filter & AI BG Strips */
+    .chip-strip {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
     }
-
-    .sticker-label {
-      font-size: 0.74rem; color: #94a3b8; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.4px;
+    .chip-btn {
+      flex: 0 0 auto; padding: 7px 11px !important; border-radius: 999px !important;
+      font-size: 0.76rem !important; background: rgba(15,23,42,0.55); color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.18) !important;
     }
+    .chip-btn.active { background: var(--accent); color: #0f172a; border-color: transparent !important; }
 
-    .sticker-tray {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding-bottom: 4px;
+    .sticker-panel, .ai-panel {
+      background: rgba(15, 23, 42, 0.62); border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 9px;
     }
-
+    .sticker-label { font-size: 0.74rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+    .sticker-tray { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; }
     .sticker-item {
-      flex: 0 0 auto;
-      width: 48px;
-      height: 48px;
-      padding: 4px !important;
-      border-radius: 10px !important;
-      background: rgba(255, 255, 255, 0.1) !important;
-      border: 1px solid rgba(255, 255, 255, 0.18) !important;
-      font-size: 1.55rem !important;
+      flex: 0 0 auto; width: 48px; height: 48px; padding: 4px !important; border-radius: 10px !important;
+      background: rgba(255, 255, 255, 0.1) !important; border: 1px solid rgba(255, 255, 255, 0.18) !important; font-size: 1.55rem !important;
     }
-
     .sticker-item img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-
     .sticker-actions-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
 
     .selected-sticker-bar {
-      background: rgba(245, 197, 66, 0.14);
-      border: 1px solid rgba(245, 197, 66, 0.45);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      background: rgba(245, 197, 66, 0.14); border: 1px solid rgba(245, 197, 66, 0.45);
+      border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
     }
-
-    .selected-sticker-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
+    .selected-sticker-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 700; color: var(--accent); }
     .mini-btn-group { display: flex; gap: 6px; }
     .mini-btn { padding: 5px 10px !important; font-size: 0.75rem !important; border-radius: 8px !important; }
 
-    .sliders {
-      background: rgba(15, 23, 42, 0.45); border-radius: 10px;
-      padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
-    }
+    .sliders { background: rgba(15, 23, 42, 0.45); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
     .slider-row { display: flex; align-items: center; gap: 10px; font-size: 0.82rem; color: #e2e8f0; }
     .slider-row span { width: 48px; }
     input[type="range"] { flex: 1; accent-color: var(--accent); }
 
     .status { text-align: center; font-size: 0.82rem; color: var(--accent); min-height: 20px; line-height: 1.4; }
-    .status button {
-      background: none; border: none; color: #ffffff; text-decoration: underline;
-      padding: 2px 4px; font-size: 0.82rem; display: inline;
-    }
+    .status button { background: none; border: none; color: #fff; text-decoration: underline; padding: 2px 4px; font-size: 0.82rem; display: inline; }
     input[type="file"], #liveVideo { display: none; }
 
     .locked-card { text-align: center; padding: 28px 18px; }
-    .locked-card a {
-      display: inline-block; margin-top: 14px; padding: 11px 18px;
-      background: var(--accent); color: #0f172a; font-weight: 700;
-      border-radius: 10px; text-decoration: none;
-    }
+    .locked-card a { display: inline-block; margin-top: 14px; padding: 11px 18px; background: var(--accent); color: #0f172a; font-weight: 700; border-radius: 10px; text-decoration: none; }
 
     footer { margin-top: 18px; font-size: 0.78rem; color: #94a3b8; text-align: center; }
     footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
 
-    .modal {
-      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88);
-      z-index: 999; padding: 20px; align-items: center; justify-content: center;
-    }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); z-index: 999; padding: 20px; align-items: center; justify-content: center; }
     .modal.open { display: flex; }
-    .modal-box {
-      background: #1e293b; border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 16px; padding: 18px; max-width: 380px; width: 100%; text-align: center;
-    }
-    .modal-box img {
-      width: 100%; max-height: 55vh; object-fit: contain; border-radius: 10px;
-      margin: 10px 0; display: block; -webkit-touch-callout: default; user-select: none;
-    }
-    .modal-input {
-      width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #475569;
-      background: #0f172a; color: #fff; font-size: 0.92rem; margin: 10px 0 12px;
-    }
-    .modal-box button {
-      padding: 12px 10px; border: none; border-radius: 10px; font-weight: 700;
-      font-size: 0.88rem; cursor: pointer;
-    }
+    .modal-box { background: #1e293b; border: 1px solid rgba(255,255,255,0.2); border-radius: 16px; padding: 18px; max-width: 380px; width: 100%; text-align: center; }
+    .modal-box img { width: 100%; max-height: 55vh; object-fit: contain; border-radius: 10px; margin: 10px 0; display: block; -webkit-touch-callout: default; user-select: none; }
+    .modal-input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.92rem; margin: 10px 0 12px; }
+    .modal-box button { padding: 12px 10px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
     .close-modal { background: #3b82f6; color: #fff; width: 100%; }
-
     .style-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
-    .style-pill {
-      padding: 9px !important; font-size: 0.8rem !important;
-      border: 2px solid transparent !important; border-radius: 10px !important;
-    }
-    .style-pill.active { border-color: #ffffff !important; box-shadow: 0 0 0 2px rgba(245,197,66,0.5); }
+    .style-pill { padding: 9px !important; font-size: 0.8rem !important; border: 2px solid transparent !important; border-radius: 10px !important; }
+    .style-pill.active { border-color: #fff !important; box-shadow: 0 0 0 2px rgba(245,197,66,0.5); }
   </style>
 </head>
 <body>
@@ -322,7 +228,7 @@
       <div class="hero-pill">✨ Instant Browser Photobooth • Zero App Needed</div>
       <h1 id="landingBrandTitle">Virtual Event Photobooth</h1>
       <p>
-        Turn every guest's smartphone into a branded event photobooth. Scan a QR code, snap with custom frames &amp; stickers, save to gallery, share to Facebook Stories, and beam photos straight to your venue's Live Projector Wall.
+        Turn every guest's smartphone into a branded event photobooth. Scan a QR code, snap single frames or 3-shot photo strips with glam filters, AI background removal &amp; stickers, and beam photos to your Live Projector Wall.
       </p>
       <div class="hero-cta-row">
         <a id="heroBookBtn" class="cta-primary" href="#" target="_blank">📅 Book Your Event Now</a>
@@ -332,26 +238,10 @@
 
     <h2 class="section-title">Why Event Hosts Love It</h2>
     <div class="feature-grid">
-      <div class="feature-card">
-        <div class="feature-icon">📱</div>
-        <h3>No App Download</h3>
-        <p>Works directly in Chrome &amp; Safari on iPhone and Android—guests just scan your event QR code and snap.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">🎨</div>
-        <h3>Frames &amp; Custom Stickers</h3>
-        <p>Square (1:1) and vertical FB Story (9:16) frames plus draggable props, custom PNG stickers, and text badges.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">❄️</div>
-        <h3>Animated Effects</h3>
-        <p>Optional falling snow &amp; sparkle animations exportable as short video clips for Stories and Reels.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">📺</div>
-        <h3>Live Projector Wall</h3>
-        <p>Guest photos and shoutouts appear live on your venue's projector or LED screen in real time.</p>
-      </div>
+      <div class="feature-card"><div class="feature-icon">📱</div><h3>No App Download</h3><p>Works directly in Chrome &amp; Safari on iPhone and Android—guests just scan your event QR code and snap.</p></div>
+      <div class="feature-card"><div class="feature-icon">🎞️</div><h3>Frames &amp; 3-Shot Strips</h3><p>1:1 Feed, 9:16 FB Story frames, classic 3-pose photo strips, glam filters, and AI background removal.</p></div>
+      <div class="feature-card"><div class="feature-icon">❄️</div><h3>Animated Effects</h3><p>Optional falling snow &amp; sparkle animations exportable as short video clips for Stories and Reels.</p></div>
+      <div class="feature-card"><div class="feature-icon">📺</div><h3>Live Wall &amp; Gallery</h3><p>Guest photos appear live on your venue's projector and stay browsable in a branded public event gallery.</p></div>
     </div>
 
     <h2 class="section-title">Event Packages</h2>
@@ -363,14 +253,13 @@
           <div class="price-sub">Birthdays, Baptisms &amp; Intimate Gatherings</div>
           <ul class="price-list">
             <li>1 custom event frame (1:1 or 9:16)</li>
-            <li>Interactive stickers &amp; custom text badges</li>
+            <li>3-Shot Photo Strip, Filters &amp; Stickers</li>
             <li>Unlimited guest photos (7 days active)</li>
             <li>Print-ready event QR code</li>
           </ul>
         </div>
         <a class="price-btn landing-book-link" href="#" target="_blank">Inquire Starter</a>
       </div>
-
       <div class="price-card featured">
         <span class="popular-tag">MOST POPULAR</span>
         <div>
@@ -379,14 +268,13 @@
           <div class="price-sub">Weddings, Debuts &amp; School Reunions</div>
           <ul class="price-list">
             <li>Up to 3 custom frames (Square + FB Story)</li>
-            <li>Custom event PNG sticker pack included</li>
+            <li>Custom PNG sticker pack + AI BG Removal</li>
             <li>1 Animated snow/sparkle frame included</li>
-            <li>Active booth link for 30 days</li>
+            <li>Active booth link &amp; gallery for 30 days</li>
           </ul>
         </div>
         <a class="price-btn landing-book-link" href="#" target="_blank">Book Celebration Pro</a>
       </div>
-
       <div class="price-card">
         <div>
           <h3>Event + Live Wall</h3>
@@ -395,7 +283,7 @@
           <ul class="price-list">
             <li>Everything in Celebration Pro</li>
             <li>Real-time Live Projector Photo Wall</li>
-            <li>Live guest shoutouts &amp; admin moderation</li>
+            <li>Branded Public Event Gallery &amp; Drive Backup</li>
             <li>Sponsor branding &amp; export analytics</li>
           </ul>
         </div>
@@ -420,6 +308,12 @@
   </header>
 
   <main id="boothMain" class="booth-card hidden">
+    <!-- Single Photo vs 3-Shot Strip Mode -->
+    <div class="mode-switch">
+      <button id="modeSingleBtn" class="mode-btn active" type="button">📸 Single Frame</button>
+      <button id="modeStripBtn" class="mode-btn" type="button">🎞️ 3-Shot Strip</button>
+    </div>
+
     <div id="frameTabs" class="frame-tabs hidden"></div>
 
     <div id="canvasWrap" class="canvas-wrap">
@@ -429,7 +323,6 @@
     <video id="liveVideo" autoplay playsinline muted></video>
 
     <div class="controls">
-      <!-- Selected Sticker Quick Controls -->
       <div id="selectedStickerBar" class="selected-sticker-bar hidden">
         <div class="selected-sticker-head">
           <span>✨ Editing Sticker (drag to move)</span>
@@ -438,14 +331,8 @@
             <button id="doneStickerBtn" class="mini-btn" style="background:#10b981;color:#fff;" type="button">✓ Done</button>
           </div>
         </div>
-        <div class="slider-row">
-          <span>Size</span>
-          <input type="range" id="stickerSizeSlider" min="40" max="520" step="2" value="180" />
-        </div>
-        <div class="slider-row">
-          <span>Rotate</span>
-          <input type="range" id="stickerRotateSlider" min="-180" max="180" step="1" value="0" />
-        </div>
+        <div class="slider-row"><span>Size</span><input type="range" id="stickerSizeSlider" min="40" max="520" step="2" value="180" /></div>
+        <div class="slider-row"><span>Rotate</span><input type="range" id="stickerRotateSlider" min="-180" max="180" step="1" value="0" /></div>
       </div>
 
       <div id="sourceControls" class="source-grid">
@@ -460,28 +347,46 @@
         <button id="closeCamBtn" class="ghost-btn" type="button">Cancel</button>
       </div>
 
+      <!-- One-Tap Photo Filters -->
+      <div class="chip-strip" id="filterStrip">
+        <button class="chip-btn active" data-filter="none" type="button">Original</button>
+        <button class="chip-btn" data-filter="grayscale(100%) contrast(1.18) brightness(1.06)" type="button">🖤 Glam B&amp;W</button>
+        <button class="chip-btn" data-filter="sepia(0.24) saturate(1.25) brightness(1.06)" type="button">✨ Warm Glow</button>
+        <button class="chip-btn" data-filter="sepia(0.45) contrast(1.08) saturate(0.85)" type="button">🎞️ Vintage</button>
+        <button class="chip-btn" data-filter="contrast(1.12) saturate(1.2) brightness(1.04)" type="button">💎 Vivid</button>
+      </div>
+
       <div id="adjustSliders" class="sliders">
-        <div class="slider-row">
-          <span>Zoom</span>
-          <input type="range" id="zoomSlider" min="0.5" max="3" step="0.01" value="1" disabled />
-        </div>
-        <div class="slider-row">
-          <span>Rotate</span>
-          <input type="range" id="rotateSlider" min="-180" max="180" step="1" value="0" disabled />
+        <div class="slider-row"><span>Zoom</span><input type="range" id="zoomSlider" min="0.5" max="3" step="0.01" value="1" disabled /></div>
+        <div class="slider-row"><span>Rotate</span><input type="range" id="rotateSlider" min="-180" max="180" step="1" value="0" disabled /></div>
+      </div>
+
+      <!-- Stickers & AI Background Removal Buttons -->
+      <div class="source-grid">
+        <button id="toggleStickersBtn" class="btn-tool" type="button" disabled>✨ Stickers &amp; Text</button>
+        <button id="toggleAiBgBtn" class="btn-ai" type="button" disabled>🪄 AI Remove BG</button>
+      </div>
+
+      <!-- AI Background Removal Drawer -->
+      <div id="aiBgPanel" class="ai-panel hidden">
+        <div class="sticker-label">Choose Virtual Backdrop (100% On-Device AI)</div>
+        <div class="chip-strip">
+          <button class="chip-btn ai-bg-opt" data-bg="theme" type="button">🎨 Event Theme</button>
+          <button class="chip-btn ai-bg-opt" data-bg="blur" type="button">🌫️ Portrait Blur</button>
+          <button class="chip-btn ai-bg-opt" data-bg="dark" type="button">🖤 Studio Dark</button>
+          <button class="chip-btn ai-bg-opt" data-bg="gold" type="button">✨ Festive Gold</button>
+          <button class="chip-btn ai-bg-opt" data-bg="reset" type="button">↩️ Restore Original</button>
         </div>
       </div>
 
       <!-- Stickers & Custom Text Drawer -->
-      <button id="toggleStickersBtn" class="btn-sticker-toggle" type="button" disabled>✨ Add Stickers &amp; Custom Text</button>
       <div id="stickerPanel" class="sticker-panel hidden">
         <div id="customStickersWrap" class="hidden">
           <div class="sticker-label" style="margin-bottom:6px;">Event Stickers</div>
           <div id="customStickerTray" class="sticker-tray"></div>
         </div>
-
         <div class="sticker-label">Fun Props</div>
         <div id="builtinStickerTray" class="sticker-tray"></div>
-
         <div class="sticker-actions-row">
           <button id="openTextStickerBtn" style="background:#3b82f6;color:#fff;padding:9px;font-size:0.82rem;" type="button">✏️ Add Custom Text</button>
           <button id="clearStickersBtn" class="ghost-btn" type="button">Clear Stickers</button>
@@ -499,6 +404,7 @@
 
       <div class="secondary-row">
         <button id="copyCaptionBtn" class="ghost-btn" type="button">Copy Hashtags</button>
+        <a id="eventGalleryLink" class="ghost-link" href="#">🖼️ Event Gallery</a>
         <button id="resetBtn" class="ghost-btn" type="button" disabled>Reset Fit</button>
         <button id="clearPhotoBtn" class="ghost-btn" type="button" disabled>Clear Photo</button>
       </div>
@@ -525,8 +431,8 @@
       <input id="textStickerInput" class="modal-input" type="text" maxlength="32" placeholder="e.g. Merry Christmas 2026!" />
       <div class="style-pills">
         <button type="button" class="style-pill active" data-style="gold" style="background:#f5c542;color:#0f172a;">Gold Badge</button>
-        <button type="button" class="style-pill" data-style="white" style="background:#334155;color:#ffffff;">White Outline</button>
-        <button type="button" class="style-pill" data-style="pink" style="background:#ec4899;color:#ffffff;">Festive Pink</button>
+        <button type="button" class="style-pill" data-style="white" style="background:#334155;color:#fff;">White Outline</button>
+        <button type="button" class="style-pill" data-style="pink" style="background:#ec4899;color:#fff;">Festive Pink</button>
         <button type="button" class="style-pill" data-style="dark" style="background:#0f172a;color:#f8fafc;">Dark Glass</button>
       </div>
       <div class="action-grid">
@@ -577,13 +483,11 @@
       document.getElementById('landingBrandTitle').textContent = BRAND_NAME;
       document.getElementById('heroBookBtn').href = BRAND_BOOKING_URL;
       document.querySelectorAll('.landing-book-link').forEach((el) => { el.href = BRAND_BOOKING_URL; });
-
       if (typeof DEFAULT_EVENT_SLUG !== 'undefined' && DEFAULT_EVENT_SLUG) {
         const demoBtn = document.getElementById('heroDemoBtn');
         demoBtn.href = `?event=${encodeURIComponent(DEFAULT_EVENT_SLUG)}`;
         demoBtn.classList.remove('hidden');
       }
-
       document.getElementById('joinEventForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const code = document.getElementById('joinSlugInput').value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-');
@@ -627,9 +531,13 @@
       const wallSendModal = document.getElementById('wallSendModal');
       const guestNameInput = document.getElementById('guestNameInput');
 
-      // Sticker UI refs
+      // Mode, Filter, Sticker & AI refs
+      const modeSingleBtn = document.getElementById('modeSingleBtn');
+      const modeStripBtn = document.getElementById('modeStripBtn');
       const toggleStickersBtn = document.getElementById('toggleStickersBtn');
       const stickerPanel = document.getElementById('stickerPanel');
+      const toggleAiBgBtn = document.getElementById('toggleAiBgBtn');
+      const aiBgPanel = document.getElementById('aiBgPanel');
       const customStickersWrap = document.getElementById('customStickersWrap');
       const customStickerTray = document.getElementById('customStickerTray');
       const builtinStickerTray = document.getElementById('builtinStickerTray');
@@ -645,6 +553,8 @@
       const addTextStickerBtn = document.getElementById('addTextStickerBtn');
       const cancelTextStickerBtn = document.getElementById('cancelTextStickerBtn');
 
+      document.getElementById('eventGalleryLink').href = `gallery.html?event=${encodeURIComponent(slug)}`;
+
       const BUILTIN_STICKERS = ['🎅', '🎄', '❄️', '🦌', '🎁', '⭐', '👑', '🕶️', '❤️', '✨', '🎉', '🥂', '🎀', '🔥'];
 
       let currentEvent = null;
@@ -655,13 +565,21 @@
       let backedUpThisShot = false;
       let isRecordingVideo = false;
 
+      // Mode & Filter state
+      let boothMode = 'single'; // 'single' | 'strip'
+      let activeFilter = 'none';
+      let stripShots = [];
+      let stripShotNum = 0;
+
+      // Camera state
       let mediaStream = null;
       let isCameraOn = false;
       let facingMode = 'user';
       let countdownNum = 0;
       let isCountingDown = false;
 
-      // Photo state
+      // Photo state (rawUserImg preserved for AI BG restore)
+      let rawUserImg = null;
       let userImg = null;
       let baseScale = 1, scale = 1, rotation = 0, posX = 0, posY = 0;
 
@@ -669,6 +587,10 @@
       let placedStickers = [];
       let selectedStickerId = null;
       let chosenTextStyle = 'gold';
+
+      // AI Segmentation state
+      let segmenter = null;
+      let isAiBusy = false;
 
       // Pointer state
       let isDraggingPhoto = false;
@@ -678,18 +600,12 @@
       let initialPinchVal = 1;
 
       const snowflakes = Array.from({ length: 85 }, () => ({
-        nx: Math.random(), ny: Math.random(),
-        r: Math.random() * 4.5 + 2,
-        speedY: Math.random() * 0.002 + 0.001,
-        drift: (Math.random() - 0.5) * 0.001,
-        alpha: Math.random() * 0.6 + 0.35
+        nx: Math.random(), ny: Math.random(), r: Math.random() * 4.5 + 2,
+        speedY: Math.random() * 0.002 + 0.001, drift: (Math.random() - 0.5) * 0.001, alpha: Math.random() * 0.6 + 0.35
       }));
-
       const sparkles = Array.from({ length: 28 }, () => ({
-        nx: Math.random(), ny: Math.random(),
-        size: Math.random() * 7 + 4,
-        phase: Math.random() * Math.PI * 2,
-        speed: Math.random() * 0.06 + 0.03
+        nx: Math.random(), ny: Math.random(), size: Math.random() * 7 + 4,
+        phase: Math.random() * Math.PI * 2, speed: Math.random() * 0.06 + 0.03
       }));
 
       function showStatus(msg, allowManualSave = false) {
@@ -717,33 +633,163 @@
 
       BUILTIN_STICKERS.forEach((emoji) => {
         const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'sticker-item';
-        btn.textContent = emoji;
+        btn.type = 'button'; btn.className = 'sticker-item'; btn.textContent = emoji;
         btn.onclick = () => addEmojiSticker(emoji);
         builtinStickerTray.appendChild(btn);
       });
 
+      // ================= MODE SWITCH (SINGLE vs 3-SHOT STRIP) =================
+      function setBoothMode(mode) {
+        if (boothMode === mode) return;
+        stopCamera();
+        boothMode = mode;
+        modeSingleBtn.classList.toggle('active', mode === 'single');
+        modeStripBtn.classList.toggle('active', mode === 'strip');
+        photoInput.multiple = (mode === 'strip');
+        stripShots = [];
+        placedStickers = [];
+        selectSticker(null);
+
+        if (mode === 'strip') {
+          frameTabs.classList.add('hidden');
+          canvasWrap.classList.remove('story-mode');
+          canvasWrap.classList.add('strip-mode');
+          canvas.width = 600;
+          canvas.height = 1800;
+          snapBtn.textContent = '🎞️ Snap 3 Shots';
+          uploadLabel.textContent = '🖼️ Pick 3 Photos';
+          showStatus('3-Shot Strip Mode! Snap 3 poses or pick 3 photos from your gallery.');
+        } else {
+          canvasWrap.classList.remove('strip-mode');
+          if (loadedFrames.length > 1) frameTabs.classList.remove('hidden');
+          snapBtn.textContent = '📸 Snap (3s)';
+          selectFrame(activeFrameIndex);
+        }
+        clearPhoto(true);
+        syncRenderLoop();
+      }
+
+      modeSingleBtn.addEventListener('click', () => setBoothMode('single'));
+      modeStripBtn.addEventListener('click', () => setBoothMode('strip'));
+
+      // ================= ONE-TAP PHOTO FILTERS =================
+      document.querySelectorAll('#filterStrip .chip-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#filterStrip .chip-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeFilter = btn.dataset.filter;
+          if (!renderLoopId) draw();
+        });
+      });
+
+      // ================= CLIENT-SIDE AI BACKGROUND REMOVAL (MEDIAPIPE) =================
+      function loadScriptOnce(src) {
+        return new Promise((resolve, reject) => {
+          if (document.querySelector(`script[src="${src}"]`)) return resolve();
+          const s = document.createElement('script');
+          s.src = src; s.crossOrigin = 'anonymous';
+          s.onload = resolve; s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+
+      async function ensureSegmenter() {
+        if (segmenter) return segmenter;
+        showStatus('Loading on-device AI model (first time takes ~3s)...');
+        await loadScriptOnce('https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js');
+        segmenter = new SelfieSegmentation({
+          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
+        });
+        segmenter.setOptions({ modelSelection: 1 });
+        return segmenter;
+      }
+
+      async function applyAiBackground(style) {
+        if (!rawUserImg || isAiBusy) return;
+        if (style === 'reset') {
+          userImg = rawUserImg;
+          draw();
+          showStatus('Original background restored.');
+          return;
+        }
+        isAiBusy = true;
+        showStatus('🪄 AI is removing your background...');
+        try {
+          const seg = await ensureSegmenter();
+          const w = Math.min(rawUserImg.width || 1080, 1080);
+          const h = Math.round(w * ((rawUserImg.height || 1080) / (rawUserImg.width || 1080)));
+
+          const srcCanv = document.createElement('canvas');
+          srcCanv.width = w; srcCanv.height = h;
+          srcCanv.getContext('2d').drawImage(rawUserImg, 0, 0, w, h);
+
+          const result = await new Promise((resolve) => {
+            seg.onResults((res) => resolve(res));
+            seg.send({ image: srcCanv });
+          });
+
+          const out = document.createElement('canvas');
+          out.width = w; out.height = h;
+          const octx = out.getContext('2d');
+
+          // 1. Draw foreground person using segmentation mask
+          octx.drawImage(result.segmentationMask, 0, 0, w, h);
+          octx.globalCompositeOperation = 'source-in';
+          octx.drawImage(result.image, 0, 0, w, h);
+
+          // 2. Draw virtual backdrop behind person
+          octx.globalCompositeOperation = 'destination-over';
+          if (style === 'blur') {
+            octx.filter = 'blur(18px) brightness(0.92)';
+            octx.drawImage(result.image, 0, 0, w, h);
+            octx.filter = 'none';
+          } else if (style === 'dark') {
+            const g = octx.createRadialGradient(w/2, h/2, w*0.1, w/2, h/2, w*0.8);
+            g.addColorStop(0, '#334155'); g.addColorStop(1, '#020617');
+            octx.fillStyle = g; octx.fillRect(0, 0, w, h);
+          } else if (style === 'gold') {
+            const g = octx.createLinearGradient(0, 0, w, h);
+            g.addColorStop(0, '#78350f'); g.addColorStop(0.5, '#f5c542'); g.addColorStop(1, '#451a03');
+            octx.fillStyle = g; octx.fillRect(0, 0, w, h);
+          } else {
+            const g = octx.createLinearGradient(0, 0, 0, h);
+            g.addColorStop(0, '#0f172a');
+            g.addColorStop(1, currentEvent?.theme_color || '#1e3a5f');
+            octx.fillStyle = g; octx.fillRect(0, 0, w, h);
+          }
+
+          octx.globalCompositeOperation = 'source-over';
+          userImg = out;
+          draw();
+          showStatus('✨ AI background applied!');
+        } catch (err) {
+          showStatus('AI background removal unavailable on this device/browser.');
+        } finally {
+          isAiBusy = false;
+        }
+      }
+
+      toggleAiBgBtn.addEventListener('click', () => {
+        aiBgPanel.classList.toggle('hidden');
+        stickerPanel.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.ai-bg-opt').forEach((btn) => {
+        btn.addEventListener('click', () => applyAiBackground(btn.dataset.bg));
+      });
+
+      // ================= SUPABASE EVENT & STICKERS LOAD =================
       async function loadEventStickers(eventId) {
         try {
-          const { data: stickers, error } = await db
-            .from('event_stickers')
-            .select('*')
-            .eq('event_id', eventId)
-            .order('created_at', { ascending: true });
-
+          const { data: stickers, error } = await db.from('event_stickers').select('*').eq('event_id', eventId).order('created_at', { ascending: true });
           if (error || !stickers || !stickers.length) return;
           customStickersWrap.classList.remove('hidden');
           customStickerTray.innerHTML = '';
-
           stickers.forEach((st) => {
             const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'sticker-item';
-            btn.title = st.name || 'Sticker';
+            btn.type = 'button'; btn.className = 'sticker-item'; btn.title = st.name || 'Sticker';
             const thumb = document.createElement('img');
-            thumb.src = st.image_url;
-            thumb.alt = st.name || 'Sticker';
+            thumb.src = st.image_url; thumb.alt = st.name || 'Sticker';
             btn.appendChild(thumb);
             btn.onclick = () => addImageSticker(st.image_url);
             customStickerTray.appendChild(btn);
@@ -752,15 +798,8 @@
       }
 
       async function initEvent() {
-        const { data: ev, error } = await db
-          .from('events')
-          .select('*, event_frames(*)')
-          .eq('slug', slug)
-          .single();
-
-        if (error || !ev) {
-          return showLocked('Event Not Found', 'Double-check your event QR code or link.');
-        }
+        const { data: ev, error } = await db.from('events').select('*, event_frames(*)').eq('slug', slug).single();
+        if (error || !ev) return showLocked('Event Not Found', 'Double-check your event QR code or link.');
 
         document.documentElement.style.setProperty('--bg-bottom', ev.theme_color || '#1e3a5f');
         document.documentElement.style.setProperty('--accent', ev.accent_color || '#f5c542');
@@ -769,15 +808,12 @@
         const today = new Date().toISOString().slice(0, 10);
         if (!ev.is_active) return showLocked(ev.title, 'This event photobooth is currently paused.');
         if (ev.expires_at && ev.expires_at < today) return showLocked(ev.title, 'Thank you for celebrating with us! This event photobooth has ended.');
-        if (ev.max_downloads > 0 && ev.download_count >= ev.max_downloads) {
-          return showLocked(ev.title, 'This event has reached its maximum photo limit.');
-        }
+        if (ev.max_downloads > 0 && ev.download_count >= ev.max_downloads) return showLocked(ev.title, 'This event has reached its maximum photo limit.');
 
         currentEvent = ev;
         document.getElementById('eventTitle').textContent = ev.title;
         document.getElementById('eventSubtitle').textContent = ev.subtitle || '';
         document.getElementById('boothMain').classList.remove('hidden');
-
         if (ev.wall_enabled !== false) wallPostBtn.classList.remove('hidden');
 
         const frames = (ev.event_frames || []).sort((a, b) => (a.sort_order - b.sort_order) || a.created_at.localeCompare(b.created_at));
@@ -807,25 +843,20 @@
       }
 
       function isCurrentAnimated() {
-        return Boolean(loadedFrames[activeFrameIndex]?.is_animated);
+        return boothMode === 'single' && Boolean(loadedFrames[activeFrameIndex]?.is_animated);
       }
 
       function syncRenderLoop() {
         const needsLoop = isCameraOn || isCurrentAnimated();
         if (needsLoop && !renderLoopId) {
           const tick = () => {
-            if (!isCameraOn && !isCurrentAnimated()) {
-              renderLoopId = null;
-              return;
-            }
+            if (!isCameraOn && !isCurrentAnimated()) { renderLoopId = null; return; }
             draw(isRecordingVideo);
             renderLoopId = requestAnimationFrame(tick);
           };
           renderLoopId = requestAnimationFrame(tick);
         } else if (!needsLoop && renderLoopId) {
-          cancelAnimationFrame(renderLoopId);
-          renderLoopId = null;
-          draw();
+          cancelAnimationFrame(renderLoopId); renderLoopId = null; draw();
         } else {
           draw();
         }
@@ -833,44 +864,32 @@
 
       function selectFrame(idx) {
         activeFrameIndex = idx;
+        if (boothMode === 'strip') return;
         const frame = loadedFrames[idx];
         const isStory = frame?.aspect_ratio === '9:16';
-
         const targetH = isStory ? 1920 : 1080;
         const changedRatio = canvas.height !== targetH;
-        canvas.width = 1080;
-        canvas.height = targetH;
+        canvas.width = 1080; canvas.height = targetH;
         canvasWrap.classList.toggle('story-mode', isStory);
-
         placedStickers.forEach((s) => {
           s.x = Math.min(canvas.width - 60, Math.max(60, s.x));
           s.y = Math.min(canvas.height - 60, Math.max(60, s.y));
         });
-
         frameTabs.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
         videoBtn.classList.toggle('visible', isCurrentAnimated());
-
         if (changedRatio && userImg) resetTransform(0.78);
         syncRenderLoop();
       }
 
       // ================= STICKER HELPERS =================
-      function getSelectedSticker() {
-        return placedStickers.find((s) => s.id === selectedStickerId) || null;
-      }
-
+      function getSelectedSticker() { return placedStickers.find((s) => s.id === selectedStickerId) || null; }
       function selectSticker(id) {
         selectedStickerId = id;
         const s = getSelectedSticker();
         if (s) {
           selectedStickerBar.classList.remove('hidden');
-          if (s.type === 'text') {
-            stickerSizeSlider.min = 32;
-            stickerSizeSlider.max = 140;
-          } else {
-            stickerSizeSlider.min = 70;
-            stickerSizeSlider.max = 520;
-          }
+          stickerSizeSlider.min = s.type === 'text' ? 28 : 60;
+          stickerSizeSlider.max = s.type === 'text' ? 140 : 480;
           stickerSizeSlider.value = s.size;
           stickerRotateSlider.value = s.rotation;
         } else {
@@ -880,79 +899,36 @@
       }
 
       function addEmojiSticker(emoji) {
-        const s = {
-          id: 'st-' + Date.now() + Math.random().toString(36).slice(2, 5),
-          type: 'emoji',
-          content: emoji,
-          x: canvas.width / 2,
-          y: canvas.height / 2,
-          size: 190,
-          rotation: 0
-        };
-        placedStickers.push(s);
-        selectSticker(s.id);
-        showStatus('Drag sticker to move, or use Size & Rotate sliders!');
+        const s = { id: 'st-' + Date.now() + Math.random().toString(36).slice(2,5), type: 'emoji', content: emoji, x: canvas.width/2, y: canvas.height/2, size: boothMode === 'strip' ? 120 : 190, rotation: 0 };
+        placedStickers.push(s); selectSticker(s.id);
       }
-
       function addImageSticker(url) {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        const sep = url.includes('?') ? '&' : '?';
-        img.src = `${url}${sep}cors=1`;
-        const s = {
-          id: 'st-' + Date.now() + Math.random().toString(36).slice(2, 5),
-          type: 'image',
-          img,
-          x: canvas.width / 2,
-          y: canvas.height / 2,
-          size: 260,
-          rotation: 0
-        };
+        const img = new Image(); img.crossOrigin = 'anonymous';
+        img.src = `${url}${url.includes('?') ? '&' : '?'}cors=1`;
+        const s = { id: 'st-' + Date.now() + Math.random().toString(36).slice(2,5), type: 'image', img, x: canvas.width/2, y: canvas.height/2, size: boothMode === 'strip' ? 160 : 260, rotation: 0 };
         img.onload = () => draw();
-        placedStickers.push(s);
-        selectSticker(s.id);
-        showStatus('Drag custom sticker to place it!');
+        placedStickers.push(s); selectSticker(s.id);
       }
-
       function addTextSticker(text, style) {
-        const s = {
-          id: 'st-' + Date.now() + Math.random().toString(36).slice(2, 5),
-          type: 'text',
-          content: text,
-          style,
-          x: canvas.width / 2,
-          y: canvas.height * 0.72,
-          size: 62,
-          rotation: 0
-        };
-        placedStickers.push(s);
-        selectSticker(s.id);
-        showStatus('Text sticker added! Drag, resize, or rotate it anywhere.');
+        const s = { id: 'st-' + Date.now() + Math.random().toString(36).slice(2,5), type: 'text', content: text, style, x: canvas.width/2, y: canvas.height*0.72, size: boothMode === 'strip' ? 42 : 62, rotation: 0 };
+        placedStickers.push(s); selectSticker(s.id);
       }
 
       function getStickerBounds(s) {
-        if (s.type === 'emoji') {
-          return { hw: s.size * 0.56, hh: s.size * 0.56 };
-        }
+        if (s.type === 'emoji') return { hw: s.size * 0.56, hh: s.size * 0.56 };
         if (s.type === 'image') {
           const ratio = (s.img && s.img.naturalHeight) ? (s.img.naturalWidth / s.img.naturalHeight) : 1;
-          const w = s.size;
-          const h = w / ratio;
-          return { hw: w / 2, hh: h / 2 };
+          return { hw: s.size / 2, hh: (s.size / ratio) / 2 };
         }
-        ctx.save();
-        ctx.font = `800 ${s.size}px system-ui, -apple-system, sans-serif`;
-        const tw = ctx.measureText(s.content).width;
-        ctx.restore();
-        return { hw: tw / 2 + 34, hh: s.size * 0.78 };
+        ctx.save(); ctx.font = `800 ${s.size}px system-ui, sans-serif`;
+        const tw = ctx.measureText(s.content).width; ctx.restore();
+        return { hw: tw / 2 + 30, hh: s.size * 0.78 };
       }
 
       function hitTestSticker(px, py) {
         for (let i = placedStickers.length - 1; i >= 0; i--) {
           const s = placedStickers[i];
-          const dx = px - s.x;
-          const dy = py - s.y;
-          const rad = (-s.rotation * Math.PI) / 180;
+          const dx = px - s.x, dy = py - s.y, rad = (-s.rotation * Math.PI) / 180;
           const lx = dx * Math.cos(rad) - dy * Math.sin(rad);
           const ly = dx * Math.sin(rad) + dy * Math.cos(rad);
           const { hw, hh } = getStickerBounds(s);
@@ -962,199 +938,147 @@
       }
 
       function drawRoundedRect(c, x, y, w, h, r) {
-        const radius = Math.min(r, w / 2, h / 2);
-        c.beginPath();
-        c.moveTo(x + radius, y);
-        c.lineTo(x + w - radius, y);
-        c.quadraticCurveTo(x + w, y, x + w, y + radius);
-        c.lineTo(x + w, y + h - radius);
-        c.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-        c.lineTo(x + radius, y + h);
-        c.quadraticCurveTo(x, y + h, x, y + h - radius);
-        c.lineTo(x, y + radius);
-        c.quadraticCurveTo(x, y, x + radius, y);
-        c.closePath();
+        const radius = Math.min(r, w/2, h/2);
+        c.beginPath(); c.moveTo(x+radius, y); c.lineTo(x+w-radius, y);
+        c.quadraticCurveTo(x+w, y, x+w, y+radius); c.lineTo(x+w, y+h-radius);
+        c.quadraticCurveTo(x+w, y+h, x+w-radius, y+h); c.lineTo(x+radius, y+h);
+        c.quadraticCurveTo(x, y+h, x, y+h-radius); c.lineTo(x, y+radius);
+        c.quadraticCurveTo(x, y, x+radius, y); c.closePath();
       }
 
       function drawStickers(hideSelection) {
         for (const s of placedStickers) {
-          ctx.save();
-          ctx.translate(s.x, s.y);
-          ctx.rotate((s.rotation * Math.PI) / 180);
-
+          ctx.save(); ctx.translate(s.x, s.y); ctx.rotate((s.rotation * Math.PI) / 180);
           if (s.type === 'emoji') {
-            ctx.font = `${s.size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(s.content, 0, 0);
+            ctx.font = `${s.size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s.content, 0, 0);
           } else if (s.type === 'image' && s.img && s.img.complete && s.img.naturalWidth > 0) {
-            const ratio = s.img.naturalWidth / s.img.naturalHeight;
-            const w = s.size;
-            const h = w / ratio;
-            ctx.drawImage(s.img, -w / 2, -h / 2, w, h);
+            const w = s.size, h = w / (s.img.naturalWidth / s.img.naturalHeight);
+            ctx.drawImage(s.img, -w/2, -h/2, w, h);
           } else if (s.type === 'text') {
-            ctx.font = `800 ${s.size}px system-ui, -apple-system, sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            const tw = ctx.measureText(s.content).width;
-            const padX = 30;
-            const boxW = tw + padX * 2;
-            const boxH = s.size * 1.45;
-
+            ctx.font = `800 ${s.size}px system-ui, sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            const tw = ctx.measureText(s.content).width, boxW = tw + 56, boxH = s.size * 1.45;
             if (s.style === 'gold') {
-              ctx.fillStyle = '#f5c542';
-              drawRoundedRect(ctx, -boxW / 2, -boxH / 2, boxW, boxH, boxH / 2);
-              ctx.fill();
-              ctx.fillStyle = '#0f172a';
-              ctx.fillText(s.content, 0, 2);
+              ctx.fillStyle = '#f5c542'; drawRoundedRect(ctx, -boxW/2, -boxH/2, boxW, boxH, boxH/2); ctx.fill();
+              ctx.fillStyle = '#0f172a'; ctx.fillText(s.content, 0, 2);
             } else if (s.style === 'pink') {
-              ctx.fillStyle = '#ec4899';
-              drawRoundedRect(ctx, -boxW / 2, -boxH / 2, boxW, boxH, boxH / 2);
-              ctx.fill();
-              ctx.fillStyle = '#ffffff';
-              ctx.fillText(s.content, 0, 2);
+              ctx.fillStyle = '#ec4899'; drawRoundedRect(ctx, -boxW/2, -boxH/2, boxW, boxH, boxH/2); ctx.fill();
+              ctx.fillStyle = '#fff'; ctx.fillText(s.content, 0, 2);
             } else if (s.style === 'dark') {
-              ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
-              drawRoundedRect(ctx, -boxW / 2, -boxH / 2, boxW, boxH, 22);
-              ctx.fill();
-              ctx.strokeStyle = '#f5c542';
-              ctx.lineWidth = 5;
-              ctx.stroke();
-              ctx.fillStyle = '#ffffff';
-              ctx.fillText(s.content, 0, 2);
+              ctx.fillStyle = 'rgba(15,23,42,0.84)'; drawRoundedRect(ctx, -boxW/2, -boxH/2, boxW, boxH, 20); ctx.fill();
+              ctx.strokeStyle = '#f5c542'; ctx.lineWidth = 4; ctx.stroke();
+              ctx.fillStyle = '#fff'; ctx.fillText(s.content, 0, 2);
             } else {
-              ctx.lineJoin = 'round';
-              ctx.lineWidth = Math.max(8, s.size * 0.16);
-              ctx.strokeStyle = 'rgba(15, 23, 42, 0.88)';
-              ctx.strokeText(s.content, 0, 0);
-              ctx.fillStyle = '#ffffff';
-              ctx.fillText(s.content, 0, 0);
+              ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(8, s.size * 0.16);
+              ctx.strokeStyle = 'rgba(15,23,42,0.88)'; ctx.strokeText(s.content, 0, 0);
+              ctx.fillStyle = '#fff'; ctx.fillText(s.content, 0, 0);
             }
           }
-
           if (!hideSelection && s.id === selectedStickerId) {
             const { hw, hh } = getStickerBounds(s);
-            ctx.strokeStyle = '#f5c542';
-            ctx.lineWidth = 6;
-            ctx.setLineDash([16, 12]);
-            ctx.strokeRect(-hw - 8, -hh - 8, (hw + 8) * 2, (hh + 8) * 2);
-            ctx.setLineDash([]);
+            ctx.strokeStyle = '#f5c542'; ctx.lineWidth = 5; ctx.setLineDash([14, 10]);
+            ctx.strokeRect(-hw - 8, -hh - 8, (hw + 8)*2, (hh + 8)*2); ctx.setLineDash([]);
           }
-
           ctx.restore();
         }
       }
 
       toggleStickersBtn.addEventListener('click', () => {
         stickerPanel.classList.toggle('hidden');
+        aiBgPanel.classList.add('hidden');
       });
-
-      stickerSizeSlider.addEventListener('input', (e) => {
-        const s = getSelectedSticker();
-        if (!s) return;
-        s.size = parseFloat(e.target.value);
-        if (!renderLoopId) draw();
-      });
-
-      stickerRotateSlider.addEventListener('input', (e) => {
-        const s = getSelectedSticker();
-        if (!s) return;
-        s.rotation = parseFloat(e.target.value);
-        if (!renderLoopId) draw();
-      });
-
-      deleteStickerBtn.addEventListener('click', () => {
-        if (!selectedStickerId) return;
-        placedStickers = placedStickers.filter((s) => s.id !== selectedStickerId);
-        selectSticker(null);
-      });
-
+      stickerSizeSlider.addEventListener('input', (e) => { const s = getSelectedSticker(); if (s) { s.size = parseFloat(e.target.value); if (!renderLoopId) draw(); } });
+      stickerRotateSlider.addEventListener('input', (e) => { const s = getSelectedSticker(); if (s) { s.rotation = parseFloat(e.target.value); if (!renderLoopId) draw(); } });
+      deleteStickerBtn.addEventListener('click', () => { placedStickers = placedStickers.filter((s) => s.id !== selectedStickerId); selectSticker(null); });
       doneStickerBtn.addEventListener('click', () => selectSticker(null));
-
-      clearStickersBtn.addEventListener('click', () => {
-        placedStickers = [];
-        selectSticker(null);
-        showStatus('All stickers cleared.');
-      });
-
-      openTextStickerBtn.addEventListener('click', () => {
-        textStickerInput.value = '';
-        textStickerModal.classList.add('open');
-        setTimeout(() => textStickerInput.focus(), 100);
-      });
-
-      cancelTextStickerBtn.addEventListener('click', () => {
-        textStickerModal.classList.remove('open');
-      });
-
+      clearStickersBtn.addEventListener('click', () => { placedStickers = []; selectSticker(null); showStatus('All stickers cleared.'); });
+      openTextStickerBtn.addEventListener('click', () => { textStickerInput.value = ''; textStickerModal.classList.add('open'); setTimeout(() => textStickerInput.focus(), 100); });
+      cancelTextStickerBtn.addEventListener('click', () => textStickerModal.classList.remove('open'));
       document.querySelectorAll('.style-pill').forEach((btn) => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.style-pill').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          chosenTextStyle = btn.dataset.style;
+          btn.classList.add('active'); chosenTextStyle = btn.dataset.style;
         });
       });
-
       addTextStickerBtn.addEventListener('click', () => {
-        const txt = textStickerInput.value.trim();
-        if (!txt) return;
-        textStickerModal.classList.remove('open');
-        addTextSticker(txt, chosenTextStyle);
+        const txt = textStickerInput.value.trim(); if (!txt) return;
+        textStickerModal.classList.remove('open'); addTextSticker(txt, chosenTextStyle);
       });
 
-      // ================= CORE CANVAS RENDERING =================
+      // ================= CORE RENDERING (SINGLE + 3-SHOT STRIP) =================
+      function drawCoverImage(targetCtx, img, x, y, w, h) {
+        const iw = img.width || img.videoWidth, ih = img.height || img.videoHeight;
+        if (!iw || !ih) return;
+        const ir = iw / ih, tr = w / h;
+        let sx = 0, sy = 0, sw = iw, sh = ih;
+        if (ir > tr) { sw = ih * tr; sx = (iw - sw) / 2; }
+        else { sh = iw / tr; sy = (ih - sh) / 2; }
+        targetCtx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+      }
+
       function drawCoverVideo(targetCtx, video, targetW, targetH, mirror) {
-        const vw = video.videoWidth;
-        const vh = video.videoHeight;
+        const vw = video.videoWidth, vh = video.videoHeight;
         if (!vw || !vh) return;
-
-        const videoRatio = vw / vh;
-        const targetRatio = targetW / targetH;
+        const vr = vw / vh, tr = targetW / targetH;
         let sx = 0, sy = 0, sw = vw, sh = vh;
-
-        if (videoRatio > targetRatio) {
-          sw = vh * targetRatio;
-          sx = (vw - sw) / 2;
-        } else {
-          sh = vw / targetRatio;
-          sy = (vh - sh) / 2;
-        }
-
+        if (vr > tr) { sw = vh * tr; sx = (vw - sw) / 2; }
+        else { sh = vw / tr; sy = (vh - sh) / 2; }
         targetCtx.save();
-        if (mirror) {
-          targetCtx.translate(targetW, 0);
-          targetCtx.scale(-1, 1);
-        }
+        if (mirror) { targetCtx.translate(targetW, 0); targetCtx.scale(-1, 1); }
         targetCtx.drawImage(video, sx, sy, sw, sh, 0, 0, targetW, targetH);
         targetCtx.restore();
       }
 
-      function drawSnowAndSparkles() {
-        const w = canvas.width;
-        const h = canvas.height;
+      function buildPhotoStripCanvas(shots) {
+        const sc = document.createElement('canvas');
+        sc.width = 600; sc.height = 1800;
+        const sctx = sc.getContext('2d');
+        // Branded strip background
+        sctx.fillStyle = currentEvent?.theme_color || '#0f172a';
+        sctx.fillRect(0, 0, 600, 1800);
 
+        const pad = 28, boxW = 600 - pad * 2, boxH = 490, gap = 24;
+        shots.slice(0, 3).forEach((shot, i) => {
+          const y = pad + i * (boxH + gap);
+          sctx.fillStyle = '#ffffff';
+          sctx.fillRect(pad - 6, y - 6, boxW + 12, boxH + 12);
+          drawCoverImage(sctx, shot, pad, y, boxW, boxH);
+        });
+
+        // Strip Footer Branding
+        const footerY = 1585;
+        sctx.fillStyle = currentEvent?.accent_color || '#f5c542';
+        sctx.font = '800 32px system-ui, sans-serif';
+        sctx.textAlign = 'center';
+        const title = (currentEvent?.title || 'VIRTUAL PHOTOBOOTH').slice(0, 28);
+        sctx.fillText(title, 300, footerY + 55);
+
+        sctx.fillStyle = '#e2e8f0';
+        sctx.font = '600 20px system-ui, sans-serif';
+        sctx.fillText(new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }), 300, footerY + 95);
+
+        sctx.fillStyle = 'rgba(255,255,255,0.65)';
+        sctx.font = '600 16px system-ui, sans-serif';
+        sctx.fillText(BRAND_NAME, 300, footerY + 135);
+        return sc;
+      }
+
+      function drawSnowAndSparkles() {
+        const w = canvas.width, h = canvas.height;
         for (const s of snowflakes) {
           s.ny += s.speedY; s.nx += s.drift;
           if (s.ny > 1.02) { s.ny = -0.02; s.nx = Math.random(); }
-          if (s.nx > 1.02) s.nx = -0.02;
-          if (s.nx < -0.02) s.nx = 1.02;
-
-          ctx.beginPath();
-          ctx.arc(s.nx * w, s.ny * h, s.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
-          ctx.fill();
+          if (s.nx > 1.02) s.nx = -0.02; if (s.nx < -0.02) s.nx = 1.02;
+          ctx.beginPath(); ctx.arc(s.nx * w, s.ny * h, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255,255,255,${s.alpha})`; ctx.fill();
         }
         for (const sp of sparkles) {
-          sp.phase += sp.speed;
-          const glow = (Math.sin(sp.phase) + 1) / 2;
-          ctx.save();
-          ctx.translate(sp.nx * w, sp.ny * h);
-          ctx.fillStyle = `rgba(255, 232, 140, ${glow * 0.85})`;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, sp.size * glow, 1.8, 0, 0, Math.PI * 2);
-          ctx.ellipse(0, 0, 1.8, sp.size * glow, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
+          sp.phase += sp.speed; const glow = (Math.sin(sp.phase) + 1) / 2;
+          ctx.save(); ctx.translate(sp.nx * w, sp.ny * h);
+          ctx.fillStyle = `rgba(255,232,140,${glow * 0.85})`;
+          ctx.beginPath(); ctx.ellipse(0, 0, sp.size * glow, 1.8, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, 1.8, sp.size * glow, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         }
       }
 
@@ -1163,164 +1087,176 @@
         ctx.fillStyle = '#1e293b';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+        // Photo / Live Camera layer with One-Tap Filter
+        ctx.save();
+        ctx.filter = activeFilter;
         if (isCameraOn && videoEl.readyState >= 2) {
           drawCoverVideo(ctx, videoEl, canvas.width, canvas.height, facingMode === 'user');
         } else if (userImg) {
-          ctx.save();
-          ctx.translate(canvas.width / 2 + posX, canvas.height / 2 + posY);
-          ctx.rotate((rotation * Math.PI) / 180);
-          const w = userImg.width * scale;
-          const h = userImg.height * scale;
-          ctx.drawImage(userImg, -w / 2, -h / 2, w, h);
-          ctx.restore();
+          if (boothMode === 'strip') {
+            ctx.drawImage(userImg, 0, 0, canvas.width, canvas.height);
+          } else {
+            ctx.translate(canvas.width / 2 + posX, canvas.height / 2 + posY);
+            ctx.rotate((rotation * Math.PI) / 180);
+            const w = userImg.width * scale, h = userImg.height * scale;
+            ctx.drawImage(userImg, -w / 2, -h / 2, w, h);
+          }
         } else {
+          ctx.filter = 'none';
           ctx.fillStyle = '#94a3b8';
-          ctx.font = 'bold 38px system-ui';
+          ctx.font = boothMode === 'strip' ? 'bold 28px system-ui' : 'bold 38px system-ui';
           ctx.textAlign = 'center';
-          ctx.fillText('Tap "Live Camera" or "From Gallery"', canvas.width / 2, canvas.height / 2);
+          ctx.fillText(boothMode === 'strip' ? 'Snap 3 Shots or Pick 3 Photos' : 'Tap "Live Camera" or "From Gallery"', canvas.width / 2, canvas.height / 2);
+        }
+        ctx.restore();
+
+        // Single-mode PNG Frame Overlay
+        if (boothMode === 'single') {
+          const active = loadedFrames[activeFrameIndex];
+          if (active && active.img.complete && active.img.naturalWidth > 0) {
+            ctx.drawImage(active.img, 0, 0, canvas.width, canvas.height);
+          }
         }
 
-        const active = loadedFrames[activeFrameIndex];
-        if (active && active.img.complete && active.img.naturalWidth > 0) {
-          ctx.drawImage(active.img, 0, 0, canvas.width, canvas.height);
-        }
-
-        if (!isCameraOn && placedStickers.length) {
-          drawStickers(hideSelection);
-        }
-
+        if (!isCameraOn && placedStickers.length) drawStickers(hideSelection);
         if (isCurrentAnimated()) drawSnowAndSparkles();
 
         if (countdownNum > 0) {
           ctx.save();
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+          ctx.fillStyle = 'rgba(0,0,0,0.35)';
           ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = '#ffffff';
-          ctx.font = '900 240px system-ui';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#fff';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          if (boothMode === 'strip' && stripShotNum > 0) {
+            ctx.font = '800 44px system-ui';
+            ctx.fillText(`POSE ${stripShotNum} OF 3`, canvas.width / 2, canvas.height / 2 - 170);
+          }
+          ctx.font = '900 220px system-ui';
           ctx.fillText(String(countdownNum), canvas.width / 2, canvas.height / 2);
           ctx.restore();
         }
       }
 
-      // ================= LIVE CAMERA =================
+      // ================= LIVE CAMERA (SINGLE + 3-SHOT STRIP) =================
       async function startCamera(mode) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           showStatus('Live camera blocked in this browser. Tap "From Gallery" or open in Safari/Chrome.');
           return;
         }
-
-        if (mediaStream) {
-          mediaStream.getTracks().forEach(t => t.stop());
-          mediaStream = null;
-        }
-
+        if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
         facingMode = mode || facingMode;
         try {
           mediaStream = await navigator.mediaDevices.getUserMedia({
-            video: {
-              facingMode: { ideal: facingMode },
-              width: { ideal: 1080 },
-              height: { ideal: 1920 }
-            },
+            video: { facingMode: { ideal: facingMode }, width: { ideal: 1080 }, height: { ideal: 1920 } },
             audio: false
           });
-          videoEl.srcObject = mediaStream;
-          await videoEl.play();
-          isCameraOn = true;
-          selectSticker(null);
+          videoEl.srcObject = mediaStream; await videoEl.play();
+          isCameraOn = true; selectSticker(null);
           sourceControls.classList.add('hidden');
           camControls.classList.remove('hidden');
           adjustSliders.classList.add('hidden');
           stickerPanel.classList.add('hidden');
+          aiBgPanel.classList.add('hidden');
           flipCamBtn.textContent = facingMode === 'user' ? '🔄 Back Cam' : '🔄 Front Cam';
-          showStatus(facingMode === 'user' ? 'Front camera active — smile!' : 'Back camera active!');
+          showStatus(boothMode === 'strip' ? 'Get ready for 3 quick poses!' : 'Camera active — smile!');
           syncRenderLoop();
-        } catch (err) {
+        } catch {
           showStatus('Camera permission denied or unavailable. Use "From Gallery" instead.');
         }
       }
 
       function stopCamera() {
-        if (mediaStream) {
-          mediaStream.getTracks().forEach(t => t.stop());
-          mediaStream = null;
-        }
-        isCameraOn = false;
-        countdownNum = 0;
-        isCountingDown = false;
+        if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+        isCameraOn = false; countdownNum = 0; stripShotNum = 0; isCountingDown = false;
         camControls.classList.add('hidden');
         sourceControls.classList.remove('hidden');
-        adjustSliders.classList.remove('hidden');
+        adjustSliders.classList.toggle('hidden', boothMode === 'strip');
         syncRenderLoop();
       }
 
-      function captureSnapshot() {
-        const snapCanvas = document.createElement('canvas');
-        snapCanvas.width = canvas.width;
-        snapCanvas.height = canvas.height;
-        const sctx = snapCanvas.getContext('2d');
-        drawCoverVideo(sctx, videoEl, canvas.width, canvas.height, facingMode === 'user');
-
-        userImg = snapCanvas;
-        lastCaptured = null;
-        backedUpThisShot = false;
-        stopCamera();
-        setPhotoLoadedUI(true);
-        resetTransform(1.0);
-        showStatus('Nice shot! Add stickers or tap Save to Gallery below.');
+      function grabCurrentVideoFrame(w, h) {
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        drawCoverVideo(c.getContext('2d'), videoEl, w, h, facingMode === 'user');
+        return c;
       }
+
+      function runCountdown(seconds) {
+        return new Promise((resolve) => {
+          countdownNum = seconds;
+          const timer = setInterval(() => {
+            countdownNum -= 1;
+            if (countdownNum <= 0) { clearInterval(timer); resolve(); }
+          }, 1000);
+        });
+      }
+
+      snapBtn.addEventListener('click', async () => {
+        if (!isCameraOn || isCountingDown) return;
+        isCountingDown = true; snapBtn.disabled = true;
+
+        if (boothMode === 'strip') {
+          stripShots = [];
+          for (let i = 1; i <= 3; i++) {
+            if (!isCameraOn) break;
+            stripShotNum = i;
+            await runCountdown(3);
+            if (!isCameraOn) break;
+            stripShots.push(grabCurrentVideoFrame(600, 540));
+          }
+          if (stripShots.length === 3) {
+            rawUserImg = buildPhotoStripCanvas(stripShots);
+            userImg = rawUserImg;
+            lastCaptured = null; backedUpThisShot = false;
+            stopCamera();
+            setPhotoLoadedUI(true);
+            draw();
+            showStatus('🎞️ 3-Shot Strip ready! Try filters, stickers, or Save to Gallery.');
+          }
+        } else {
+          await runCountdown(3);
+          if (isCameraOn) {
+            rawUserImg = grabCurrentVideoFrame(canvas.width, canvas.height);
+            userImg = rawUserImg;
+            lastCaptured = null; backedUpThisShot = false;
+            stopCamera();
+            setPhotoLoadedUI(true);
+            resetTransform(1.0);
+            showStatus('Nice shot! Try filters, AI Remove BG, or stickers!');
+          }
+        }
+        snapBtn.disabled = false; isCountingDown = false;
+      });
 
       openCamBtn.addEventListener('click', () => startCamera('user'));
-      flipCamBtn.addEventListener('click', () => {
-        if (!isCountingDown) startCamera(facingMode === 'user' ? 'environment' : 'user');
-      });
+      flipCamBtn.addEventListener('click', () => { if (!isCountingDown) startCamera(facingMode === 'user' ? 'environment' : 'user'); });
       closeCamBtn.addEventListener('click', stopCamera);
 
-      snapBtn.addEventListener('click', () => {
-        if (!isCameraOn || isCountingDown) return;
-        isCountingDown = true;
-        snapBtn.disabled = true;
-        countdownNum = 3;
-
-        const timer = setInterval(() => {
-          countdownNum -= 1;
-          if (countdownNum <= 0) {
-            clearInterval(timer);
-            snapBtn.disabled = false;
-            captureSnapshot();
-          }
-        }, 1000);
-      });
-
-      // ================= PHOTO STATE & CONTROLS =================
+      // ================= PHOTO STATE & GALLERY UPLOAD =================
       function setPhotoLoadedUI(hasPhoto) {
-        openCamBtn.textContent = hasPhoto ? '📷 Retake Photo' : '📷 Live Camera';
-        uploadLabel.textContent = hasPhoto ? '🔄 Change Photo' : '🖼️ From Gallery';
-        zoomSlider.disabled = rotateSlider.disabled = !hasPhoto;
+        openCamBtn.textContent = hasPhoto ? (boothMode === 'strip' ? '🎞️ Retake Strip' : '📷 Retake Photo') : '📷 Live Camera';
+        uploadLabel.textContent = hasPhoto ? (boothMode === 'strip' ? '🔄 Pick 3 New' : '🔄 Change Photo') : (boothMode === 'strip' ? '🖼️ Pick 3 Photos' : '🖼️ From Gallery');
+        zoomSlider.disabled = rotateSlider.disabled = (!hasPhoto || boothMode === 'strip');
+        adjustSliders.classList.toggle('hidden', boothMode === 'strip');
         toggleStickersBtn.disabled = !hasPhoto;
+        toggleAiBgBtn.disabled = (!hasPhoto || boothMode === 'strip');
         downloadBtn.disabled = shareBtn.disabled = wallPostBtn.disabled = videoBtn.disabled = resetBtn.disabled = clearPhotoBtn.disabled = !hasPhoto;
-        if (!hasPhoto) stickerPanel.classList.add('hidden');
+        if (!hasPhoto) { stickerPanel.classList.add('hidden'); aiBgPanel.classList.add('hidden'); }
       }
 
-      function clearPhoto() {
+      function clearPhoto(silent = false) {
         stopCamera();
-        userImg = null;
-        lastCaptured = null;
-        backedUpThisShot = false;
-        placedStickers = [];
-        selectSticker(null);
-        photoInput.value = '';
+        rawUserImg = null; userImg = null; lastCaptured = null; backedUpThisShot = false;
+        placedStickers = []; selectSticker(null); photoInput.value = '';
         baseScale = 1; scale = 1; rotation = 0; posX = 0; posY = 0;
         zoomSlider.value = 1; rotateSlider.value = 0;
         setPhotoLoadedUI(false);
         draw();
-        showStatus('Photo cleared. Snap a new photo or pick one from your gallery.');
+        if (!silent) showStatus('Photo cleared.');
       }
 
       function resetTransform(fitMultiplier = 0.78) {
-        if (!userImg) return;
+        if (!userImg || boothMode === 'strip') return;
         baseScale = Math.max(canvas.width / userImg.width, canvas.height / userImg.height) * fitMultiplier;
         scale = baseScale; rotation = 0; posX = 0; posY = 0;
         zoomSlider.min = (baseScale * 0.4).toFixed(2);
@@ -1330,102 +1266,89 @@
         draw();
       }
 
-      photoInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
+      function readFileAsImage(file) {
+        return new Promise((resolve) => {
+          const r = new FileReader();
+          r.onload = (ev) => { const img = new Image(); img.onload = () => resolve(img); img.src = ev.target.result; };
+          r.readAsDataURL(file);
+        });
+      }
+
+      photoInput.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
         stopCamera();
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            userImg = img;
-            lastCaptured = null;
-            backedUpThisShot = false;
-            setPhotoLoadedUI(true);
-            resetTransform(0.78);
-            showStatus('Drag or pinch your photo, or tap ✨ Add Stickers!');
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
+
+        if (boothMode === 'strip') {
+          const imgs = await Promise.all(files.slice(0, 3).map(readFileAsImage));
+          while (imgs.length < 3) imgs.push(imgs[imgs.length - 1]);
+          rawUserImg = buildPhotoStripCanvas(imgs);
+          userImg = rawUserImg;
+          lastCaptured = null; backedUpThisShot = false;
+          setPhotoLoadedUI(true);
+          draw();
+          showStatus('🎞️ 3-Shot Strip built! Add filters or stickers, then save.');
+        } else {
+          const img = await readFileAsImage(files[0]);
+          rawUserImg = img; userImg = img;
+          lastCaptured = null; backedUpThisShot = false;
+          setPhotoLoadedUI(true);
+          resetTransform(0.78);
+          showStatus('Drag/pinch to fit, or try Filters, AI Remove BG & Stickers!');
+        }
         photoInput.value = '';
       });
 
       zoomSlider.addEventListener('input', (e) => { scale = parseFloat(e.target.value); if (!renderLoopId) draw(); });
       rotateSlider.addEventListener('input', (e) => { rotation = parseFloat(e.target.value); if (!renderLoopId) draw(); });
       resetBtn.addEventListener('click', () => resetTransform(0.78));
-      clearPhotoBtn.addEventListener('click', clearPhoto);
+      clearPhotoBtn.addEventListener('click', () => clearPhoto(false));
 
       copyCaptionBtn.addEventListener('click', async () => {
         const text = currentEvent?.caption || currentEvent?.title || '';
-        try {
-          await navigator.clipboard.writeText(text);
-          showStatus('Hashtags copied! Paste them onto your FB Story or Post.');
-        } catch {
-          showStatus('Copy failed — you can type the event hashtags manually.');
-        }
+        try { await navigator.clipboard.writeText(text); showStatus('Hashtags copied!'); }
+        catch { showStatus('Copy failed — type hashtags manually.'); }
       });
 
-      // ================= DRAG & PINCH (STICKERS + PHOTO) =================
-      function getPt(clientX, clientY) {
+      // ================= DRAG & PINCH =================
+      function getPt(cx, cy) {
         const r = canvas.getBoundingClientRect();
-        return {
-          x: (clientX - r.left) * (canvas.width / r.width),
-          y: (clientY - r.top) * (canvas.height / r.height)
-        };
+        return { x: (cx - r.left) * (canvas.width / r.width), y: (cy - r.top) * (canvas.height / r.height) };
       }
       function getDist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
 
-      function beginSinglePointer(clientX, clientY) {
+      function beginSinglePointer(cx, cy) {
         if (isCameraOn) return;
-        const p = getPt(clientX, clientY);
+        const p = getPt(cx, cy);
         const hit = hitTestSticker(p.x, p.y);
         if (hit) {
           placedStickers = placedStickers.filter((s) => s.id !== hit.id);
-          placedStickers.push(hit);
-          selectSticker(hit.id);
-          draggingSticker = hit;
-          isDraggingPhoto = false;
-          startX = p.x - hit.x;
-          startY = p.y - hit.y;
+          placedStickers.push(hit); selectSticker(hit.id);
+          draggingSticker = hit; isDraggingPhoto = false;
+          startX = p.x - hit.x; startY = p.y - hit.y;
           return;
         }
-
         if (selectedStickerId) selectSticker(null);
-        if (userImg) {
-          isDraggingPhoto = true;
-          draggingSticker = null;
-          startX = p.x - posX;
-          startY = p.y - posY;
+        if (userImg && boothMode === 'single') {
+          isDraggingPhoto = true; draggingSticker = null;
+          startX = p.x - posX; startY = p.y - posY;
         }
       }
-
-      function moveSinglePointer(clientX, clientY) {
-        const p = getPt(clientX, clientY);
-        if (draggingSticker) {
-          draggingSticker.x = p.x - startX;
-          draggingSticker.y = p.y - startY;
-          if (!renderLoopId) draw();
-        } else if (isDraggingPhoto) {
-          posX = p.x - startX;
-          posY = p.y - startY;
-          if (!renderLoopId) draw();
-        }
+      function moveSinglePointer(cx, cy) {
+        const p = getPt(cx, cy);
+        if (draggingSticker) { draggingSticker.x = p.x - startX; draggingSticker.y = p.y - startY; if (!renderLoopId) draw(); }
+        else if (isDraggingPhoto) { posX = p.x - startX; posY = p.y - startY; if (!renderLoopId) draw(); }
       }
 
       canvas.addEventListener('mousedown', (e) => beginSinglePointer(e.clientX, e.clientY));
-      window.addEventListener('mousemove', (e) => {
-        if (draggingSticker || isDraggingPhoto) moveSinglePointer(e.clientX, e.clientY);
-      });
+      window.addEventListener('mousemove', (e) => { if (draggingSticker || isDraggingPhoto) moveSinglePointer(e.clientX, e.clientY); });
       window.addEventListener('mouseup', () => { draggingSticker = null; isDraggingPhoto = false; });
 
       canvas.addEventListener('touchstart', (e) => {
         if (isCameraOn) return;
-        if (e.touches.length === 1) {
-          beginSinglePointer(e.touches[0].clientX, e.touches[0].clientY);
-        } else if (e.touches.length === 2) {
-          draggingSticker = null;
-          isDraggingPhoto = false;
+        if (e.touches.length === 1) beginSinglePointer(e.touches[0].clientX, e.touches[0].clientY);
+        else if (e.touches.length === 2) {
+          draggingSticker = null; isDraggingPhoto = false;
           initialPinchDist = getDist(e.touches);
           const sel = getSelectedSticker();
           initialPinchVal = sel ? sel.size : scale;
@@ -1433,52 +1356,42 @@
       }, { passive: false });
 
       canvas.addEventListener('touchmove', (e) => {
-        if (isCameraOn) return;
-        if (!draggingSticker && !isDraggingPhoto && !initialPinchDist) return;
+        if (isCameraOn || (!draggingSticker && !isDraggingPhoto && !initialPinchDist)) return;
         e.preventDefault();
-        if (e.touches.length === 1) {
-          moveSinglePointer(e.touches[0].clientX, e.touches[0].clientY);
-        } else if (e.touches.length === 2 && initialPinchDist) {
+        if (e.touches.length === 1) moveSinglePointer(e.touches[0].clientX, e.touches[0].clientY);
+        else if (e.touches.length === 2 && initialPinchDist) {
           const factor = getDist(e.touches) / initialPinchDist;
           const sel = getSelectedSticker();
           if (sel) {
-            const minS = parseFloat(stickerSizeSlider.min);
-            const maxS = parseFloat(stickerSizeSlider.max);
-            sel.size = Math.min(maxS, Math.max(minS, initialPinchVal * factor));
+            sel.size = Math.min(parseFloat(stickerSizeSlider.max), Math.max(parseFloat(stickerSizeSlider.min), initialPinchVal * factor));
             stickerSizeSlider.value = sel.size.toFixed(0);
-          } else if (userImg) {
+          } else if (userImg && boothMode === 'single') {
             scale = Math.min(parseFloat(zoomSlider.max), Math.max(parseFloat(zoomSlider.min), initialPinchVal * factor));
             zoomSlider.value = scale.toFixed(2);
           }
           if (!renderLoopId) draw();
         }
       }, { passive: false });
+      canvas.addEventListener('touchend', () => { draggingSticker = null; isDraggingPhoto = false; initialPinchDist = null; });
 
-      canvas.addEventListener('touchend', () => {
-        draggingSticker = null;
-        isDraggingPhoto = false;
-        initialPinchDist = null;
-      });
-
-      // ================= CLEAN EXPORT & GOOGLE DRIVE BACKUP =================
+      // ================= EXPORT & GOOGLE DRIVE BACKUP =================
       function captureJpegSync() {
         try {
           draw(true);
           const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
           if (!renderLoopId) draw(false);
-
           const byteStr = atob(dataUrl.split(',')[1]);
           const buf = new ArrayBuffer(byteStr.length);
           const arr = new Uint8Array(buf);
           for (let i = 0; i < byteStr.length; i++) arr[i] = byteStr.charCodeAt(i);
           const blob = new Blob([arr], { type: 'image/jpeg' });
-          const fileName = `${currentEvent.slug}-${Date.now()}.jpg`;
+          const fileName = `${currentEvent.slug}-${boothMode}-${Date.now()}.jpg`;
           const file = new File([blob], fileName, { type: 'image/jpeg' });
           lastCaptured = { dataUrl, blob, file, fileName };
           return lastCaptured;
-        } catch (err) {
+        } catch {
           if (!renderLoopId) draw(false);
-          showStatus('Export blocked by browser security. Refresh the page and try again.');
+          showStatus('Export blocked by browser security. Refresh and try again.');
           return null;
         }
       }
@@ -1494,46 +1407,32 @@
         if (typeof DRIVE_BACKUP_URL === 'undefined' || !DRIVE_BACKUP_URL || !currentEvent) return;
         if (backedUpThisShot && !force) return;
         backedUpThisShot = true;
-
         try {
           draw(true);
-          const maxW = 1080;
-          const ratio = Math.min(1, maxW / canvas.width);
+          const maxW = 1080, ratio = Math.min(1, maxW / canvas.width);
           const tmp = document.createElement('canvas');
-          tmp.width = Math.round(canvas.width * ratio);
-          tmp.height = Math.round(canvas.height * ratio);
+          tmp.width = Math.round(canvas.width * ratio); tmp.height = Math.round(canvas.height * ratio);
           tmp.getContext('2d').drawImage(canvas, 0, 0, tmp.width, tmp.height);
           if (!renderLoopId) draw(false);
-
           const base64 = tmp.toDataURL('image/jpeg', 0.85).split(',')[1];
           fetch(DRIVE_BACKUP_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              eventSlug: currentEvent.slug,
-              guestName: guestName || 'guest',
-              imageBase64: base64
-            })
+            method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ eventSlug: currentEvent.slug, guestName: guestName || 'guest', imageBase64: base64 })
           }).catch(() => {});
         } catch {}
       }
 
-      function triggerBlobDownload(captured) {
-        const url = URL.createObjectURL(captured.blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = captured.fileName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+      function triggerBlobDownload(cap) {
+        const url = URL.createObjectURL(cap.blob);
+        const a = document.createElement('a'); a.href = url; a.download = cap.fileName;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 10000);
       }
 
-      function openManualSaveModal(captured) {
-        const cap = captured || lastCaptured || captureJpegSync();
-        if (!cap) return;
-        previewImg.src = cap.dataUrl;
-        saveModal.classList.add('open');
+      function openManualSaveModal(cap) {
+        const c = cap || lastCaptured || captureJpegSync();
+        if (!c) return;
+        previewImg.src = c.dataUrl; saveModal.classList.add('open');
       }
 
       const ua = navigator.userAgent || '';
@@ -1542,13 +1441,9 @@
 
       downloadBtn.addEventListener('click', () => {
         if (!userImg) return;
-        const cap = captureJpegSync();
-        if (!cap) return;
-        logExportInBackground();
-        backupToGoogleDrive();
-
+        const cap = captureJpegSync(); if (!cap) return;
+        logExportInBackground(); backupToGoogleDrive();
         if (isInAppBrowser) { openManualSaveModal(cap); return; }
-
         if (isIOS) {
           if (navigator.canShare && navigator.canShare({ files: [cap.file] })) {
             navigator.share({ files: [cap.file], title: currentEvent.title })
@@ -1556,149 +1451,87 @@
               .catch((err) => { if (err && err.name !== 'AbortError') openManualSaveModal(cap); });
             return;
           }
-          openManualSaveModal(cap);
-          return;
+          openManualSaveModal(cap); return;
         }
-
         triggerBlobDownload(cap);
         showStatus('Saved as JPG! Check your Gallery or Downloads folder.', true);
       });
 
-      modalDownloadBtn.addEventListener('click', () => {
-        if (lastCaptured) triggerBlobDownload(lastCaptured);
-      });
+      modalDownloadBtn.addEventListener('click', () => { if (lastCaptured) triggerBlobDownload(lastCaptured); });
       document.getElementById('closeModalBtn').addEventListener('click', () => saveModal.classList.remove('open'));
 
       shareBtn.addEventListener('click', () => {
         if (!userImg) return;
-        const cap = captureJpegSync();
-        if (!cap) return;
-        logExportInBackground();
-        backupToGoogleDrive();
-
-        if (navigator.clipboard && currentEvent?.caption) {
-          navigator.clipboard.writeText(currentEvent.caption).catch(() => {});
-        }
-
+        const cap = captureJpegSync(); if (!cap) return;
+        logExportInBackground(); backupToGoogleDrive();
+        if (navigator.clipboard && currentEvent?.caption) navigator.clipboard.writeText(currentEvent.caption).catch(() => {});
         if (navigator.canShare && navigator.canShare({ files: [cap.file] })) {
-          navigator.share({
-            files: [cap.file],
-            title: currentEvent.title,
-            text: currentEvent.caption || ''
-          }).then(() => {
-            showStatus('Shared! Hashtags are copied if you want to paste them.');
-          }).catch((err) => {
-            if (err && err.name !== 'AbortError') openManualSaveModal(cap);
-          });
+          navigator.share({ files: [cap.file], title: currentEvent.title, text: currentEvent.caption || '' })
+            .then(() => showStatus('Shared! Hashtags copied if you want to paste them.'))
+            .catch((err) => { if (err && err.name !== 'AbortError') openManualSaveModal(cap); });
           return;
         }
-
-        if (isInAppBrowser || isIOS) {
-          openManualSaveModal(cap);
-        } else {
-          triggerBlobDownload(cap);
-          showStatus('Photo saved & hashtags copied! Opening Facebook...', true);
-          setTimeout(() => window.open('https://www.facebook.com/', '_blank'), 900);
-        }
+        if (isInAppBrowser || isIOS) openManualSaveModal(cap);
+        else { triggerBlobDownload(cap); showStatus('Photo saved & hashtags copied! Opening Facebook...', true); setTimeout(() => window.open('https://www.facebook.com/', '_blank'), 900); }
       });
 
-      // POST TO LIVE PROJECTOR WALL
+      // POST TO LIVE PROJECTOR WALL & PUBLIC GALLERY
       function getWallJpegBlob() {
         return new Promise((resolve) => {
           draw(true);
-          const maxW = 720;
-          const scaleRatio = maxW / canvas.width;
+          const maxW = 720, scaleRatio = maxW / canvas.width;
           const tmp = document.createElement('canvas');
-          tmp.width = maxW;
-          tmp.height = Math.round(canvas.height * scaleRatio);
+          tmp.width = maxW; tmp.height = Math.round(canvas.height * scaleRatio);
           tmp.getContext('2d').drawImage(canvas, 0, 0, tmp.width, tmp.height);
           if (!renderLoopId) draw(false);
           tmp.toBlob((blob) => resolve(blob), 'image/jpeg', 0.82);
         });
       }
 
-      wallPostBtn.addEventListener('click', () => {
-        if (!userImg) return;
-        wallSendModal.classList.add('open');
-      });
-
-      document.getElementById('cancelWallSendBtn').addEventListener('click', () => {
-        wallSendModal.classList.remove('open');
-      });
-
+      wallPostBtn.addEventListener('click', () => { if (userImg) wallSendModal.classList.add('open'); });
+      document.getElementById('cancelWallSendBtn').addEventListener('click', () => wallSendModal.classList.remove('open'));
       document.getElementById('confirmWallSendBtn').addEventListener('click', async () => {
         const confirmBtn = document.getElementById('confirmWallSendBtn');
-        confirmBtn.disabled = true;
-        confirmBtn.textContent = 'Sending...';
-
+        confirmBtn.disabled = true; confirmBtn.textContent = 'Sending...';
         try {
           logExportInBackground();
           const blob = await getWallJpegBlob();
-          const path = `${currentEvent.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
-
-          const { error: upErr } = await db.storage.from('wall_photos').upload(path, blob, {
-            contentType: 'image/jpeg',
-            cacheControl: '3600'
-          });
+          const path = `${currentEvent.id}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;
+          const { error: upErr } = await db.storage.from('wall_photos').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '3600' });
           if (upErr) throw upErr;
-
           const { data: { publicUrl } } = db.storage.from('wall_photos').getPublicUrl(path);
           const guestName = guestNameInput.value.trim();
           backupToGoogleDrive(guestName, true);
-
-          const { error: insErr } = await db.from('wall_photos').insert({
-            event_id: currentEvent.id,
-            image_url: publicUrl,
-            guest_name: guestName
-          });
+          const { error: insErr } = await db.from('wall_photos').insert({ event_id: currentEvent.id, image_url: publicUrl, guest_name: guestName });
           if (insErr) throw insErr;
-
-          guestNameInput.value = '';
-          wallSendModal.classList.remove('open');
-          showStatus('🎉 Sent! Watch for your photo on the big screen!');
+          guestNameInput.value = ''; wallSendModal.classList.remove('open');
+          showStatus('🎉 Sent to the Live Wall & Event Gallery!');
         } catch (err) {
-          showStatus('Could not post to Live Wall: ' + (err.message || 'Try again.'));
+          showStatus('Could not post: ' + (err.message || 'Try again.'));
         } finally {
-          confirmBtn.disabled = false;
-          confirmBtn.textContent = 'Send Now 📺';
+          confirmBtn.disabled = false; confirmBtn.textContent = 'Send Now 📺';
         }
       });
 
-      // ANIMATED VIDEO EXPORT
       videoBtn.addEventListener('click', () => {
-        if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
-          return showStatus('Video recording not supported here — use Save to Gallery.');
-        }
-        logExportInBackground();
-        isRecordingVideo = true;
-
+        if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) return showStatus('Video recording not supported here — use Save to Gallery.');
+        logExportInBackground(); isRecordingVideo = true;
         const stream = canvas.captureStream(30);
         const mimeType = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm';
         const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
-        const chunks = [];
-        const rec = new MediaRecorder(stream, { mimeType });
-
+        const chunks = [], rec = new MediaRecorder(stream, { mimeType });
         rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
         rec.onstop = () => {
           isRecordingVideo = false;
-          const blob = new Blob(chunks, { type: mimeType });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `${currentEvent.slug}-animated.${ext}`;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
+          const url = URL.createObjectURL(new Blob(chunks, { type: mimeType }));
+          const a = document.createElement('a'); a.href = url; a.download = `${currentEvent.slug}-animated.${ext}`;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
           setTimeout(() => URL.revokeObjectURL(url), 5000);
-          videoBtn.disabled = false;
-          videoBtn.textContent = '🎬 Save Animated Video (4 sec)';
-          showStatus('Animated video saved — ready to upload to FB Story or Reel!');
+          videoBtn.disabled = false; videoBtn.textContent = '🎬 Save Animated Video (4 sec)';
+          showStatus('Animated video saved!');
         };
-
-        videoBtn.disabled = true;
-        videoBtn.textContent = 'Recording 4s Animation...';
-        rec.start();
-        setTimeout(() => rec.stop(), 4000);
+        videoBtn.disabled = true; videoBtn.textContent = 'Recording 4s Animation...';
+        rec.start(); setTimeout(() => rec.stop(), 4000);
       });
 
       initEvent();
@@ -1712,74 +1545,23 @@
       const ua = navigator.userAgent || '';
       const inApp = /FBAN|FBAV|Instagram|Messenger|Line\/|TikTok|Snapchat|\bwv\)/i.test(ua);
       if (!inApp || !hasEvent) return;
-
-      const isAndroid = /Android/i.test(ua);
-      const isIOS = /iPad|iPhone|iPod/.test(ua);
+      const isAndroid = /Android/i.test(ua), isIOS = /iPad|iPhone|iPod/.test(ua);
       const cleanUrl = window.location.href.replace(/^https?:\/\//, '');
       const chromeIntent = `intent://${cleanUrl}#Intent;scheme=https;package=com.android.chrome;end`;
-
       const overlay = document.createElement('div');
-      overlay.style.cssText =
-        'position:fixed;inset:0;background:rgba(15,23,42,0.94);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;';
-
+      overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.94);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;color:#f8fafc;font-family:system-ui,sans-serif;';
       const box = document.createElement('div');
-      box.style.cssText =
-        'background:#1e293b;border:1px solid rgba(255,255,255,0.2);border-radius:18px;padding:22px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.6);';
-
+      box.style.cssText = 'background:#1e293b;border:1px solid rgba(255,255,255,0.2);border-radius:18px;padding:22px;max-width:360px;width:100%;text-align:center;';
       if (isAndroid) {
-        box.innerHTML = `
-          <h2 style="margin:0 0 8px;font-size:1.15rem;color:#f5c542;">Open in Chrome for Best Experience</h2>
-          <p style="margin:0 0 16px;font-size:0.88rem;color:#cbd5e1;line-height:1.45;">
-            Facebook and Messenger's built-in browser limits live camera and gallery saving. Tap below to open in Chrome:
-          </p>
-          <a href="${chromeIntent}" style="display:block;width:100%;padding:13px;border-radius:10px;background:#10b981;color:#fff;font-weight:700;text-decoration:none;margin-bottom:10px;">
-            🚀 Open in Chrome
-          </a>
-          <button id="dismissInAppBtn" type="button" style="width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,0.12);color:#e2e8f0;border:none;font-weight:600;cursor:pointer;">
-            Continue Here Anyway
-          </button>
-        `;
-
-        if (!sessionStorage.getItem('chromeBreakoutTried')) {
-          sessionStorage.setItem('chromeBreakoutTried', '1');
-          setTimeout(() => { window.location.href = chromeIntent; }, 250);
-        }
+        box.innerHTML = `<h2 style="margin:0 0 8px;font-size:1.15rem;color:#f5c542;">Open in Chrome for Best Experience</h2><p style="margin:0 0 16px;font-size:0.88rem;color:#cbd5e1;">Facebook and Messenger's built-in browser limits live camera and gallery saving.</p><a href="${chromeIntent}" style="display:block;width:100%;padding:13px;border-radius:10px;background:#10b981;color:#fff;font-weight:700;text-decoration:none;margin-bottom:10px;">🚀 Open in Chrome</a><button id="dismissInAppBtn" type="button" style="width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,0.12);color:#e2e8f0;border:none;font-weight:600;cursor:pointer;">Continue Here Anyway</button>`;
+        if (!sessionStorage.getItem('chromeBreakoutTried')) { sessionStorage.setItem('chromeBreakoutTried', '1'); setTimeout(() => { window.location.href = chromeIntent; }, 250); }
       } else if (isIOS) {
-        box.innerHTML = `
-          <h2 style="margin:0 0 8px;font-size:1.15rem;color:#f5c542;">Open in Safari for Best Experience</h2>
-          <p style="margin:0 0 14px;font-size:0.88rem;color:#cbd5e1;line-height:1.5;">
-            For <strong>Live Camera</strong> &amp; <strong>1-Tap Save to Photos</strong>:<br><br>
-            1. Tap <strong>•••</strong> (top-right or bottom-right)<br>
-            2. Tap <strong>Open in External Browser</strong> or <strong>Safari</strong>
-          </p>
-          <button id="copyBoothUrlBtn" type="button" style="width:100%;padding:12px;border-radius:10px;background:#3b82f6;color:#fff;border:none;font-weight:700;margin-bottom:10px;cursor:pointer;">
-            📋 Copy Link for Safari
-          </button>
-          <button id="dismissInAppBtn" type="button" style="width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,0.12);color:#e2e8f0;border:none;font-weight:600;cursor:pointer;">
-            Continue Here Anyway
-          </button>
-        `;
-      } else {
-        return;
-      }
-
-      overlay.appendChild(box);
-      document.body.appendChild(overlay);
-
-      const dismissBtn = document.getElementById('dismissInAppBtn');
-      if (dismissBtn) dismissBtn.onclick = () => overlay.remove();
-
-      const copyBtn = document.getElementById('copyBoothUrlBtn');
-      if (copyBtn) {
-        copyBtn.onclick = async () => {
-          try {
-            await navigator.clipboard.writeText(window.location.href);
-            copyBtn.textContent = '✅ Link Copied! Paste in Safari';
-          } catch {
-            prompt('Copy this link and open in Safari:', window.location.href);
-          }
-        };
-      }
+        box.innerHTML = `<h2 style="margin:0 0 8px;font-size:1.15rem;color:#f5c542;">Open in Safari for Best Experience</h2><p style="margin:0 0 14px;font-size:0.88rem;color:#cbd5e1;line-height:1.5;">1. Tap <strong>•••</strong><br>2. Tap <strong>Open in Safari</strong></p><button id="copyBoothUrlBtn" type="button" style="width:100%;padding:12px;border-radius:10px;background:#3b82f6;color:#fff;border:none;font-weight:700;margin-bottom:10px;cursor:pointer;">📋 Copy Link for Safari</button><button id="dismissInAppBtn" type="button" style="width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,0.12);color:#e2e8f0;border:none;font-weight:600;cursor:pointer;">Continue Here Anyway</button>`;
+      } else return;
+      overlay.appendChild(box); document.body.appendChild(overlay);
+      const dBtn = document.getElementById('dismissInAppBtn'); if (dBtn) dBtn.onclick = () => overlay.remove();
+      const cBtn = document.getElementById('copyBoothUrlBtn');
+      if (cBtn) cBtn.onclick = async () => { try { await navigator.clipboard.writeText(window.location.href); cBtn.textContent = '✅ Link Copied! Paste in Safari'; } catch { prompt('Copy this link:', window.location.href); } };
     })();
   </script>
 </body>
