@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Virtual Event Photobooth</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --bg-top: #0f172a;
+      --bg-bottom: #1e3a5f;
+      --accent: #f5c542;
+      --fb: #1877f2;
+      --green: #10b981;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header { text-align: center; margin-bottom: 14px; max-width: 420px; }
+    header h1 { margin: 0; font-size: 1.25rem; color: #ffffff; }
+    header p { margin: 4px 0 0; font-size: 0.85rem; color: #cbd5e1; }
+
+    .booth-card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .frame-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 23, 42, 0.45);
+      color: #cbd5e1;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: transparent;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #1e293b;
+      border-radius: 12px;
+      overflow: hidden;
+      touch-action: none;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+
+    .controls { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+
+    .upload-btn {
+      display: block; width: 100%; padding: 13px; border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: #fff; font-weight: 700; font-size: 0.98rem; text-align: center; cursor: pointer;
+    }
+
+    .sliders {
+      background: rgba(15, 23, 42, 0.45); border-radius: 10px;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+
+    .slider-row { display: flex; align-items: center; gap: 10px; font-size: 0.82rem; color: #e2e8f0; }
+    .slider-row span { width: 48px; }
+    input[type="range"] { flex: 1; accent-color: var(--accent); }
+
+    .action-grid, .secondary-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    button {
+      padding: 12px; border: none; border-radius: 10px; font-weight: 700;
+      font-size: 0.92rem; cursor: pointer;
+    }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    #downloadBtn { background: var(--green); color: #fff; }
+    #shareBtn { background: var(--fb); color: #fff; }
+    #videoBtn {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: #fff; width: 100%; display: none;
+    }
+    #videoBtn.visible { display: block; }
+
+    .ghost-btn {
+      background: rgba(255, 255, 255, 0.12); color: #f8fafc;
+      font-size: 0.82rem; padding: 9px; border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .status { text-align: center; font-size: 0.82rem; color: var(--accent); min-height: 20px; }
+    .hidden { display: none !important; }
+    input[type="file"] { display: none; }
+
+    .locked-card {
+      text-align: center; padding: 28px 18px;
+    }
+    .locked-card a {
+      display: inline-block; margin-top: 14px; padding: 11px 18px;
+      background: var(--accent); color: #0f172a; font-weight: 700;
+      border-radius: 10px; text-decoration: none;
+    }
+
+    footer {
+      margin-top: 18px; font-size: 0.78rem; color: #94a3b8; text-align: center;
+    }
+    footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);
+      z-index: 999; padding: 20px; align-items: center; justify-content: center;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: #1e293b; border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 16px; padding: 16px; max-width: 380px; width: 100%; text-align: center;
+    }
+    .modal-box img { width: 100%; border-radius: 10px; margin: 10px 0; display: block; }
+    .close-modal { background: #3b82f6; color: #fff; width: 100%; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1 id="eventTitle">Loading Photobooth...</h1>
+    <p id="eventSubtitle">Please wait a moment</p>
+  </header>
+
+  <main id="boothMain" class="booth-card hidden">
+    <div id="frameTabs" class="frame-tabs hidden"></div>
+
+    <div class="canvas-wrap">
+      <canvas id="boothCanvas" width="1080" height="1080"></canvas>
+    </div>
+
+    <div class="controls">
+      <label class="upload-btn" for="photoInput">Take or Choose Photo</label>
+      <input type="file" id="photoInput" accept="image/*" />
+
+      <div class="sliders">
+        <div class="slider-row">
+          <span>Zoom</span>
+          <input type="range" id="zoomSlider" min="0.5" max="3" step="0.01" value="1" disabled />
+        </div>
+        <div class="slider-row">
+          <span>Rotate</span>
+          <input type="range" id="rotateSlider" min="-180" max="180" step="1" value="0" disabled />
+        </div>
+      </div>
+
+      <button id="videoBtn" type="button" disabled>Save Animated Video (4 sec)</button>
+
+      <div class="action-grid">
+        <button id="downloadBtn" type="button" disabled>Download Photo</button>
+        <button id="shareBtn" type="button" disabled>Share to Facebook</button>
+      </div>
+
+      <div class="secondary-row">
+        <button id="copyCaptionBtn" class="ghost-btn" type="button">Copy Event Hashtags</button>
+        <button id="resetBtn" class="ghost-btn" type="button" disabled>Reset Position</button>
+      </div>
+
+      <div id="statusMsg" class="status"></div>
+    </div>
+  </main>
+
+  <!-- Shown when event is expired, paused, or reached its guest limit -->
+  <section id="lockedView" class="booth-card locked-card hidden">
+    <h2 id="lockedTitle" style="margin:0 0 8px;">Photobooth Unavailable</h2>
+    <p id="lockedReason" style="color:#cbd5e1;font-size:0.9rem;"></p>
+    <a id="bookCta" href="#" target="_blank">Book a Virtual Photobooth for Your Event</a>
+  </section>
+
+  <footer>
+    Powered by <a id="brandFooterLink" href="#" target="_blank"></a>
+  </footer>
+
+  <div id="saveModal" class="modal">
+    <div class="modal-box">
+      <p style="font-size:0.85rem;color:#cbd5e1;"><strong>Long-press</strong> the photo below and tap <strong>Save to Photos</strong>:</p>
+      <img id="previewImg" alt="Framed photo" />
+      <button id="closeModalBtn" class="close-modal" type="button">Done</button>
+    </div>
+  </div>
+
+  <script>
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const canvas = document.getElementById('boothCanvas');
+    const ctx = canvas.getContext('2d');
+    const photoInput = document.getElementById('photoInput');
+    const zoomSlider = document.getElementById('zoomSlider');
+    const rotateSlider = document.getElementById('rotateSlider');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const shareBtn = document.getElementById('shareBtn');
+    const videoBtn = document.getElementById('videoBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const copyCaptionBtn = document.getElementById('copyCaptionBtn');
+    const statusMsg = document.getElementById('statusMsg');
+    const frameTabs = document.getElementById('frameTabs');
+    const saveModal = document.getElementById('saveModal');
+    const previewImg = document.getElementById('previewImg');
+
+    document.getElementById('brandFooterLink').textContent = BRAND_NAME;
+    document.getElementById('brandFooterLink').href = BRAND_BOOKING_URL;
+    document.getElementById('bookCta').href = BRAND_BOOKING_URL;
+
+    let currentEvent = null;
+    let loadedFrames = [];
+    let activeFrameIndex = 0;
+    let animFrameId = null;
+
+    let userImg = null;
+    let baseScale = 1, scale = 1, rotation = 0, posX = 0, posY = 0;
+    let isDragging = false, startX = 0, startY = 0;
+    let initialPinchDist = null, initialPinchScale = 1;
+
+    const snowflakes = Array.from({ length: 75 }, () => ({
+      x: Math.random() * 1080, y: Math.random() * 1080,
+      r: Math.random() * 4.5 + 2, speedY: Math.random() * 2.2 + 1.2,
+      drift: Math.random() * 1.2 - 0.6, alpha: Math.random() * 0.6 + 0.35
+    }));
+
+    const sparkles = Array.from({ length: 24 }, () => ({
+      x: Math.random() * 1080, y: Math.random() * 1080,
+      size: Math.random() * 7 + 4, phase: Math.random() * Math.PI * 2,
+      speed: Math.random() * 0.06 + 0.03
+    }));
+
+    function showStatus(msg) {
+      statusMsg.textContent = msg;
+      setTimeout(() => { if (statusMsg.textContent === msg) statusMsg.textContent = ''; }, 4000);
+    }
+
+    function showLocked(title, reason) {
+      document.getElementById('eventTitle').textContent = title;
+      document.getElementById('eventSubtitle').textContent = '';
+      document.getElementById('lockedTitle').textContent = title;
+      document.getElementById('lockedReason').textContent = reason;
+      document.getElementById('lockedView').classList.remove('hidden');
+      document.getElementById('boothMain').classList.add('hidden');
+    }
+
+    async function initEvent() {
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get('event') || DEFAULT_EVENT_SLUG;
+
+      const { data: ev, error } = await db
+        .from('events')
+        .select('*, event_frames(*)')
+        .eq('slug', slug)
+        .single();
+
+      if (error || !ev) {
+        return showLocked('Event Not Found', 'Double-check your event QR code or link.');
+      }
+
+      document.documentElement.style.setProperty('--bg-bottom', ev.theme_color || '#1e3a5f');
+      document.documentElement.style.setProperty('--accent', ev.accent_color || '#f5c542');
+      document.title = ev.title;
+
+      const today = new Date().toISOString().slice(0, 10);
+      if (!ev.is_active) return showLocked(ev.title, 'This event photobooth is currently paused.');
+      if (ev.expires_at && ev.expires_at < today) return showLocked(ev.title, 'Thank you for celebrating with us! This event photobooth has ended.');
+      if (ev.max_downloads > 0 && ev.download_count >= ev.max_downloads) {
+        return showLocked(ev.title, 'This event has reached its maximum photo limit.');
+      }
+
+      currentEvent = ev;
+      document.getElementById('eventTitle').textContent = ev.title;
+      document.getElementById('eventSubtitle').textContent = ev.subtitle || '';
+      document.getElementById('boothMain').classList.remove('hidden');
+
+      const frames = (ev.event_frames || []).sort((a, b) => a.sort_order - b.sort_order);
+      loadedFrames = frames.map((f) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.src = f.image_url;
+        img.onload = () => draw();
+        return { ...f, img };
+      });
+
+      if (loadedFrames.length > 1) {
+        frameTabs.classList.remove('hidden');
+        frameTabs.innerHTML = loadedFrames.map((f, i) => `
+          <button class="tab-btn ${i === 0 ? 'active' : ''}" data-idx="${i}" type="button">
+            ${f.is_animated ? '❄️ ' : ''}${f.name}
+          </button>
+        `).join('');
+        frameTabs.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => selectFrame(parseInt(btn.dataset.idx, 10)));
+        });
+      }
+
+      selectFrame(0);
+    }
+
+    function isCurrentAnimated() {
+      return Boolean(loadedFrames[activeFrameIndex]?.is_animated);
+    }
+
+    function selectFrame(idx) {
+      activeFrameIndex = idx;
+      frameTabs.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+      const animated = isCurrentAnimated();
+      videoBtn.classList.toggle('visible', animated);
+
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      if (animated) {
+        const loop = () => {
+          if (!isCurrentAnimated()) return;
+          draw();
+          animFrameId = requestAnimationFrame(loop);
+        };
+        loop();
+      } else {
+        draw();
+      }
+    }
+
+    function drawSnowAndSparkles() {
+      for (const s of snowflakes) {
+        s.y += s.speedY; s.x += s.drift;
+        if (s.y > 1090) { s.y = -10; s.x = Math.random() * 1080; }
+        if (s.x > 1090) s.x = -10;
+        if (s.x < -10) s.x = 1090;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+        ctx.fill();
+      }
+      for (const sp of sparkles) {
+        sp.phase += sp.speed;
+        const glow = (Math.sin(sp.phase) + 1) / 2;
+        ctx.save();
+        ctx.translate(sp.x, sp.y);
+        ctx.fillStyle = `rgba(255, 232, 140, ${glow * 0.85})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, sp.size * glow, 1.8, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, 1.8, sp.size * glow, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (!userImg) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 40px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('Tap "Take or Choose Photo"', canvas.width / 2, canvas.height / 2);
+      } else {
+        ctx.save();
+        ctx.translate(canvas.width / 2 + posX, canvas.height / 2 + posY);
+        ctx.rotate((rotation * Math.PI) / 180);
+        const w = userImg.width * scale;
+        const h = userImg.height * scale;
+        ctx.drawImage(userImg, -w / 2, -h / 2, w, h);
+        ctx.restore();
+      }
+
+      const active = loadedFrames[activeFrameIndex];
+      if (active && active.img.complete && active.img.naturalWidth > 0) {
+        ctx.drawImage(active.img, 0, 0, canvas.width, canvas.height);
+      }
+
+      if (isCurrentAnimated()) drawSnowAndSparkles();
+    }
+
+    function resetTransform() {
+      if (!userImg) return;
+      baseScale = Math.max(canvas.width / userImg.width, canvas.height / userImg.height) * 0.72;
+      scale = baseScale; rotation = 0; posX = 0; posY = 0;
+      zoomSlider.min = (baseScale * 0.4).toFixed(2);
+      zoomSlider.max = (baseScale * 3).toFixed(2);
+      zoomSlider.value = scale.toFixed(2);
+      rotateSlider.value = 0;
+      draw();
+    }
+
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          userImg = img;
+          zoomSlider.disabled = rotateSlider.disabled = false;
+          downloadBtn.disabled = shareBtn.disabled = videoBtn.disabled = resetBtn.disabled = false;
+          resetTransform();
+          showStatus('Drag or pinch your photo to fit the frame!');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    zoomSlider.addEventListener('input', (e) => { scale = parseFloat(e.target.value); if (!isCurrentAnimated()) draw(); });
+    rotateSlider.addEventListener('input', (e) => { rotation = parseFloat(e.target.value); if (!isCurrentAnimated()) draw(); });
+    resetBtn.addEventListener('click', resetTransform);
+
+    copyCaptionBtn.addEventListener('click', async () => {
+      const text = currentEvent?.caption || currentEvent?.title || '';
+      try {
+        await navigator.clipboard.writeText(text);
+        showStatus('Hashtags copied! Paste them on Facebook.');
+      } catch {
+        showStatus('Copy failed — you can type the event hashtags manually.');
+      }
+    });
+
+    // Drag & Pinch
+    function getPt(x, y) {
+      const r = canvas.getBoundingClientRect();
+      const ratio = canvas.width / r.width;
+      return { x: x * ratio, y: y * ratio };
+    }
+    function getDist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+
+    canvas.addEventListener('mousedown', (e) => {
+      if (!userImg) return;
+      isDragging = true;
+      const p = getPt(e.clientX, e.clientY);
+      startX = p.x - posX; startY = p.y - posY;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const p = getPt(e.clientX, e.clientY);
+      posX = p.x - startX; posY = p.y - startY;
+      if (!isCurrentAnimated()) draw();
+    });
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (!userImg) return;
+      if (e.touches.length === 1) {
+        isDragging = true;
+        const p = getPt(e.touches[0].clientX, e.touches[0].clientY);
+        startX = p.x - posX; startY = p.y - posY;
+      } else if (e.touches.length === 2) {
+        isDragging = false;
+        initialPinchDist = getDist(e.touches);
+        initialPinchScale = scale;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (!userImg) return;
+      e.preventDefault();
+      if (e.touches.length === 1 && isDragging) {
+        const p = getPt(e.touches[0].clientX, e.touches[0].clientY);
+        posX = p.x - startX; posY = p.y - startY;
+        if (!isCurrentAnimated()) draw();
+      } else if (e.touches.length === 2 && initialPinchDist) {
+        scale = Math.min(parseFloat(zoomSlider.max), Math.max(parseFloat(zoomSlider.min), initialPinchScale * (getDist(e.touches) / initialPinchDist)));
+        zoomSlider.value = scale.toFixed(2);
+        if (!isCurrentAnimated()) draw();
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', () => { isDragging = false; initialPinchDist = null; });
+
+    // Server-side Quota & Export Logger
+    async function verifyAndCountExport() {
+      const { data, error } = await db.rpc('record_download', { target_slug: currentEvent.slug });
+      if (error) return true; // Fail open on brief network hiccup
+      if (data && !data.allowed) {
+        showLocked(currentEvent.title, data.reason);
+        return false;
+      }
+      return true;
+    }
+
+    function getCanvasBlob() {
+      return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));
+    }
+
+    async function saveStillPhoto() {
+      const ok = await verifyAndCountExport();
+      if (!ok) return;
+
+      const blob = await getCanvasBlob();
+      if (!blob) return showStatus('Could not prepare photo.');
+
+      const isInApp = /FBAN|FBAV|Instagram|Messenger/i.test(navigator.userAgent);
+      if (isInApp) {
+        previewImg.src = URL.createObjectURL(blob);
+        saveModal.classList.add('open');
+        return;
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${currentEvent.slug}-photobooth.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      showStatus('Photo saved to your device!');
+    }
+
+    downloadBtn.addEventListener('click', saveStillPhoto);
+    document.getElementById('closeModalBtn').addEventListener('click', () => saveModal.classList.remove('open'));
+
+    shareBtn.addEventListener('click', async () => {
+      const ok = await verifyAndCountExport();
+      if (!ok) return;
+
+      const blob = await getCanvasBlob();
+      const file = new File([blob], `${currentEvent.slug}-photobooth.png`, { type: 'image/png' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: currentEvent.title, text: currentEvent.caption || '' });
+          showStatus('Thanks for sharing!');
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+
+      try { await navigator.clipboard.writeText(currentEvent.caption || ''); } catch {}
+      await saveStillPhoto();
+      showStatus('Photo saved & hashtags copied! Opening Facebook...');
+      setTimeout(() => window.open('https://www.facebook.com/', '_blank'), 900);
+    });
+
+    videoBtn.addEventListener('click', async () => {
+      if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+        return showStatus('Video recording not supported here — use Download Photo.');
+      }
+      const ok = await verifyAndCountExport();
+      if (!ok) return;
+
+      const stream = canvas.captureStream(30);
+      const mimeType = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm';
+      const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+      const chunks = [];
+      const rec = new MediaRecorder(stream, { mimeType });
+
+      rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      rec.onstop = () => {
+        const blob = new Blob(chunks, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${currentEvent.slug}-animated.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        videoBtn.disabled = false;
+        videoBtn.textContent = 'Save Animated Video (4 sec)';
+        showStatus('Animated video saved!');
+      };
+
+      videoBtn.disabled = true;
+      videoBtn.textContent = 'Recording 4s Animation...';
+      rec.start();
+      setTimeout(() => rec.stop(), 4000);
+    });
+
+    initEvent();
+  </script>
+</body>
+</html>
