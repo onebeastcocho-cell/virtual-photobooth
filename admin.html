@@ -43,27 +43,44 @@
     .badge-paused { background: #7f1d1d; color: #fca5a5; }
     .badge-ratio { background: #334155; color: #e2e8f0; margin-top: 4px; font-size: 0.7rem; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .frames-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .sub-heading {
+      margin: 16px 0 6px; font-size: 0.8rem; color: #94a3b8;
+      text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700;
+    }
+    .frames-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
     .frame-chip {
       background: #0f172a; border: 1px solid #334155; border-radius: 10px;
       padding: 8px; width: 160px; text-align: center; font-size: 0.78rem;
       display: flex; flex-direction: column; justify-content: space-between;
     }
     .frame-chip img {
-      width: 100%; height: 130px; object-fit: contain;
+      width: 100%; height: 120px; object-fit: contain;
       background: #1e293b; border-radius: 6px;
+    }
+    .sticker-chip {
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px;
+      padding: 8px; width: 112px; text-align: center; font-size: 0.74rem;
+    }
+    .sticker-chip img {
+      width: 100%; height: 74px; object-fit: contain;
+      background: #1e293b; border-radius: 6px; padding: 4px;
     }
     .chip-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
     .chip-actions button { padding: 5px 6px; font-size: 0.72rem; }
     .upload-box {
-      margin-top: 12px; padding: 12px; background: #0f172a; border-radius: 10px;
+      margin-top: 10px; padding: 12px; background: #0f172a; border-radius: 10px;
       display: grid; grid-template-columns: 1.2fr 1fr 1.2fr auto auto; gap: 8px; align-items: center;
     }
-    @media (max-width: 780px) { .upload-box { grid-template-columns: 1fr; } }
+    .sticker-upload-box {
+      margin-top: 10px; padding: 12px; background: #0f172a; border-radius: 10px;
+      display: grid; grid-template-columns: 1.2fr 1.4fr auto; gap: 8px; align-items: center;
+    }
+    @media (max-width: 780px) {
+      .upload-box, .sticker-upload-box { grid-template-columns: 1fr; }
+    }
     .hidden { display: none !important; }
     .msg { color: #f5c542; font-size: 0.85rem; margin-top: 8px; }
 
-    /* Modals */
     .modal {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
       z-index: 999; display: flex; align-items: center; justify-content: center; padding: 16px;
@@ -88,7 +105,6 @@
 </head>
 <body>
   <div class="container">
-    <!-- Login View -->
     <div id="loginView" class="card" style="max-width: 400px; margin: 60px auto;">
       <h2>Admin Login</h2>
       <div style="margin-bottom:12px;">
@@ -103,12 +119,11 @@
       <div id="loginMsg" class="msg"></div>
     </div>
 
-    <!-- Dashboard View -->
     <div id="dashboardView" class="hidden">
       <div class="top-bar">
         <div>
           <h1 style="margin:0;">Photobooth SaaS Admin</h1>
-          <small style="color:#94a3b8;">Manage events, 1:1 &amp; 9:16 frames, QR codes &amp; Live Projector Walls</small>
+          <small style="color:#94a3b8;">Manage events, frames, custom PNG stickers, QR codes &amp; Live Walls</small>
         </div>
         <button id="logoutBtn" class="btn-ghost">Sign Out</button>
       </div>
@@ -128,7 +143,6 @@
         </div>
       </div>
 
-      <!-- Create New Client Event -->
       <div class="card">
         <h3>+ Create New Client Event</h3>
         <form id="createEventForm">
@@ -143,7 +157,7 @@
             </div>
             <div>
               <label>Subtitle / Instructions</label>
-              <input id="evSubtitle" value="Snap or upload a photo, then save or share!" />
+              <input id="evSubtitle" value="Snap or upload a photo, add stickers, then save or share!" />
             </div>
             <div>
               <label>Guest Download Limit (0 = Unlimited)</label>
@@ -292,7 +306,7 @@
       const { error } = await db.from('events').insert(payload);
       if (error) createMsg.textContent = 'Error: ' + error.message;
       else {
-        createMsg.textContent = 'Client event created! Upload its 1:1 or 9:16 PNG frames below.';
+        createMsg.textContent = 'Client event created! Upload its frames and custom stickers below.';
         e.target.reset();
         loadEvents();
       }
@@ -308,6 +322,16 @@
         eventsContainer.innerHTML = `<div class="card">Error loading events: ${esc(error.message)}</div>`;
         return;
       }
+
+      // Load custom stickers separately so dashboard never breaks if SQL hasn't been run yet
+      let stickersByEvent = {};
+      try {
+        const { data: allStickers } = await db.from('event_stickers').select('*').order('created_at', { ascending: true });
+        (allStickers || []).forEach((s) => {
+          if (!stickersByEvent[s.event_id]) stickersByEvent[s.event_id] = [];
+          stickersByEvent[s.event_id].push(s);
+        });
+      } catch {}
 
       document.getElementById('statEvents').textContent = events.length;
       document.getElementById('statActive').textContent = events.filter(e => e.is_active).length;
@@ -325,6 +349,7 @@
         const wallUrl = `${baseUrl}wall.html?event=${encodeURIComponent(ev.slug)}`;
         const limitText = ev.max_downloads > 0 ? `${ev.download_count} / ${ev.max_downloads}` : `${ev.download_count} / Unlimited`;
         const frames = (ev.event_frames || []).sort((a, b) => (a.sort_order - b.sort_order) || a.created_at.localeCompare(b.created_at));
+        const stickers = stickersByEvent[ev.id] || [];
         frames.forEach(f => { frameLookup[f.id] = f; });
 
         return `
@@ -361,6 +386,7 @@
               <button class="btn-danger" onclick="deleteEvent('${ev.id}', '${esc(ev.title)}')">Delete</button>
             </div>
 
+            <div class="sub-heading">Event Frames</div>
             <div class="frames-list">
               ${frames.length ? frames.map(f => `
                 <div class="frame-chip">
@@ -387,7 +413,24 @@
               <label style="display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap;">
                 <input type="checkbox" id="fanim-${ev.id}" style="width:auto;" /> Snow ❄️
               </label>
-              <button class="btn-green" onclick="uploadFrame('${ev.id}')">Upload PNG</button>
+              <button class="btn-green" onclick="uploadFrame('${ev.id}')">Upload Frame</button>
+            </div>
+
+            <div class="sub-heading">Custom PNG Stickers (Optional Event Props / Logos)</div>
+            <div class="frames-list">
+              ${stickers.length ? stickers.map(st => `
+                <div class="sticker-chip">
+                  <img src="${st.image_url}" alt="${esc(st.name)}" />
+                  <div style="margin:5px 0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(st.name)}</div>
+                  <button class="btn-danger" style="width:100%;padding:4px;font-size:0.72rem;" onclick="deleteSticker('${st.id}')">Remove</button>
+                </div>
+              `).join('') : '<small style="color:#94a3b8;">No custom PNG stickers yet — guests still have built-in props &amp; custom text stickers.</small>'}
+            </div>
+
+            <div class="sticker-upload-box">
+              <input type="text" id="sname-${ev.id}" placeholder="Sticker name (e.g. Santa Hat or Logo)" />
+              <input type="file" id="sfile-${ev.id}" accept="image/png,image/webp" />
+              <button class="btn-gold" onclick="uploadSticker('${ev.id}')">+ Upload Sticker</button>
             </div>
           </div>
         `;
@@ -405,9 +448,7 @@
       document.getElementById('editFrameModal').classList.remove('hidden');
     };
 
-    window.closeEditModal = () => {
-      document.getElementById('editFrameModal').classList.add('hidden');
-    };
+    window.closeEditModal = () => document.getElementById('editFrameModal').classList.add('hidden');
 
     window.saveFrameEdits = async () => {
       const id = document.getElementById('editFrameId').value;
@@ -434,9 +475,7 @@
       await refreshWallPhotos();
     };
 
-    window.closeWallModal = () => {
-      document.getElementById('wallModal').classList.add('hidden');
-    };
+    window.closeWallModal = () => document.getElementById('wallModal').classList.add('hidden');
 
     async function refreshWallPhotos() {
       const grid = document.getElementById('wallPhotosGrid');
@@ -544,6 +583,39 @@
     window.deleteFrame = async (frameId) => {
       if (!confirm('Remove this frame?')) return;
       await db.from('event_frames').delete().eq('id', frameId);
+      loadEvents();
+    };
+
+    window.uploadSticker = async (eventId) => {
+      const nameInput = document.getElementById(`sname-${eventId}`);
+      const fileInput = document.getElementById(`sfile-${eventId}`);
+      const file = fileInput.files[0];
+
+      if (!file) return alert('Please select a transparent PNG sticker first.');
+      const label = nameInput.value.trim() || 'Sticker';
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = `stickers/${eventId}/${Date.now()}-${safeName}`;
+
+      const { error: upErr } = await db.storage.from('frames').upload(path, file, {
+        contentType: file.type || 'image/png',
+        cacheControl: '31536000'
+      });
+      if (upErr) return alert('Sticker upload failed: ' + upErr.message);
+
+      const { data: { publicUrl } } = db.storage.from('frames').getPublicUrl(path);
+      const { error: dbErr } = await db.from('event_stickers').insert({
+        event_id: eventId,
+        name: label,
+        image_url: publicUrl
+      });
+      if (dbErr) return alert('Database error (did you run the event_stickers SQL?): ' + dbErr.message);
+
+      loadEvents();
+    };
+
+    window.deleteSticker = async (stickerId) => {
+      if (!confirm('Remove this custom sticker?')) return;
+      await db.from('event_stickers').delete().eq('id', stickerId);
       loadEvents();
     };
 
