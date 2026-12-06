@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Virtual Event Photobooth</title>
-  <title>Virtual Event Photobooth</title>
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <link rel="apple-touch-icon" href="logo.jpg" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -318,10 +317,10 @@
 
   <!-- ================= BUSINESS BOOKING LANDING PAGE ================= -->
   <section id="landingView" class="landing-wrap hidden">
-  <div class="hero-card">
-    <img src="logo.jpg" alt="Virtual Photobooth by John Logo" style="width:120px;height:120px;object-fit:cover;border-radius:50%;margin:0 auto 14px;display:block;border:3px solid #f5c542;box-shadow:0 8px 24px rgba(0,0,0,0.45);" />
-    <div class="hero-pill">✨ Instant Browser Photobooth • Zero App Needed</div>
-    <h1 id="landingBrandTitle">Virtual Event Photobooth</h1>
+    <div class="hero-card">
+      <img src="logo.jpg" alt="Virtual Photobooth by John Logo" style="width:120px;height:120px;object-fit:cover;border-radius:50%;margin:0 auto 14px;display:block;border:3px solid #f5c542;box-shadow:0 8px 24px rgba(0,0,0,0.45);" />
+      <div class="hero-pill">✨ Instant Browser Photobooth • Zero App Needed</div>
+      <h1 id="landingBrandTitle">Virtual Event Photobooth</h1>
       <p>
         Turn every guest's smartphone into a branded event photobooth. Scan a QR code, snap with custom frames &amp; stickers, save to gallery, share to Facebook Stories, and beam photos straight to your venue's Live Projector Wall.
       </p>
@@ -430,7 +429,7 @@
     <video id="liveVideo" autoplay playsinline muted></video>
 
     <div class="controls">
-      <!-- Selected Sticker Quick Controls (shown when a sticker is tapped) -->
+      <!-- Selected Sticker Quick Controls -->
       <div id="selectedStickerBar" class="selected-sticker-bar hidden">
         <div class="selected-sticker-head">
           <span>✨ Editing Sticker (drag to move)</span>
@@ -653,6 +652,7 @@
       let activeFrameIndex = 0;
       let renderLoopId = null;
       let lastCaptured = null;
+      let backedUpThisShot = false;
       let isRecordingVideo = false;
 
       let mediaStream = null;
@@ -715,7 +715,6 @@
         document.getElementById('boothMain').classList.add('hidden');
       }
 
-      // Build built-in emoji sticker buttons
       BUILTIN_STICKERS.forEach((emoji) => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -843,7 +842,6 @@
         canvas.height = targetH;
         canvasWrap.classList.toggle('story-mode', isStory);
 
-        // Keep existing stickers inside bounds if ratio changes
         placedStickers.forEach((s) => {
           s.x = Math.min(canvas.width - 60, Math.max(60, s.x));
           s.y = Math.min(canvas.height - 60, Math.max(60, s.y));
@@ -1025,7 +1023,6 @@
               ctx.fillStyle = '#ffffff';
               ctx.fillText(s.content, 0, 2);
             } else {
-              // White bold outline
               ctx.lineJoin = 'round';
               ctx.lineWidth = Math.max(8, s.size * 0.16);
               ctx.strokeStyle = 'rgba(15, 23, 42, 0.88)';
@@ -1048,7 +1045,6 @@
         }
       }
 
-      // Sticker panel & modal events
       toggleStickersBtn.addEventListener('click', () => {
         stickerPanel.classList.toggle('hidden');
       });
@@ -1268,6 +1264,8 @@
         drawCoverVideo(sctx, videoEl, canvas.width, canvas.height, facingMode === 'user');
 
         userImg = snapCanvas;
+        lastCaptured = null;
+        backedUpThisShot = false;
         stopCamera();
         setPhotoLoadedUI(true);
         resetTransform(1.0);
@@ -1310,6 +1308,7 @@
         stopCamera();
         userImg = null;
         lastCaptured = null;
+        backedUpThisShot = false;
         placedStickers = [];
         selectSticker(null);
         photoInput.value = '';
@@ -1341,6 +1340,7 @@
           img.onload = () => {
             userImg = img;
             lastCaptured = null;
+            backedUpThisShot = false;
             setPhotoLoadedUI(true);
             resetTransform(0.78);
             showStatus('Drag or pinch your photo, or tap ✨ Add Stickers!');
@@ -1381,7 +1381,6 @@
         const p = getPt(clientX, clientY);
         const hit = hitTestSticker(p.x, p.y);
         if (hit) {
-          // Bring tapped sticker to front
           placedStickers = placedStickers.filter((s) => s.id !== hit.id);
           placedStickers.push(hit);
           selectSticker(hit.id);
@@ -1461,10 +1460,10 @@
         initialPinchDist = null;
       });
 
-      // ================= CLEAN EXPORT (HIDES SELECTION BOX) =================
+      // ================= CLEAN EXPORT & GOOGLE DRIVE BACKUP =================
       function captureJpegSync() {
         try {
-          draw(true); // Render without dashed selection border
+          draw(true);
           const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
           if (!renderLoopId) draw(false);
 
@@ -1489,6 +1488,34 @@
         db.rpc('record_download', { target_slug: currentEvent.slug }).then(({ data }) => {
           if (data && !data.allowed) showLocked(currentEvent.title, data.reason);
         }).catch(() => {});
+      }
+
+      function backupToGoogleDrive(guestName = '', force = false) {
+        if (typeof DRIVE_BACKUP_URL === 'undefined' || !DRIVE_BACKUP_URL || !currentEvent) return;
+        if (backedUpThisShot && !force) return;
+        backedUpThisShot = true;
+
+        try {
+          draw(true);
+          const maxW = 1080;
+          const ratio = Math.min(1, maxW / canvas.width);
+          const tmp = document.createElement('canvas');
+          tmp.width = Math.round(canvas.width * ratio);
+          tmp.height = Math.round(canvas.height * ratio);
+          tmp.getContext('2d').drawImage(canvas, 0, 0, tmp.width, tmp.height);
+          if (!renderLoopId) draw(false);
+
+          const base64 = tmp.toDataURL('image/jpeg', 0.85).split(',')[1];
+          fetch(DRIVE_BACKUP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              eventSlug: currentEvent.slug,
+              guestName: guestName || 'guest',
+              imageBase64: base64
+            })
+          }).catch(() => {});
+        } catch {}
       }
 
       function triggerBlobDownload(captured) {
@@ -1518,6 +1545,7 @@
         const cap = captureJpegSync();
         if (!cap) return;
         logExportInBackground();
+        backupToGoogleDrive();
 
         if (isInAppBrowser) { openManualSaveModal(cap); return; }
 
@@ -1546,6 +1574,7 @@
         const cap = captureJpegSync();
         if (!cap) return;
         logExportInBackground();
+        backupToGoogleDrive();
 
         if (navigator.clipboard && currentEvent?.caption) {
           navigator.clipboard.writeText(currentEvent.caption).catch(() => {});
@@ -1615,6 +1644,7 @@
 
           const { data: { publicUrl } } = db.storage.from('wall_photos').getPublicUrl(path);
           const guestName = guestNameInput.value.trim();
+          backupToGoogleDrive(guestName, true);
 
           const { error: insErr } = await db.from('wall_photos').insert({
             event_id: currentEvent.id,
