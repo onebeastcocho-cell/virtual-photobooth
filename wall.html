@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Event Photo Wall</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --bg-top: #090d16;
+      --bg-bottom: #1e3a5f;
+      --accent: #f5c542;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at top left, var(--bg-bottom), var(--bg-top) 75%);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 28px;
+      background: rgba(0, 0, 0, 0.35);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .brand-block h1 { margin: 0; font-size: clamp(1.3rem, 2.5vw, 2.1rem); letter-spacing: 0.3px; }
+    .brand-block p { margin: 4px 0 0; color: var(--accent); font-weight: 600; font-size: 0.95rem; }
+
+    .header-right { display: flex; align-items: center; gap: 14px; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 0.85rem;
+    }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%; background: #ef4444;
+      animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.25); } }
+
+    .fs-btn {
+      background: rgba(255, 255, 255, 0.14); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 8px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.85rem;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 22px;
+      padding: 22px 28px;
+      min-height: 0;
+    }
+
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+      .side-panel { display: none; }
+    }
+
+    /* Spotlight Feature Area */
+    .spotlight {
+      position: relative;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .spotlight img {
+      max-width: 100%;
+      max-height: calc(100% - 56px);
+      object-fit: contain;
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      animation: popIn 0.45s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .spotlight-caption {
+      margin-top: 14px;
+      font-size: clamp(1rem, 1.8vw, 1.45rem);
+      font-weight: 700;
+      color: var(--accent);
+      text-align: center;
+      min-height: 30px;
+    }
+
+    .new-badge {
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      background: var(--accent);
+      color: #0f172a;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    /* Right Side: Recent Grid + QR Join Card */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 0;
+    }
+
+    .recent-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-auto-rows: minmax(120px, 1fr);
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .thumb-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid transparent;
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .thumb-card.active { border-color: var(--accent); transform: scale(0.98); }
+    .thumb-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .qr-banner {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 18px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .qr-banner canvas {
+      background: #fff;
+      padding: 6px;
+      border-radius: 12px;
+      width: 112px;
+      height: 112px;
+      flex-shrink: 0;
+    }
+
+    .qr-text h2 { margin: 0 0 4px; font-size: 1.15rem; color: var(--accent); }
+    .qr-text p { margin: 0; font-size: 0.9rem; color: #e2e8f0; line-height: 1.35; }
+
+    .empty-state {
+      text-align: center;
+      max-width: 420px;
+      color: #cbd5e1;
+    }
+    .empty-state h2 { color: #fff; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-block">
+      <h1 id="wallTitle">Loading Live Wall...</h1>
+      <p id="wallSub">Scan the QR code to see your photo on the big screen!</p>
+    </div>
+    <div class="header-right">
+      <div class="live-pill"><span class="dot"></span> LIVE WALL (<span id="photoCount">0</span>)</div>
+      <button id="fsBtn" class="fs-btn" type="button">⛶ Fullscreen</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="spotlight" id="spotlightBox">
+      <span id="newBadge" class="new-badge">✨ JUST POSTED!</span>
+      <div id="emptyState" class="empty-state">
+        <h2>Be the first on the Big Screen! 📸</h2>
+        <p>Scan the QR code on the right, snap a photo in our event frame, and tap <strong>Post to Live Projector Wall</strong>.</p>
+      </div>
+      <img id="spotImg" style="display:none;" alt="Featured guest photo" />
+      <div id="spotCaption" class="spotlight-caption"></div>
+    </section>
+
+    <aside class="side-panel">
+      <div id="recentGrid" class="recent-grid"></div>
+      <div class="qr-banner">
+        <canvas id="wallQr"></canvas>
+        <div class="qr-text">
+          <h2>Join the Live Wall!</h2>
+          <p>Scan with your phone camera, snap a photo, and tap <strong>Post to Live Projector Wall</strong>.</p>
+          <p id="poweredBy" style="margin-top:6px;font-size:0.78rem;color:#94a3b8;"></p>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const wallTitle = document.getElementById('wallTitle');
+    const wallSub = document.getElementById('wallSub');
+    const photoCount = document.getElementById('photoCount');
+    const spotImg = document.getElementById('spotImg');
+    const spotCaption = document.getElementById('spotCaption');
+    const emptyState = document.getElementById('emptyState');
+    const newBadge = document.getElementById('newBadge');
+    const recentGrid = document.getElementById('recentGrid');
+
+    document.getElementById('poweredBy').textContent = `Powered by ${BRAND_NAME}`;
+
+    let photos = [];
+    let currentIndex = 0;
+    let cycleTimer = null;
+
+    document.getElementById('fsBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+
+    function getBoothUrl(slug) {
+      const base = window.location.href.replace(/wall\.html.*$/i, '');
+      return `${base}?event=${encodeURIComponent(slug)}`;
+    }
+
+    function renderSpotlight(idx, isFresh = false) {
+      if (!photos.length) {
+        emptyState.style.display = 'block';
+        spotImg.style.display = 'none';
+        spotCaption.textContent = '';
+        newBadge.style.display = 'none';
+        return;
+      }
+
+      currentIndex = idx % photos.length;
+      const item = photos[currentIndex];
+      emptyState.style.display = 'none';
+      spotImg.style.display = 'block';
+
+      // Retrigger pop-in animation
+      spotImg.style.animation = 'none';
+      spotImg.offsetHeight;
+      spotImg.style.animation = '';
+      spotImg.src = item.image_url;
+
+      spotCaption.textContent = item.guest_name ? `"${item.guest_name}"` : '';
+      newBadge.style.display = isFresh ? 'inline-block' : 'none';
+      renderGrid();
+    }
+
+    function renderGrid() {
+      photoCount.textContent = photos.length;
+      const visible = photos.slice(0, 6);
+      recentGrid.innerHTML = visible.map((p, i) => `
+        <div class="thumb-card ${i === currentIndex ? 'active' : ''}" onclick="jumpTo(${i})">
+          <img src="${p.image_url}" alt="Guest photo" />
+        </div>
+      `).join('');
+    }
+
+    window.jumpTo = (i) => {
+      resetCycle();
+      renderSpotlight(i, false);
+    };
+
+    function resetCycle() {
+      if (cycleTimer) clearInterval(cycleTimer);
+      cycleTimer = setInterval(() => {
+        if (photos.length > 1) renderSpotlight((currentIndex + 1) % Math.min(photos.length, 25), false);
+      }, 6500);
+    }
+
+    async function initWall() {
+      const params = new URLSearchParams(window.location.search);
+      const slug = params.get('event') || DEFAULT_EVENT_SLUG;
+
+      const { data: ev, error } = await db
+        .from('events')
+        .select('*')
+        .eq('slug', slug)
+        .single();
+
+      if (error || !ev) {
+        wallTitle.textContent = 'Event Wall Not Found';
+        return;
+      }
+
+      document.documentElement.style.setProperty('--bg-bottom', ev.theme_color || '#1e3a5f');
+      document.documentElement.style.setProperty('--accent', ev.accent_color || '#f5c542');
+      document.title = `Live Wall — ${ev.title}`;
+      wallTitle.textContent = ev.title;
+      wallSub.textContent = ev.caption || 'Scan the QR code to appear on the Live Wall!';
+
+      // Render scannable QR code on the projector screen
+      new QRious({
+        element: document.getElementById('wallQr'),
+        value: getBoothUrl(ev.slug),
+        size: 220,
+        level: 'H'
+      });
+
+      // Load initial photos
+      const { data: initialPhotos } = await db
+        .from('wall_photos')
+        .select('*')
+        .eq('event_id', ev.id)
+        .order('created_at', { ascending: false })
+        .limit(40);
+
+      photos = initialPhotos || [];
+      renderSpotlight(0, false);
+      renderGrid();
+      resetCycle();
+
+      // Realtime subscription for instant projector updates & admin moderation removals
+      db.channel(`wall-${ev.id}`)
+        .on('postgres_changes', {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'wall_photos',
+          filter: `event_id=eq.${ev.id}`
+        }, (payload) => {
+          photos.unshift(payload.new);
+          if (photos.length > 40) photos.pop();
+          resetCycle();
+          renderSpotlight(0, true);
+        })
+        .on('postgres_changes', {
+          event: 'DELETE',
+          schema: 'public',
+          table: 'wall_photos'
+        }, (payload) => {
+          photos = photos.filter(p => p.id !== payload.old.id);
+          renderSpotlight(0, false);
+          renderGrid();
+        })
+        .subscribe();
+    }
+
+    initWall();
+  </script>
+</body>
+</html>
