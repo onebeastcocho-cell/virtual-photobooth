@@ -31,11 +31,7 @@
     .hidden { display: none !important; }
 
     /* ================= LANDING PAGE STYLES ================= */
-    .landing-wrap {
-      width: 100%;
-      max-width: 860px;
-      padding: 12px 4px 32px;
-    }
+    .landing-wrap { width: 100%; max-width: 860px; padding: 12px 4px 32px; }
 
     .hero-card {
       text-align: center;
@@ -60,45 +56,19 @@
       margin-bottom: 14px;
     }
 
-    .hero-card h1 {
-      margin: 0 0 10px;
-      font-size: clamp(1.65rem, 4.5vw, 2.5rem);
-      line-height: 1.18;
-      color: #ffffff;
-    }
+    .hero-card h1 { margin: 0 0 10px; font-size: clamp(1.65rem, 4.5vw, 2.5rem); line-height: 1.18; color: #ffffff; }
+    .hero-card p { margin: 0 auto 22px; max-width: 560px; font-size: 0.96rem; line-height: 1.55; color: #cbd5e1; }
 
-    .hero-card p {
-      margin: 0 auto 22px;
-      max-width: 560px;
-      font-size: 0.96rem;
-      line-height: 1.55;
-      color: #cbd5e1;
-    }
-
-    .hero-cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-    }
+    .hero-cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
     .cta-primary, .cta-secondary {
-      padding: 13px 22px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 0.95rem;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform 0.15s ease;
+      padding: 13px 22px; border-radius: 12px; font-weight: 800; font-size: 0.95rem;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
 
     .cta-primary {
       background: linear-gradient(135deg, #f5c542, #d97706);
-      color: #0f172a;
-      box-shadow: 0 8px 22px rgba(245, 197, 66, 0.28);
+      color: #0f172a; box-shadow: 0 8px 22px rgba(245, 197, 66, 0.28);
     }
 
     .cta-secondary {
@@ -107,136 +77,58 @@
       color: #ffffff;
     }
 
-    .section-title {
-      text-align: center;
-      margin: 34px 0 16px;
-      font-size: 1.25rem;
-      color: #ffffff;
-    }
+    .section-title { text-align: center; margin: 34px 0 16px; font-size: 1.25rem; color: #ffffff; }
 
-    .feature-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 12px;
-    }
-
+    .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
     .feature-card {
-      background: rgba(15, 23, 42, 0.52);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 16px;
-      padding: 16px;
+      background: rgba(15, 23, 42, 0.52); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px; padding: 16px;
     }
-
     .feature-icon { font-size: 1.5rem; margin-bottom: 8px; }
     .feature-card h3 { margin: 0 0 6px; font-size: 0.96rem; color: var(--accent); }
     .feature-card p { margin: 0; font-size: 0.84rem; color: #cbd5e1; line-height: 1.45; }
 
-    .pricing-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-    }
-
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
     .price-card {
-      position: relative;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 18px;
-      padding: 20px 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      position: relative; background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 18px;
+      padding: 20px 18px; display: flex; flex-direction: column; justify-content: space-between;
     }
-
-    .price-card.featured {
-      border: 2px solid var(--accent);
-      background: rgba(245, 197, 66, 0.09);
-    }
-
+    .price-card.featured { border: 2px solid var(--accent); background: rgba(245, 197, 66, 0.09); }
     .popular-tag {
-      position: absolute;
-      top: -11px;
-      right: 16px;
-      background: var(--accent);
-      color: #0f172a;
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
+      position: absolute; top: -11px; right: 16px; background: var(--accent); color: #0f172a;
+      font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
     }
-
     .price-card h3 { margin: 0 0 6px; font-size: 1.05rem; }
     .price-amount { font-size: 1.7rem; font-weight: 900; color: var(--accent); margin-bottom: 4px; }
     .price-sub { font-size: 0.8rem; color: #94a3b8; margin-bottom: 14px; }
-
     .price-list {
-      list-style: none;
-      padding: 0;
-      margin: 0 0 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 0.85rem;
-      color: #e2e8f0;
+      list-style: none; padding: 0; margin: 0 0 18px;
+      display: flex; flex-direction: column; gap: 8px; font-size: 0.85rem; color: #e2e8f0;
     }
-
     .price-list li::before { content: "✓ "; color: #10b981; font-weight: 800; }
-
     .price-btn {
-      display: block;
-      width: 100%;
-      text-align: center;
-      padding: 11px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      text-decoration: none;
-      background: rgba(255, 255, 255, 0.15);
-      color: #ffffff;
+      display: block; width: 100%; text-align: center; padding: 11px; border-radius: 10px;
+      font-weight: 700; font-size: 0.88rem; text-decoration: none;
+      background: rgba(255, 255, 255, 0.15); color: #ffffff;
     }
-
-    .price-card.featured .price-btn {
-      background: var(--accent);
-      color: #0f172a;
-    }
+    .price-card.featured .price-btn { background: var(--accent); color: #0f172a; }
 
     .join-box {
-      margin-top: 28px;
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 16px;
-      padding: 18px;
-      text-align: center;
+      margin-top: 28px; background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 16px;
+      padding: 18px; text-align: center;
     }
-
     .join-box h3 { margin: 0 0 6px; font-size: 1rem; }
     .join-box p { margin: 0 0 12px; font-size: 0.84rem; color: #cbd5e1; }
-
-    .join-form {
-      display: flex;
-      gap: 8px;
-      max-width: 420px;
-      margin: 0 auto;
-    }
-
+    .join-form { display: flex; gap: 8px; max-width: 420px; margin: 0 auto; }
     .join-form input {
-      flex: 1;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #fff;
-      font-size: 0.9rem;
+      flex: 1; padding: 11px 12px; border-radius: 10px; border: 1px solid #475569;
+      background: #0f172a; color: #fff; font-size: 0.9rem;
     }
-
     .join-form button {
-      padding: 11px 16px;
-      background: #3b82f6;
-      color: #fff;
-      border-radius: 10px;
-      border: none;
-      font-weight: 700;
-      cursor: pointer;
+      padding: 11px 16px; background: #3b82f6; color: #fff; border-radius: 10px;
+      border: none; font-weight: 700; cursor: pointer;
     }
 
     /* ================= PHOTOBOOTH APP STYLES ================= */
@@ -245,136 +137,128 @@
     #boothHeader p { margin: 4px 0 0; font-size: 0.85rem; color: #cbd5e1; }
 
     .booth-card {
-      width: 100%;
-      max-width: 420px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(10px);
-      border-radius: 18px;
-      padding: 14px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      width: 100%; max-width: 420px; background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px);
+      border-radius: 18px; padding: 14px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     }
 
-    .frame-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-    }
-
+    .frame-tabs { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
     .tab-btn {
-      flex: 1 0 auto;
-      min-width: 105px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(15, 23, 42, 0.45);
-      color: #cbd5e1;
-      font-weight: 600;
-      font-size: 0.8rem;
-      cursor: pointer;
+      flex: 1 0 auto; min-width: 105px; padding: 9px 12px; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(15, 23, 42, 0.45);
+      color: #cbd5e1; font-weight: 600; font-size: 0.8rem; cursor: pointer;
     }
-
-    .tab-btn.active {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: transparent;
-    }
+    .tab-btn.active { background: var(--accent); color: #0f172a; border-color: transparent; }
 
     .canvas-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      background: #1e293b;
-      border-radius: 12px;
-      overflow: hidden;
-      touch-action: none;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      margin: 0 auto;
+      position: relative; width: 100%; aspect-ratio: 1 / 1; background: #1e293b;
+      border-radius: 12px; overflow: hidden; touch-action: none;
+      border: 1px solid rgba(255, 255, 255, 0.25); margin: 0 auto;
       transition: aspect-ratio 0.2s ease, max-width 0.2s ease;
     }
-
-    .canvas-wrap.story-mode {
-      aspect-ratio: 9 / 16;
-      max-width: 280px;
-    }
+    .canvas-wrap.story-mode { aspect-ratio: 9 / 16; max-width: 280px; }
 
     canvas { width: 100%; height: 100%; display: block; cursor: grab; }
     canvas:active { cursor: grabbing; }
 
     .controls { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
-
-    .source-grid, .action-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .secondary-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .cam-controls {
-      display: grid;
-      grid-template-columns: 1fr 1.4fr 0.8fr;
-      gap: 10px;
-    }
+    .source-grid, .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .secondary-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .cam-controls { display: grid; grid-template-columns: 1fr 1.4fr 0.8fr; gap: 10px; }
 
     .booth-card button, .upload-btn {
-      padding: 12px 10px;
-      border: none;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-      text-align: center;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      padding: 12px 10px; border: none; border-radius: 10px; font-weight: 700;
+      font-size: 0.88rem; cursor: pointer; text-align: center;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-
     .booth-card button:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .btn-cam { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
     .upload-btn { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; }
     .btn-snap { background: #ef4444; color: #fff; font-size: 0.95rem; }
     .btn-flip { background: #334155; color: #fff; }
+    .btn-sticker-toggle {
+      background: rgba(245, 197, 66, 0.16); color: var(--accent);
+      border: 1px solid rgba(245, 197, 66, 0.45) !important; width: 100%; padding: 10px !important;
+    }
     #downloadBtn { background: var(--green); color: #fff; }
     #shareBtn { background: var(--fb); color: #fff; }
-    #wallPostBtn {
-      background: linear-gradient(135deg, #ec4899, #be185d);
-      color: #fff;
-      width: 100%;
-    }
+    #wallPostBtn { background: linear-gradient(135deg, #ec4899, #be185d); color: #fff; width: 100%; }
     #videoBtn {
       background: linear-gradient(135deg, #8b5cf6, #6d28d9);
-      color: #fff;
-      width: 100%;
-      display: none;
+      color: #fff; width: 100%; display: none;
     }
     #videoBtn.visible { display: inline-flex; }
 
     .ghost-btn {
-      background: rgba(255, 255, 255, 0.12);
-      color: #f8fafc;
-      font-size: 0.78rem;
-      padding: 9px 6px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.12); color: #f8fafc; font-size: 0.78rem;
+      padding: 9px 6px !important; border: 1px solid rgba(255, 255, 255, 0.18) !important;
     }
 
-    .sliders {
-      background: rgba(15, 23, 42, 0.45);
-      border-radius: 10px;
+    /* Sticker Drawer & Selected Sticker Bar */
+    .sticker-panel {
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .sticker-label {
+      font-size: 0.74rem; color: #94a3b8; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.4px;
+    }
+
+    .sticker-tray {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .sticker-item {
+      flex: 0 0 auto;
+      width: 48px;
+      height: 48px;
+      padding: 4px !important;
+      border-radius: 10px !important;
+      background: rgba(255, 255, 255, 0.1) !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      font-size: 1.55rem !important;
+    }
+
+    .sticker-item img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+
+    .sticker-actions-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+
+    .selected-sticker-bar {
+      background: rgba(245, 197, 66, 0.14);
+      border: 1px solid rgba(245, 197, 66, 0.45);
+      border-radius: 12px;
       padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
+    .selected-sticker-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .mini-btn-group { display: flex; gap: 6px; }
+    .mini-btn { padding: 5px 10px !important; font-size: 0.75rem !important; border-radius: 8px !important; }
+
+    .sliders {
+      background: rgba(15, 23, 42, 0.45); border-radius: 10px;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+    }
     .slider-row { display: flex; align-items: center; gap: 10px; font-size: 0.82rem; color: #e2e8f0; }
     .slider-row span { width: 48px; }
     input[type="range"] { flex: 1; accent-color: var(--accent); }
@@ -418,17 +302,24 @@
       font-size: 0.88rem; cursor: pointer;
     }
     .close-modal { background: #3b82f6; color: #fff; width: 100%; }
+
+    .style-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .style-pill {
+      padding: 9px !important; font-size: 0.8rem !important;
+      border: 2px solid transparent !important; border-radius: 10px !important;
+    }
+    .style-pill.active { border-color: #ffffff !important; box-shadow: 0 0 0 2px rgba(245,197,66,0.5); }
   </style>
 </head>
 <body>
 
-  <!-- ================= BUSINESS BOOKING LANDING PAGE (Shown when no ?event= is in URL) ================= -->
+  <!-- ================= BUSINESS BOOKING LANDING PAGE ================= -->
   <section id="landingView" class="landing-wrap hidden">
     <div class="hero-card">
       <div class="hero-pill">✨ Instant Browser Photobooth • Zero App Needed</div>
       <h1 id="landingBrandTitle">Virtual Event Photobooth</h1>
       <p>
-        Turn every guest's smartphone into a branded event photobooth. Scan a QR code, snap with custom frames, save to gallery, share to Facebook Stories, and beam photos straight to your venue's Live Projector Wall.
+        Turn every guest's smartphone into a branded event photobooth. Scan a QR code, snap with custom frames &amp; stickers, save to gallery, share to Facebook Stories, and beam photos straight to your venue's Live Projector Wall.
       </p>
       <div class="hero-cta-row">
         <a id="heroBookBtn" class="cta-primary" href="#" target="_blank">📅 Book Your Event Now</a>
@@ -445,8 +336,8 @@
       </div>
       <div class="feature-card">
         <div class="feature-icon">🎨</div>
-        <h3>Feed &amp; 9:16 Story Frames</h3>
-        <p>Custom square (1:1) and full-screen vertical Facebook Story (9:16) frames matched to your event theme.</p>
+        <h3>Frames &amp; Custom Stickers</h3>
+        <p>Square (1:1) and vertical FB Story (9:16) frames plus draggable props, custom PNG stickers, and text badges.</p>
       </div>
       <div class="feature-card">
         <div class="feature-icon">❄️</div>
@@ -462,7 +353,6 @@
 
     <h2 class="section-title">Event Packages</h2>
     <div class="pricing-grid">
-      <!-- Edit package names, rates, or inclusions below anytime -->
       <div class="price-card">
         <div>
           <h3>Digital Starter</h3>
@@ -470,8 +360,8 @@
           <div class="price-sub">Birthdays, Baptisms &amp; Intimate Gatherings</div>
           <ul class="price-list">
             <li>1 custom event frame (1:1 or 9:16)</li>
-            <li>Unlimited guest photos</li>
-            <li>Active booth link for 7 days</li>
+            <li>Interactive stickers &amp; custom text badges</li>
+            <li>Unlimited guest photos (7 days active)</li>
             <li>Print-ready event QR code</li>
           </ul>
         </div>
@@ -486,8 +376,8 @@
           <div class="price-sub">Weddings, Debuts &amp; School Reunions</div>
           <ul class="price-list">
             <li>Up to 3 custom frames (Square + FB Story)</li>
+            <li>Custom event PNG sticker pack included</li>
             <li>1 Animated snow/sparkle frame included</li>
-            <li>Custom event colors &amp; 1-tap hashtags</li>
             <li>Active booth link for 30 days</li>
           </ul>
         </div>
@@ -520,7 +410,7 @@
     </div>
   </section>
 
-  <!-- ================= EVENT PHOTOBOOTH VIEW (Shown when ?event= is in URL) ================= -->
+  <!-- ================= EVENT PHOTOBOOTH VIEW ================= -->
   <header id="boothHeader" class="hidden">
     <h1 id="eventTitle">Loading Photobooth...</h1>
     <p id="eventSubtitle">Please wait a moment</p>
@@ -536,6 +426,25 @@
     <video id="liveVideo" autoplay playsinline muted></video>
 
     <div class="controls">
+      <!-- Selected Sticker Quick Controls (shown when a sticker is tapped) -->
+      <div id="selectedStickerBar" class="selected-sticker-bar hidden">
+        <div class="selected-sticker-head">
+          <span>✨ Editing Sticker (drag to move)</span>
+          <div class="mini-btn-group">
+            <button id="deleteStickerBtn" class="mini-btn" style="background:#ef4444;color:#fff;" type="button">🗑️ Delete</button>
+            <button id="doneStickerBtn" class="mini-btn" style="background:#10b981;color:#fff;" type="button">✓ Done</button>
+          </div>
+        </div>
+        <div class="slider-row">
+          <span>Size</span>
+          <input type="range" id="stickerSizeSlider" min="40" max="520" step="2" value="180" />
+        </div>
+        <div class="slider-row">
+          <span>Rotate</span>
+          <input type="range" id="stickerRotateSlider" min="-180" max="180" step="1" value="0" />
+        </div>
+      </div>
+
       <div id="sourceControls" class="source-grid">
         <button id="openCamBtn" class="btn-cam" type="button">📷 Live Camera</button>
         <label id="uploadLabel" class="upload-btn" for="photoInput">🖼️ From Gallery</label>
@@ -556,6 +465,23 @@
         <div class="slider-row">
           <span>Rotate</span>
           <input type="range" id="rotateSlider" min="-180" max="180" step="1" value="0" disabled />
+        </div>
+      </div>
+
+      <!-- Stickers & Custom Text Drawer -->
+      <button id="toggleStickersBtn" class="btn-sticker-toggle" type="button" disabled>✨ Add Stickers &amp; Custom Text</button>
+      <div id="stickerPanel" class="sticker-panel hidden">
+        <div id="customStickersWrap" class="hidden">
+          <div class="sticker-label" style="margin-bottom:6px;">Event Stickers</div>
+          <div id="customStickerTray" class="sticker-tray"></div>
+        </div>
+
+        <div class="sticker-label">Fun Props</div>
+        <div id="builtinStickerTray" class="sticker-tray"></div>
+
+        <div class="sticker-actions-row">
+          <button id="openTextStickerBtn" style="background:#3b82f6;color:#fff;padding:9px;font-size:0.82rem;" type="button">✏️ Add Custom Text</button>
+          <button id="clearStickersBtn" class="ghost-btn" type="button">Clear Stickers</button>
         </div>
       </div>
 
@@ -588,6 +514,25 @@
     Powered by <a id="brandFooterLink" href="#" target="_blank"></a>
   </footer>
 
+  <!-- Custom Text Sticker Modal -->
+  <div id="textStickerModal" class="modal">
+    <div class="modal-box">
+      <h3 style="margin:0 0 6px;">Create Text Sticker</h3>
+      <p style="font-size:0.84rem;color:#cbd5e1;margin:0;">Type your caption, name, or greeting:</p>
+      <input id="textStickerInput" class="modal-input" type="text" maxlength="32" placeholder="e.g. Merry Christmas 2026!" />
+      <div class="style-pills">
+        <button type="button" class="style-pill active" data-style="gold" style="background:#f5c542;color:#0f172a;">Gold Badge</button>
+        <button type="button" class="style-pill" data-style="white" style="background:#334155;color:#ffffff;">White Outline</button>
+        <button type="button" class="style-pill" data-style="pink" style="background:#ec4899;color:#ffffff;">Festive Pink</button>
+        <button type="button" class="style-pill" data-style="dark" style="background:#0f172a;color:#f8fafc;">Dark Glass</button>
+      </div>
+      <div class="action-grid">
+        <button id="cancelTextStickerBtn" style="background:#334155;color:#fff;" type="button">Cancel</button>
+        <button id="addTextStickerBtn" style="background:#10b981;color:#fff;" type="button">Add to Photo</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Reliable Long-Press Save Modal -->
   <div id="saveModal" class="modal">
     <div class="modal-box">
@@ -609,7 +554,7 @@
       <p style="font-size:0.84rem;color:#cbd5e1;margin:0;">Add your name or a short shoutout (optional):</p>
       <input id="guestNameInput" class="modal-input" type="text" maxlength="45" placeholder="e.g. Merry Christmas from Team Juan!" />
       <div class="action-grid">
-        <button id="cancelWallSendBtn" class="ghost-btn" type="button">Cancel</button>
+        <button id="cancelWallSendBtn" style="background:#334155;color:#fff;" type="button">Cancel</button>
         <button id="confirmWallSendBtn" style="background:#ec4899;color:#fff;" type="button">Send Now 📺</button>
       </div>
     </div>
@@ -619,20 +564,16 @@
     const urlParams = new URLSearchParams(window.location.search);
     const requestedSlug = (urlParams.get('event') || '').trim();
 
-    // Shared brand links from config.js
     document.getElementById('brandFooterLink').textContent = BRAND_NAME;
     document.getElementById('brandFooterLink').href = BRAND_BOOKING_URL;
     document.getElementById('bookCta').href = BRAND_BOOKING_URL;
 
-    // 1. ROOT URL (NO ?event=): Show Booking Landing Page immediately
     if (!requestedSlug) {
       document.title = BRAND_NAME;
       document.getElementById('landingView').classList.remove('hidden');
       document.getElementById('landingBrandTitle').textContent = BRAND_NAME;
       document.getElementById('heroBookBtn').href = BRAND_BOOKING_URL;
-      document.querySelectorAll('.landing-book-link').forEach((el) => {
-        el.href = BRAND_BOOKING_URL;
-      });
+      document.querySelectorAll('.landing-book-link').forEach((el) => { el.href = BRAND_BOOKING_URL; });
 
       if (typeof DEFAULT_EVENT_SLUG !== 'undefined' && DEFAULT_EVENT_SLUG) {
         const demoBtn = document.getElementById('heroDemoBtn');
@@ -646,7 +587,6 @@
         if (code) window.location.search = `?event=${encodeURIComponent(code)}`;
       });
     } else {
-      // 2. EVENT URL (?event=...): Boot the Supabase Photobooth Engine
       document.getElementById('boothHeader').classList.remove('hidden');
       bootPhotobooth(requestedSlug);
     }
@@ -684,11 +624,32 @@
       const wallSendModal = document.getElementById('wallSendModal');
       const guestNameInput = document.getElementById('guestNameInput');
 
+      // Sticker UI refs
+      const toggleStickersBtn = document.getElementById('toggleStickersBtn');
+      const stickerPanel = document.getElementById('stickerPanel');
+      const customStickersWrap = document.getElementById('customStickersWrap');
+      const customStickerTray = document.getElementById('customStickerTray');
+      const builtinStickerTray = document.getElementById('builtinStickerTray');
+      const selectedStickerBar = document.getElementById('selectedStickerBar');
+      const stickerSizeSlider = document.getElementById('stickerSizeSlider');
+      const stickerRotateSlider = document.getElementById('stickerRotateSlider');
+      const deleteStickerBtn = document.getElementById('deleteStickerBtn');
+      const doneStickerBtn = document.getElementById('doneStickerBtn');
+      const clearStickersBtn = document.getElementById('clearStickersBtn');
+      const openTextStickerBtn = document.getElementById('openTextStickerBtn');
+      const textStickerModal = document.getElementById('textStickerModal');
+      const textStickerInput = document.getElementById('textStickerInput');
+      const addTextStickerBtn = document.getElementById('addTextStickerBtn');
+      const cancelTextStickerBtn = document.getElementById('cancelTextStickerBtn');
+
+      const BUILTIN_STICKERS = ['🎅', '🎄', '❄️', '🦌', '🎁', '⭐', '👑', '🕶️', '❤️', '✨', '🎉', '🥂', '🎀', '🔥'];
+
       let currentEvent = null;
       let loadedFrames = [];
       let activeFrameIndex = 0;
       let renderLoopId = null;
       let lastCaptured = null;
+      let isRecordingVideo = false;
 
       let mediaStream = null;
       let isCameraOn = false;
@@ -696,10 +657,21 @@
       let countdownNum = 0;
       let isCountingDown = false;
 
+      // Photo state
       let userImg = null;
       let baseScale = 1, scale = 1, rotation = 0, posX = 0, posY = 0;
-      let isDragging = false, startX = 0, startY = 0;
-      let initialPinchDist = null, initialPinchScale = 1;
+
+      // Stickers state
+      let placedStickers = [];
+      let selectedStickerId = null;
+      let chosenTextStyle = 'gold';
+
+      // Pointer state
+      let isDraggingPhoto = false;
+      let draggingSticker = null;
+      let startX = 0, startY = 0;
+      let initialPinchDist = null;
+      let initialPinchVal = 1;
 
       const snowflakes = Array.from({ length: 85 }, () => ({
         nx: Math.random(), ny: Math.random(),
@@ -739,6 +711,43 @@
         document.getElementById('boothMain').classList.add('hidden');
       }
 
+      // Build built-in emoji sticker buttons
+      BUILTIN_STICKERS.forEach((emoji) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sticker-item';
+        btn.textContent = emoji;
+        btn.onclick = () => addEmojiSticker(emoji);
+        builtinStickerTray.appendChild(btn);
+      });
+
+      async function loadEventStickers(eventId) {
+        try {
+          const { data: stickers, error } = await db
+            .from('event_stickers')
+            .select('*')
+            .eq('event_id', eventId)
+            .order('created_at', { ascending: true });
+
+          if (error || !stickers || !stickers.length) return;
+          customStickersWrap.classList.remove('hidden');
+          customStickerTray.innerHTML = '';
+
+          stickers.forEach((st) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'sticker-item';
+            btn.title = st.name || 'Sticker';
+            const thumb = document.createElement('img');
+            thumb.src = st.image_url;
+            thumb.alt = st.name || 'Sticker';
+            btn.appendChild(thumb);
+            btn.onclick = () => addImageSticker(st.image_url);
+            customStickerTray.appendChild(btn);
+          });
+        } catch {}
+      }
+
       async function initEvent() {
         const { data: ev, error } = await db
           .from('events')
@@ -766,9 +775,7 @@
         document.getElementById('eventSubtitle').textContent = ev.subtitle || '';
         document.getElementById('boothMain').classList.remove('hidden');
 
-        if (ev.wall_enabled !== false) {
-          wallPostBtn.classList.remove('hidden');
-        }
+        if (ev.wall_enabled !== false) wallPostBtn.classList.remove('hidden');
 
         const frames = (ev.event_frames || []).sort((a, b) => (a.sort_order - b.sort_order) || a.created_at.localeCompare(b.created_at));
         loadedFrames = frames.map((f) => {
@@ -792,6 +799,7 @@
           });
         }
 
+        loadEventStickers(ev.id);
         selectFrame(0);
       }
 
@@ -807,7 +815,7 @@
               renderLoopId = null;
               return;
             }
-            draw();
+            draw(isRecordingVideo);
             renderLoopId = requestAnimationFrame(tick);
           };
           renderLoopId = requestAnimationFrame(tick);
@@ -831,6 +839,12 @@
         canvas.height = targetH;
         canvasWrap.classList.toggle('story-mode', isStory);
 
+        // Keep existing stickers inside bounds if ratio changes
+        placedStickers.forEach((s) => {
+          s.x = Math.min(canvas.width - 60, Math.max(60, s.x));
+          s.y = Math.min(canvas.height - 60, Math.max(60, s.y));
+        });
+
         frameTabs.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
         videoBtn.classList.toggle('visible', isCurrentAnimated());
 
@@ -838,6 +852,257 @@
         syncRenderLoop();
       }
 
+      // ================= STICKER HELPERS =================
+      function getSelectedSticker() {
+        return placedStickers.find((s) => s.id === selectedStickerId) || null;
+      }
+
+      function selectSticker(id) {
+        selectedStickerId = id;
+        const s = getSelectedSticker();
+        if (s) {
+          selectedStickerBar.classList.remove('hidden');
+          if (s.type === 'text') {
+            stickerSizeSlider.min = 32;
+            stickerSizeSlider.max = 140;
+          } else {
+            stickerSizeSlider.min = 70;
+            stickerSizeSlider.max = 520;
+          }
+          stickerSizeSlider.value = s.size;
+          stickerRotateSlider.value = s.rotation;
+        } else {
+          selectedStickerBar.classList.add('hidden');
+        }
+        if (!renderLoopId) draw();
+      }
+
+      function addEmojiSticker(emoji) {
+        const s = {
+          id: 'st-' + Date.now() + Math.random().toString(36).slice(2, 5),
+          type: 'emoji',
+          content: emoji,
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          size: 190,
+          rotation: 0
+        };
+        placedStickers.push(s);
+        selectSticker(s.id);
+        showStatus('Drag sticker to move, or use Size & Rotate sliders!');
+      }
+
+      function addImageSticker(url) {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        const sep = url.includes('?') ? '&' : '?';
+        img.src = `${url}${sep}cors=1`;
+        const s = {
+          id: 'st-' + Date.now() + Math.random().toString(36).slice(2, 5),
+          type: 'image',
+          img,
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          size: 260,
+          rotation: 0
+        };
+        img.onload = () => draw();
+        placedStickers.push(s);
+        selectSticker(s.id);
+        showStatus('Drag custom sticker to place it!');
+      }
+
+      function addTextSticker(text, style) {
+        const s = {
+          id: 'st-' + Date.now() + Math.random().toString(36).slice(2, 5),
+          type: 'text',
+          content: text,
+          style,
+          x: canvas.width / 2,
+          y: canvas.height * 0.72,
+          size: 62,
+          rotation: 0
+        };
+        placedStickers.push(s);
+        selectSticker(s.id);
+        showStatus('Text sticker added! Drag, resize, or rotate it anywhere.');
+      }
+
+      function getStickerBounds(s) {
+        if (s.type === 'emoji') {
+          return { hw: s.size * 0.56, hh: s.size * 0.56 };
+        }
+        if (s.type === 'image') {
+          const ratio = (s.img && s.img.naturalHeight) ? (s.img.naturalWidth / s.img.naturalHeight) : 1;
+          const w = s.size;
+          const h = w / ratio;
+          return { hw: w / 2, hh: h / 2 };
+        }
+        ctx.save();
+        ctx.font = `800 ${s.size}px system-ui, -apple-system, sans-serif`;
+        const tw = ctx.measureText(s.content).width;
+        ctx.restore();
+        return { hw: tw / 2 + 34, hh: s.size * 0.78 };
+      }
+
+      function hitTestSticker(px, py) {
+        for (let i = placedStickers.length - 1; i >= 0; i--) {
+          const s = placedStickers[i];
+          const dx = px - s.x;
+          const dy = py - s.y;
+          const rad = (-s.rotation * Math.PI) / 180;
+          const lx = dx * Math.cos(rad) - dy * Math.sin(rad);
+          const ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+          const { hw, hh } = getStickerBounds(s);
+          if (Math.abs(lx) <= hw && Math.abs(ly) <= hh) return s;
+        }
+        return null;
+      }
+
+      function drawRoundedRect(c, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + radius, y);
+        c.lineTo(x + w - radius, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + radius);
+        c.lineTo(x + w, y + h - radius);
+        c.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+        c.lineTo(x + radius, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - radius);
+        c.lineTo(x, y + radius);
+        c.quadraticCurveTo(x, y, x + radius, y);
+        c.closePath();
+      }
+
+      function drawStickers(hideSelection) {
+        for (const s of placedStickers) {
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.rotate((s.rotation * Math.PI) / 180);
+
+          if (s.type === 'emoji') {
+            ctx.font = `${s.size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(s.content, 0, 0);
+          } else if (s.type === 'image' && s.img && s.img.complete && s.img.naturalWidth > 0) {
+            const ratio = s.img.naturalWidth / s.img.naturalHeight;
+            const w = s.size;
+            const h = w / ratio;
+            ctx.drawImage(s.img, -w / 2, -h / 2, w, h);
+          } else if (s.type === 'text') {
+            ctx.font = `800 ${s.size}px system-ui, -apple-system, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const tw = ctx.measureText(s.content).width;
+            const padX = 30;
+            const boxW = tw + padX * 2;
+            const boxH = s.size * 1.45;
+
+            if (s.style === 'gold') {
+              ctx.fillStyle = '#f5c542';
+              drawRoundedRect(ctx, -boxW / 2, -boxH / 2, boxW, boxH, boxH / 2);
+              ctx.fill();
+              ctx.fillStyle = '#0f172a';
+              ctx.fillText(s.content, 0, 2);
+            } else if (s.style === 'pink') {
+              ctx.fillStyle = '#ec4899';
+              drawRoundedRect(ctx, -boxW / 2, -boxH / 2, boxW, boxH, boxH / 2);
+              ctx.fill();
+              ctx.fillStyle = '#ffffff';
+              ctx.fillText(s.content, 0, 2);
+            } else if (s.style === 'dark') {
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+              drawRoundedRect(ctx, -boxW / 2, -boxH / 2, boxW, boxH, 22);
+              ctx.fill();
+              ctx.strokeStyle = '#f5c542';
+              ctx.lineWidth = 5;
+              ctx.stroke();
+              ctx.fillStyle = '#ffffff';
+              ctx.fillText(s.content, 0, 2);
+            } else {
+              // White bold outline
+              ctx.lineJoin = 'round';
+              ctx.lineWidth = Math.max(8, s.size * 0.16);
+              ctx.strokeStyle = 'rgba(15, 23, 42, 0.88)';
+              ctx.strokeText(s.content, 0, 0);
+              ctx.fillStyle = '#ffffff';
+              ctx.fillText(s.content, 0, 0);
+            }
+          }
+
+          if (!hideSelection && s.id === selectedStickerId) {
+            const { hw, hh } = getStickerBounds(s);
+            ctx.strokeStyle = '#f5c542';
+            ctx.lineWidth = 6;
+            ctx.setLineDash([16, 12]);
+            ctx.strokeRect(-hw - 8, -hh - 8, (hw + 8) * 2, (hh + 8) * 2);
+            ctx.setLineDash([]);
+          }
+
+          ctx.restore();
+        }
+      }
+
+      // Sticker panel & modal events
+      toggleStickersBtn.addEventListener('click', () => {
+        stickerPanel.classList.toggle('hidden');
+      });
+
+      stickerSizeSlider.addEventListener('input', (e) => {
+        const s = getSelectedSticker();
+        if (!s) return;
+        s.size = parseFloat(e.target.value);
+        if (!renderLoopId) draw();
+      });
+
+      stickerRotateSlider.addEventListener('input', (e) => {
+        const s = getSelectedSticker();
+        if (!s) return;
+        s.rotation = parseFloat(e.target.value);
+        if (!renderLoopId) draw();
+      });
+
+      deleteStickerBtn.addEventListener('click', () => {
+        if (!selectedStickerId) return;
+        placedStickers = placedStickers.filter((s) => s.id !== selectedStickerId);
+        selectSticker(null);
+      });
+
+      doneStickerBtn.addEventListener('click', () => selectSticker(null));
+
+      clearStickersBtn.addEventListener('click', () => {
+        placedStickers = [];
+        selectSticker(null);
+        showStatus('All stickers cleared.');
+      });
+
+      openTextStickerBtn.addEventListener('click', () => {
+        textStickerInput.value = '';
+        textStickerModal.classList.add('open');
+        setTimeout(() => textStickerInput.focus(), 100);
+      });
+
+      cancelTextStickerBtn.addEventListener('click', () => {
+        textStickerModal.classList.remove('open');
+      });
+
+      document.querySelectorAll('.style-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.style-pill').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          chosenTextStyle = btn.dataset.style;
+        });
+      });
+
+      addTextStickerBtn.addEventListener('click', () => {
+        const txt = textStickerInput.value.trim();
+        if (!txt) return;
+        textStickerModal.classList.remove('open');
+        addTextSticker(txt, chosenTextStyle);
+      });
+
+      // ================= CORE CANVAS RENDERING =================
       function drawCoverVideo(targetCtx, video, targetW, targetH, mirror) {
         const vw = video.videoWidth;
         const vh = video.videoHeight;
@@ -893,7 +1158,7 @@
         }
       }
 
-      function draw() {
+      function draw(hideSelection = false) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = '#1e293b';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -920,6 +1185,10 @@
           ctx.drawImage(active.img, 0, 0, canvas.width, canvas.height);
         }
 
+        if (!isCameraOn && placedStickers.length) {
+          drawStickers(hideSelection);
+        }
+
         if (isCurrentAnimated()) drawSnowAndSparkles();
 
         if (countdownNum > 0) {
@@ -935,7 +1204,7 @@
         }
       }
 
-      // --- LIVE CAMERA ---
+      // ================= LIVE CAMERA =================
       async function startCamera(mode) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           showStatus('Live camera blocked in this browser. Tap "From Gallery" or open in Safari/Chrome.');
@@ -960,9 +1229,11 @@
           videoEl.srcObject = mediaStream;
           await videoEl.play();
           isCameraOn = true;
+          selectSticker(null);
           sourceControls.classList.add('hidden');
           camControls.classList.remove('hidden');
           adjustSliders.classList.add('hidden');
+          stickerPanel.classList.add('hidden');
           flipCamBtn.textContent = facingMode === 'user' ? '🔄 Back Cam' : '🔄 Front Cam';
           showStatus(facingMode === 'user' ? 'Front camera active — smile!' : 'Back camera active!');
           syncRenderLoop();
@@ -996,7 +1267,7 @@
         stopCamera();
         setPhotoLoadedUI(true);
         resetTransform(1.0);
-        showStatus('Nice shot! Adjust or tap Save to Gallery below.');
+        showStatus('Nice shot! Add stickers or tap Save to Gallery below.');
       }
 
       openCamBtn.addEventListener('click', () => startCamera('user'));
@@ -1021,26 +1292,25 @@
         }, 1000);
       });
 
-      // --- PHOTO STATE, GALLERY & TRANSFORM ---
+      // ================= PHOTO STATE & CONTROLS =================
       function setPhotoLoadedUI(hasPhoto) {
         openCamBtn.textContent = hasPhoto ? '📷 Retake Photo' : '📷 Live Camera';
         uploadLabel.textContent = hasPhoto ? '🔄 Change Photo' : '🖼️ From Gallery';
         zoomSlider.disabled = rotateSlider.disabled = !hasPhoto;
+        toggleStickersBtn.disabled = !hasPhoto;
         downloadBtn.disabled = shareBtn.disabled = wallPostBtn.disabled = videoBtn.disabled = resetBtn.disabled = clearPhotoBtn.disabled = !hasPhoto;
+        if (!hasPhoto) stickerPanel.classList.add('hidden');
       }
 
       function clearPhoto() {
         stopCamera();
         userImg = null;
         lastCaptured = null;
+        placedStickers = [];
+        selectSticker(null);
         photoInput.value = '';
-        baseScale = 1;
-        scale = 1;
-        rotation = 0;
-        posX = 0;
-        posY = 0;
-        zoomSlider.value = 1;
-        rotateSlider.value = 0;
+        baseScale = 1; scale = 1; rotation = 0; posX = 0; posY = 0;
+        zoomSlider.value = 1; rotateSlider.value = 0;
         setPhotoLoadedUI(false);
         draw();
         showStatus('Photo cleared. Snap a new photo or pick one from your gallery.');
@@ -1069,7 +1339,7 @@
             lastCaptured = null;
             setPhotoLoadedUI(true);
             resetTransform(0.78);
-            showStatus('Drag or pinch your photo to fit the frame!');
+            showStatus('Drag or pinch your photo, or tap ✨ Add Stickers!');
           };
           img.src = ev.target.result;
         };
@@ -1092,60 +1362,108 @@
         }
       });
 
-      // Drag & Pinch
-      function getPt(x, y) {
+      // ================= DRAG & PINCH (STICKERS + PHOTO) =================
+      function getPt(clientX, clientY) {
         const r = canvas.getBoundingClientRect();
-        return { x: x * (canvas.width / r.width), y: y * (canvas.height / r.height) };
+        return {
+          x: (clientX - r.left) * (canvas.width / r.width),
+          y: (clientY - r.top) * (canvas.height / r.height)
+        };
       }
       function getDist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
 
-      canvas.addEventListener('mousedown', (e) => {
-        if (!userImg || isCameraOn) return;
-        isDragging = true;
-        const p = getPt(e.clientX, e.clientY);
-        startX = p.x - posX; startY = p.y - posY;
-      });
+      function beginSinglePointer(clientX, clientY) {
+        if (isCameraOn) return;
+        const p = getPt(clientX, clientY);
+        const hit = hitTestSticker(p.x, p.y);
+        if (hit) {
+          // Bring tapped sticker to front
+          placedStickers = placedStickers.filter((s) => s.id !== hit.id);
+          placedStickers.push(hit);
+          selectSticker(hit.id);
+          draggingSticker = hit;
+          isDraggingPhoto = false;
+          startX = p.x - hit.x;
+          startY = p.y - hit.y;
+          return;
+        }
+
+        if (selectedStickerId) selectSticker(null);
+        if (userImg) {
+          isDraggingPhoto = true;
+          draggingSticker = null;
+          startX = p.x - posX;
+          startY = p.y - posY;
+        }
+      }
+
+      function moveSinglePointer(clientX, clientY) {
+        const p = getPt(clientX, clientY);
+        if (draggingSticker) {
+          draggingSticker.x = p.x - startX;
+          draggingSticker.y = p.y - startY;
+          if (!renderLoopId) draw();
+        } else if (isDraggingPhoto) {
+          posX = p.x - startX;
+          posY = p.y - startY;
+          if (!renderLoopId) draw();
+        }
+      }
+
+      canvas.addEventListener('mousedown', (e) => beginSinglePointer(e.clientX, e.clientY));
       window.addEventListener('mousemove', (e) => {
-        if (!isDragging) return;
-        const p = getPt(e.clientX, e.clientY);
-        posX = p.x - startX; posY = p.y - startY;
-        if (!renderLoopId) draw();
+        if (draggingSticker || isDraggingPhoto) moveSinglePointer(e.clientX, e.clientY);
       });
-      window.addEventListener('mouseup', () => { isDragging = false; });
+      window.addEventListener('mouseup', () => { draggingSticker = null; isDraggingPhoto = false; });
 
       canvas.addEventListener('touchstart', (e) => {
-        if (!userImg || isCameraOn) return;
+        if (isCameraOn) return;
         if (e.touches.length === 1) {
-          isDragging = true;
-          const p = getPt(e.touches[0].clientX, e.touches[0].clientY);
-          startX = p.x - posX; startY = p.y - posY;
+          beginSinglePointer(e.touches[0].clientX, e.touches[0].clientY);
         } else if (e.touches.length === 2) {
-          isDragging = false;
+          draggingSticker = null;
+          isDraggingPhoto = false;
           initialPinchDist = getDist(e.touches);
-          initialPinchScale = scale;
+          const sel = getSelectedSticker();
+          initialPinchVal = sel ? sel.size : scale;
         }
       }, { passive: false });
 
       canvas.addEventListener('touchmove', (e) => {
-        if (!userImg || isCameraOn) return;
+        if (isCameraOn) return;
+        if (!draggingSticker && !isDraggingPhoto && !initialPinchDist) return;
         e.preventDefault();
-        if (e.touches.length === 1 && isDragging) {
-          const p = getPt(e.touches[0].clientX, e.touches[0].clientY);
-          posX = p.x - startX; posY = p.y - startY;
-          if (!renderLoopId) draw();
+        if (e.touches.length === 1) {
+          moveSinglePointer(e.touches[0].clientX, e.touches[0].clientY);
         } else if (e.touches.length === 2 && initialPinchDist) {
-          scale = Math.min(parseFloat(zoomSlider.max), Math.max(parseFloat(zoomSlider.min), initialPinchScale * (getDist(e.touches) / initialPinchDist)));
-          zoomSlider.value = scale.toFixed(2);
+          const factor = getDist(e.touches) / initialPinchDist;
+          const sel = getSelectedSticker();
+          if (sel) {
+            const minS = parseFloat(stickerSizeSlider.min);
+            const maxS = parseFloat(stickerSizeSlider.max);
+            sel.size = Math.min(maxS, Math.max(minS, initialPinchVal * factor));
+            stickerSizeSlider.value = sel.size.toFixed(0);
+          } else if (userImg) {
+            scale = Math.min(parseFloat(zoomSlider.max), Math.max(parseFloat(zoomSlider.min), initialPinchVal * factor));
+            zoomSlider.value = scale.toFixed(2);
+          }
           if (!renderLoopId) draw();
         }
       }, { passive: false });
 
-      canvas.addEventListener('touchend', () => { isDragging = false; initialPinchDist = null; });
+      canvas.addEventListener('touchend', () => {
+        draggingSticker = null;
+        isDraggingPhoto = false;
+        initialPinchDist = null;
+      });
 
-      // --- SYNCHRONOUS JPEG EXPORT ---
+      // ================= CLEAN EXPORT (HIDES SELECTION BOX) =================
       function captureJpegSync() {
         try {
+          draw(true); // Render without dashed selection border
           const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
+          if (!renderLoopId) draw(false);
+
           const byteStr = atob(dataUrl.split(',')[1]);
           const buf = new ArrayBuffer(byteStr.length);
           const arr = new Uint8Array(buf);
@@ -1156,6 +1474,7 @@
           lastCaptured = { dataUrl, blob, file, fileName };
           return lastCaptured;
         } catch (err) {
+          if (!renderLoopId) draw(false);
           showStatus('Export blocked by browser security. Refresh the page and try again.');
           return null;
         }
@@ -1196,18 +1515,13 @@
         if (!cap) return;
         logExportInBackground();
 
-        if (isInAppBrowser) {
-          openManualSaveModal(cap);
-          return;
-        }
+        if (isInAppBrowser) { openManualSaveModal(cap); return; }
 
         if (isIOS) {
           if (navigator.canShare && navigator.canShare({ files: [cap.file] })) {
             navigator.share({ files: [cap.file], title: currentEvent.title })
               .then(() => showStatus('Done! Check your iPhone Photos app.', true))
-              .catch((err) => {
-                if (err && err.name !== 'AbortError') openManualSaveModal(cap);
-              });
+              .catch((err) => { if (err && err.name !== 'AbortError') openManualSaveModal(cap); });
             return;
           }
           openManualSaveModal(cap);
@@ -1258,12 +1572,14 @@
       // POST TO LIVE PROJECTOR WALL
       function getWallJpegBlob() {
         return new Promise((resolve) => {
+          draw(true);
           const maxW = 720;
           const scaleRatio = maxW / canvas.width;
           const tmp = document.createElement('canvas');
           tmp.width = maxW;
           tmp.height = Math.round(canvas.height * scaleRatio);
           tmp.getContext('2d').drawImage(canvas, 0, 0, tmp.width, tmp.height);
+          if (!renderLoopId) draw(false);
           tmp.toBlob((blob) => resolve(blob), 'image/jpeg', 0.82);
         });
       }
@@ -1320,6 +1636,7 @@
           return showStatus('Video recording not supported here — use Save to Gallery.');
         }
         logExportInBackground();
+        isRecordingVideo = true;
 
         const stream = canvas.captureStream(30);
         const mimeType = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm';
@@ -1329,6 +1646,7 @@
 
         rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
         rec.onstop = () => {
+          isRecordingVideo = false;
           const blob = new Blob(chunks, { type: mimeType });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
