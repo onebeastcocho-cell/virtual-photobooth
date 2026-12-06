@@ -48,18 +48,19 @@
       gap: 8px;
       margin-bottom: 12px;
       overflow-x: auto;
+      padding-bottom: 2px;
     }
 
     .tab-btn {
-      flex: 1;
-      min-width: 110px;
-      padding: 9px 10px;
+      flex: 1 0 auto;
+      min-width: 105px;
+      padding: 9px 12px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.2);
       background: rgba(15, 23, 42, 0.45);
       color: #cbd5e1;
       font-weight: 600;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       cursor: pointer;
     }
 
@@ -78,6 +79,14 @@
       overflow: hidden;
       touch-action: none;
       border: 1px solid rgba(255, 255, 255, 0.25);
+      margin: 0 auto;
+      transition: aspect-ratio 0.2s ease, max-width 0.2s ease;
+    }
+
+    /* Compact vertical preview so 9:16 Story frames fit neatly on phone screens */
+    .canvas-wrap.story-mode {
+      aspect-ratio: 9 / 16;
+      max-width: 280px;
     }
 
     canvas { width: 100%; height: 100%; display: block; cursor: grab; }
@@ -115,6 +124,11 @@
     .btn-flip { background: #334155; color: #fff; }
     #downloadBtn { background: var(--green); color: #fff; }
     #shareBtn { background: var(--fb); color: #fff; }
+    #wallPostBtn {
+      background: linear-gradient(135deg, #ec4899, #be185d);
+      color: #fff;
+      width: 100%;
+    }
     #videoBtn {
       background: linear-gradient(135deg, #8b5cf6, #6d28d9);
       color: #fff;
@@ -165,9 +179,13 @@
     .modal.open { display: flex; }
     .modal-box {
       background: #1e293b; border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 16px; padding: 16px; max-width: 380px; width: 100%; text-align: center;
+      border-radius: 16px; padding: 18px; max-width: 380px; width: 100%; text-align: center;
     }
-    .modal-box img { width: 100%; border-radius: 10px; margin: 10px 0; display: block; }
+    .modal-box img { width: 100%; max-height: 55vh; object-fit: contain; border-radius: 10px; margin: 10px 0; display: block; }
+    .modal-input {
+      width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #475569;
+      background: #0f172a; color: #fff; font-size: 0.92rem; margin: 10px 0 12px;
+    }
     .close-modal { background: #3b82f6; color: #fff; width: 100%; }
   </style>
 </head>
@@ -181,22 +199,19 @@
   <main id="boothMain" class="booth-card hidden">
     <div id="frameTabs" class="frame-tabs hidden"></div>
 
-    <div class="canvas-wrap">
+    <div id="canvasWrap" class="canvas-wrap">
       <canvas id="boothCanvas" width="1080" height="1080"></canvas>
     </div>
 
-    <!-- Hidden video element for iOS/Android live camera stream -->
     <video id="liveVideo" autoplay playsinline muted></video>
 
     <div class="controls">
-      <!-- Default Source Picker -->
       <div id="sourceControls" class="source-grid">
         <button id="openCamBtn" class="btn-cam" type="button">📷 Live Camera</button>
         <label class="upload-btn" for="photoInput">🖼️ From Gallery</label>
       </div>
       <input type="file" id="photoInput" accept="image/*" />
 
-      <!-- Active Camera Controls (Front/Back Flip + 3s Shutter) -->
       <div id="camControls" class="cam-controls hidden">
         <button id="flipCamBtn" class="btn-flip" type="button">🔄 Flip</button>
         <button id="snapBtn" class="btn-snap" type="button">📸 Snap (3s)</button>
@@ -220,6 +235,8 @@
         <button id="downloadBtn" type="button" disabled>Save to Gallery</button>
         <button id="shareBtn" type="button" disabled>Share to FB / Story</button>
       </div>
+
+      <button id="wallPostBtn" class="hidden" type="button" disabled>📺 Post to Live Projector Wall</button>
 
       <div class="secondary-row">
         <button id="copyCaptionBtn" class="ghost-btn" type="button">Copy Hashtags</button>
@@ -251,10 +268,24 @@
     </div>
   </div>
 
+  <!-- Post to Live Wall Modal -->
+  <div id="wallSendModal" class="modal">
+    <div class="modal-box">
+      <h3 style="margin:0 0 6px;">Show on the Big Screen!</h3>
+      <p style="font-size:0.84rem;color:#cbd5e1;margin:0;">Add your name or a short shoutout (optional):</p>
+      <input id="guestNameInput" class="modal-input" type="text" maxlength="45" placeholder="e.g. Merry Christmas from Team Juan!" />
+      <div class="action-grid">
+        <button id="cancelWallSendBtn" class="ghost-btn" type="button">Cancel</button>
+        <button id="confirmWallSendBtn" style="background:#ec4899;color:#fff;" type="button">Send Now 📺</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const canvas = document.getElementById('boothCanvas');
+    const canvasWrap = document.getElementById('canvasWrap');
     const ctx = canvas.getContext('2d');
     const videoEl = document.getElementById('liveVideo');
     const photoInput = document.getElementById('photoInput');
@@ -269,6 +300,7 @@
     const rotateSlider = document.getElementById('rotateSlider');
     const downloadBtn = document.getElementById('downloadBtn');
     const shareBtn = document.getElementById('shareBtn');
+    const wallPostBtn = document.getElementById('wallPostBtn');
     const videoBtn = document.getElementById('videoBtn');
     const resetBtn = document.getElementById('resetBtn');
     const copyCaptionBtn = document.getElementById('copyCaptionBtn');
@@ -276,6 +308,8 @@
     const frameTabs = document.getElementById('frameTabs');
     const saveModal = document.getElementById('saveModal');
     const previewImg = document.getElementById('previewImg');
+    const wallSendModal = document.getElementById('wallSendModal');
+    const guestNameInput = document.getElementById('guestNameInput');
 
     document.getElementById('brandFooterLink').textContent = BRAND_NAME;
     document.getElementById('brandFooterLink').href = BRAND_BOOKING_URL;
@@ -286,28 +320,30 @@
     let activeFrameIndex = 0;
     let renderLoopId = null;
 
-    // Camera state
     let mediaStream = null;
     let isCameraOn = false;
-    let facingMode = 'user'; // 'user' = front, 'environment' = back
+    let facingMode = 'user';
     let countdownNum = 0;
     let isCountingDown = false;
 
-    // Photo transform state
     let userImg = null;
     let baseScale = 1, scale = 1, rotation = 0, posX = 0, posY = 0;
     let isDragging = false, startX = 0, startY = 0;
     let initialPinchDist = null, initialPinchScale = 1;
 
-    const snowflakes = Array.from({ length: 75 }, () => ({
-      x: Math.random() * 1080, y: Math.random() * 1080,
-      r: Math.random() * 4.5 + 2, speedY: Math.random() * 2.2 + 1.2,
-      drift: Math.random() * 1.2 - 0.6, alpha: Math.random() * 0.6 + 0.35
+    // Normalized particle positions (0..1) so animations work cleanly on both 1:1 and 9:16
+    const snowflakes = Array.from({ length: 85 }, () => ({
+      nx: Math.random(), ny: Math.random(),
+      r: Math.random() * 4.5 + 2,
+      speedY: Math.random() * 0.002 + 0.001,
+      drift: (Math.random() - 0.5) * 0.001,
+      alpha: Math.random() * 0.6 + 0.35
     }));
 
-    const sparkles = Array.from({ length: 24 }, () => ({
-      x: Math.random() * 1080, y: Math.random() * 1080,
-      size: Math.random() * 7 + 4, phase: Math.random() * Math.PI * 2,
+    const sparkles = Array.from({ length: 28 }, () => ({
+      nx: Math.random(), ny: Math.random(),
+      size: Math.random() * 7 + 4,
+      phase: Math.random() * Math.PI * 2,
       speed: Math.random() * 0.06 + 0.03
     }));
 
@@ -356,7 +392,11 @@
       document.getElementById('eventSubtitle').textContent = ev.subtitle || '';
       document.getElementById('boothMain').classList.remove('hidden');
 
-      const frames = (ev.event_frames || []).sort((a, b) => a.sort_order - b.sort_order);
+      if (ev.wall_enabled !== false) {
+        wallPostBtn.classList.remove('hidden');
+      }
+
+      const frames = (ev.event_frames || []).sort((a, b) => (a.sort_order - b.sort_order) || a.created_at.localeCompare(b.created_at));
       loadedFrames = frames.map((f) => {
         const img = new Image();
         img.crossOrigin = 'anonymous';
@@ -369,7 +409,7 @@
         frameTabs.classList.remove('hidden');
         frameTabs.innerHTML = loadedFrames.map((f, i) => `
           <button class="tab-btn ${i === 0 ? 'active' : ''}" data-idx="${i}" type="button">
-            ${f.is_animated ? '❄️ ' : ''}${f.name}
+            ${f.is_animated ? '❄️ ' : ''}${f.name}${f.aspect_ratio === '9:16' ? ' (Story)' : ''}
           </button>
         `).join('');
         frameTabs.querySelectorAll('.tab-btn').forEach(btn => {
@@ -407,37 +447,62 @@
 
     function selectFrame(idx) {
       activeFrameIndex = idx;
+      const frame = loadedFrames[idx];
+      const isStory = frame?.aspect_ratio === '9:16';
+
+      // Resize canvas dynamically for 1:1 Square or 9:16 Story
+      const targetH = isStory ? 1920 : 1080;
+      const changedRatio = canvas.height !== targetH;
+      canvas.width = 1080;
+      canvas.height = targetH;
+      canvasWrap.classList.toggle('story-mode', isStory);
+
       frameTabs.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
       videoBtn.classList.toggle('visible', isCurrentAnimated());
+
+      if (changedRatio && userImg) resetTransform(0.78);
       syncRenderLoop();
     }
 
-    // Center-crop live video feed into 1:1 square so camera never stretches
-    function drawCoverVideo(targetCtx, video, size, mirror) {
+    // Cover-crop video to fit either 1:1 (1080x1080) or 9:16 (1080x1920) without distortion
+    function drawCoverVideo(targetCtx, video, targetW, targetH, mirror) {
       const vw = video.videoWidth;
       const vh = video.videoHeight;
       if (!vw || !vh) return;
-      const minSide = Math.min(vw, vh);
-      const sx = (vw - minSide) / 2;
-      const sy = (vh - minSide) / 2;
+
+      const videoRatio = vw / vh;
+      const targetRatio = targetW / targetH;
+      let sx = 0, sy = 0, sw = vw, sh = vh;
+
+      if (videoRatio > targetRatio) {
+        sw = vh * targetRatio;
+        sx = (vw - sw) / 2;
+      } else {
+        sh = vw / targetRatio;
+        sy = (vh - sh) / 2;
+      }
 
       targetCtx.save();
       if (mirror) {
-        targetCtx.translate(size, 0);
+        targetCtx.translate(targetW, 0);
         targetCtx.scale(-1, 1);
       }
-      targetCtx.drawImage(video, sx, sy, minSide, minSide, 0, 0, size, size);
+      targetCtx.drawImage(video, sx, sy, sw, sh, 0, 0, targetW, targetH);
       targetCtx.restore();
     }
 
     function drawSnowAndSparkles() {
+      const w = canvas.width;
+      const h = canvas.height;
+
       for (const s of snowflakes) {
-        s.y += s.speedY; s.x += s.drift;
-        if (s.y > 1090) { s.y = -10; s.x = Math.random() * 1080; }
-        if (s.x > 1090) s.x = -10;
-        if (s.x < -10) s.x = 1090;
+        s.ny += s.speedY; s.nx += s.drift;
+        if (s.ny > 1.02) { s.ny = -0.02; s.nx = Math.random(); }
+        if (s.nx > 1.02) s.nx = -0.02;
+        if (s.nx < -0.02) s.nx = 1.02;
+
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.arc(s.nx * w, s.ny * h, s.r, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
         ctx.fill();
       }
@@ -445,7 +510,7 @@
         sp.phase += sp.speed;
         const glow = (Math.sin(sp.phase) + 1) / 2;
         ctx.save();
-        ctx.translate(sp.x, sp.y);
+        ctx.translate(sp.nx * w, sp.ny * h);
         ctx.fillStyle = `rgba(255, 232, 140, ${glow * 0.85})`;
         ctx.beginPath();
         ctx.ellipse(0, 0, sp.size * glow, 1.8, 0, 0, Math.PI * 2);
@@ -461,7 +526,7 @@
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       if (isCameraOn && videoEl.readyState >= 2) {
-        drawCoverVideo(ctx, videoEl, canvas.width, facingMode === 'user');
+        drawCoverVideo(ctx, videoEl, canvas.width, canvas.height, facingMode === 'user');
       } else if (userImg) {
         ctx.save();
         ctx.translate(canvas.width / 2 + posX, canvas.height / 2 + posY);
@@ -497,14 +562,13 @@
       }
     }
 
-    // --- LIVE CAMERA (Front & Back for iOS + Android) ---
+    // --- LIVE CAMERA ---
     async function startCamera(mode) {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         showStatus('Live camera blocked in this browser. Tap "From Gallery" or open in Safari/Chrome.');
         return;
       }
 
-      // Must stop existing tracks before flipping front/back on mobile
       if (mediaStream) {
         mediaStream.getTracks().forEach(t => t.stop());
         mediaStream = null;
@@ -516,7 +580,7 @@
           video: {
             facingMode: { ideal: facingMode },
             width: { ideal: 1080 },
-            height: { ideal: 1080 }
+            height: { ideal: 1920 }
           },
           audio: false
         });
@@ -550,25 +614,22 @@
 
     function captureSnapshot() {
       const snapCanvas = document.createElement('canvas');
-      snapCanvas.width = 1080;
-      snapCanvas.height = 1080;
+      snapCanvas.width = canvas.width;
+      snapCanvas.height = canvas.height;
       const sctx = snapCanvas.getContext('2d');
-      drawCoverVideo(sctx, videoEl, 1080, facingMode === 'user');
+      drawCoverVideo(sctx, videoEl, canvas.width, canvas.height, facingMode === 'user');
 
       userImg = snapCanvas;
       stopCamera();
       enableEditingControls();
-      resetTransform(1.0); // Camera snapshot already fills 1080x1080 cleanly
-      showStatus('Nice shot! Drag to adjust or save/share below.');
+      resetTransform(1.0);
+      showStatus('Nice shot! Adjust or save/post below.');
     }
 
     openCamBtn.addEventListener('click', () => startCamera('user'));
-
     flipCamBtn.addEventListener('click', () => {
-      if (isCountingDown) return;
-      startCamera(facingMode === 'user' ? 'environment' : 'user');
+      if (!isCountingDown) startCamera(facingMode === 'user' ? 'environment' : 'user');
     });
-
     closeCamBtn.addEventListener('click', stopCamera);
 
     snapBtn.addEventListener('click', () => {
@@ -587,13 +648,13 @@
       }, 1000);
     });
 
-    // --- GALLERY UPLOAD & TRANSFORM ---
+    // --- GALLERY & TRANSFORM ---
     function enableEditingControls() {
       zoomSlider.disabled = rotateSlider.disabled = false;
-      downloadBtn.disabled = shareBtn.disabled = videoBtn.disabled = resetBtn.disabled = false;
+      downloadBtn.disabled = shareBtn.disabled = wallPostBtn.disabled = videoBtn.disabled = resetBtn.disabled = false;
     }
 
-    function resetTransform(fitMultiplier = 0.72) {
+    function resetTransform(fitMultiplier = 0.78) {
       if (!userImg) return;
       baseScale = Math.max(canvas.width / userImg.width, canvas.height / userImg.height) * fitMultiplier;
       scale = baseScale; rotation = 0; posX = 0; posY = 0;
@@ -614,7 +675,7 @@
         img.onload = () => {
           userImg = img;
           enableEditingControls();
-          resetTransform(0.72);
+          resetTransform(0.78);
           showStatus('Drag or pinch your photo to fit the frame!');
         };
         img.src = ev.target.result;
@@ -624,7 +685,7 @@
 
     zoomSlider.addEventListener('input', (e) => { scale = parseFloat(e.target.value); if (!renderLoopId) draw(); });
     rotateSlider.addEventListener('input', (e) => { rotation = parseFloat(e.target.value); if (!renderLoopId) draw(); });
-    resetBtn.addEventListener('click', () => resetTransform(0.72));
+    resetBtn.addEventListener('click', () => resetTransform(0.78));
 
     copyCaptionBtn.addEventListener('click', async () => {
       const text = currentEvent?.caption || currentEvent?.title || '';
@@ -639,8 +700,10 @@
     // Drag & Pinch
     function getPt(x, y) {
       const r = canvas.getBoundingClientRect();
-      const ratio = canvas.width / r.width;
-      return { x: x * ratio, y: y * ratio };
+      return {
+        x: x * (canvas.width / r.width),
+        y: y * (canvas.height / r.height)
+      };
     }
     function getDist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
 
@@ -687,7 +750,7 @@
 
     canvas.addEventListener('touchend', () => { isDragging = false; initialPinchDist = null; });
 
-    // --- QUOTA, GALLERY SAVE & FACEBOOK STORY SHARE ---
+    // --- EXPORT, SHARE & LIVE WALL POST ---
     async function verifyAndCountExport() {
       const { data, error } = await db.rpc('record_download', { target_slug: currentEvent.slug });
       if (error) return true;
@@ -698,8 +761,21 @@
       return true;
     }
 
-    function getCanvasBlob() {
-      return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));
+    function getCanvasBlob(type = 'image/png', quality = 0.92) {
+      return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), type, quality));
+    }
+
+    // Compress to lightweight JPEG (~100 KB) for instant Live Projector Wall display
+    function getWallJpegBlob() {
+      return new Promise((resolve) => {
+        const maxW = 720;
+        const scaleRatio = maxW / canvas.width;
+        const tmp = document.createElement('canvas');
+        tmp.width = maxW;
+        tmp.height = Math.round(canvas.height * scaleRatio);
+        tmp.getContext('2d').drawImage(canvas, 0, 0, tmp.width, tmp.height);
+        tmp.toBlob((blob) => resolve(blob), 'image/jpeg', 0.82);
+      });
     }
 
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -714,7 +790,6 @@
 
       const file = new File([blob], `${currentEvent.slug}-photobooth.png`, { type: 'image/png' });
 
-      // On iOS Safari, Web Share Sheet gives a direct "Save Image" to Photos Gallery
       if (isIOS && !isInApp && navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
           await navigator.share({ files: [file], title: currentEvent.title });
@@ -725,14 +800,12 @@
         }
       }
 
-      // In-App Browser (Messenger/FB) or iOS fallback -> Long-Press Modal
       if (isInApp || isIOS) {
         previewImg.src = URL.createObjectURL(blob);
         saveModal.classList.add('open');
         return;
       }
 
-      // Android & Desktop -> Direct download into Gallery / Downloads
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -755,14 +828,9 @@
       const file = new File([blob], `${currentEvent.slug}-photobooth.png`, { type: 'image/png' });
       try { await navigator.clipboard.writeText(currentEvent.caption || ''); } catch {}
 
-      // Native Share Sheet: Android shows "Your Story (Facebook)" directly; iOS shows Save/FB
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
-          await navigator.share({
-            files: [file],
-            title: currentEvent.title,
-            text: currentEvent.caption || ''
-          });
+          await navigator.share({ files: [file], title: currentEvent.title, text: currentEvent.caption || '' });
           showStatus('Shared! Hashtags are also copied if you want to paste them.');
           return;
         } catch (err) {
@@ -770,10 +838,61 @@
         }
       }
 
-      // Desktop or In-App Browser fallback
       await saveToGallery();
       showStatus('Photo saved & hashtags copied! Opening Facebook...');
       setTimeout(() => window.open('https://www.facebook.com/', '_blank'), 1000);
+    });
+
+    // Post to Live Projector Wall
+    wallPostBtn.addEventListener('click', () => {
+      if (!userImg) return;
+      wallSendModal.classList.add('open');
+    });
+
+    document.getElementById('cancelWallSendBtn').addEventListener('click', () => {
+      wallSendModal.classList.remove('open');
+    });
+
+    document.getElementById('confirmWallSendBtn').addEventListener('click', async () => {
+      const confirmBtn = document.getElementById('confirmWallSendBtn');
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = 'Sending...';
+
+      try {
+        const ok = await verifyAndCountExport();
+        if (!ok) {
+          wallSendModal.classList.remove('open');
+          return;
+        }
+
+        const blob = await getWallJpegBlob();
+        const path = `${currentEvent.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+
+        const { error: upErr } = await db.storage.from('wall_photos').upload(path, blob, {
+          contentType: 'image/jpeg',
+          cacheControl: '3600'
+        });
+        if (upErr) throw upErr;
+
+        const { data: { publicUrl } } = db.storage.from('wall_photos').getPublicUrl(path);
+        const guestName = guestNameInput.value.trim();
+
+        const { error: insErr } = await db.from('wall_photos').insert({
+          event_id: currentEvent.id,
+          image_url: publicUrl,
+          guest_name: guestName
+        });
+        if (insErr) throw insErr;
+
+        guestNameInput.value = '';
+        wallSendModal.classList.remove('open');
+        showStatus('🎉 Sent! Watch for your photo on the big screen!');
+      } catch (err) {
+        showStatus('Could not post to Live Wall: ' + (err.message || 'Try again.'));
+      } finally {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = 'Send Now 📺';
+      }
     });
 
     videoBtn.addEventListener('click', async () => {
