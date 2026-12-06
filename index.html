@@ -96,9 +96,7 @@
       border-radius: 18px; padding: 14px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     }
 
-    .mode-switch {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
-    }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .mode-btn {
       padding: 8px !important; border-radius: 10px; font-size: 0.8rem !important;
       background: rgba(15, 23, 42, 0.5); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.18) !important;
@@ -160,10 +158,7 @@
       padding: 9px 6px !important; border: 1px solid rgba(255, 255, 255, 0.18) !important;
     }
 
-    /* Filter & AI BG Strips */
-    .chip-strip {
-      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
-    }
+    .chip-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
     .chip-btn {
       flex: 0 0 auto; padding: 7px 11px !important; border-radius: 999px !important;
       font-size: 0.76rem !important; background: rgba(15,23,42,0.55); color: #e2e8f0;
@@ -308,7 +303,6 @@
   </header>
 
   <main id="boothMain" class="booth-card hidden">
-    <!-- Single Photo vs 3-Shot Strip Mode -->
     <div class="mode-switch">
       <button id="modeSingleBtn" class="mode-btn active" type="button">📸 Single Frame</button>
       <button id="modeStripBtn" class="mode-btn" type="button">🎞️ 3-Shot Strip</button>
@@ -347,7 +341,6 @@
         <button id="closeCamBtn" class="ghost-btn" type="button">Cancel</button>
       </div>
 
-      <!-- One-Tap Photo Filters -->
       <div class="chip-strip" id="filterStrip">
         <button class="chip-btn active" data-filter="none" type="button">Original</button>
         <button class="chip-btn" data-filter="grayscale(100%) contrast(1.18) brightness(1.06)" type="button">🖤 Glam B&amp;W</button>
@@ -361,13 +354,11 @@
         <div class="slider-row"><span>Rotate</span><input type="range" id="rotateSlider" min="-180" max="180" step="1" value="0" disabled /></div>
       </div>
 
-      <!-- Stickers & AI Background Removal Buttons -->
       <div class="source-grid">
         <button id="toggleStickersBtn" class="btn-tool" type="button" disabled>✨ Stickers &amp; Text</button>
         <button id="toggleAiBgBtn" class="btn-ai" type="button" disabled>🪄 AI Remove BG</button>
       </div>
 
-      <!-- AI Background Removal Drawer -->
       <div id="aiBgPanel" class="ai-panel hidden">
         <div class="sticker-label">Choose Virtual Backdrop (100% On-Device AI)</div>
         <div class="chip-strip">
@@ -379,7 +370,6 @@
         </div>
       </div>
 
-      <!-- Stickers & Custom Text Drawer -->
       <div id="stickerPanel" class="sticker-panel hidden">
         <div id="customStickersWrap" class="hidden">
           <div class="sticker-label" style="margin-bottom:6px;">Event Stickers</div>
@@ -531,7 +521,6 @@
       const wallSendModal = document.getElementById('wallSendModal');
       const guestNameInput = document.getElementById('guestNameInput');
 
-      // Mode, Filter, Sticker & AI refs
       const modeSingleBtn = document.getElementById('modeSingleBtn');
       const modeStripBtn = document.getElementById('modeStripBtn');
       const toggleStickersBtn = document.getElementById('toggleStickersBtn');
@@ -565,34 +554,28 @@
       let backedUpThisShot = false;
       let isRecordingVideo = false;
 
-      // Mode & Filter state
-      let boothMode = 'single'; // 'single' | 'strip'
+      let boothMode = 'single';
       let activeFilter = 'none';
       let stripShots = [];
       let stripShotNum = 0;
 
-      // Camera state
       let mediaStream = null;
       let isCameraOn = false;
       let facingMode = 'user';
       let countdownNum = 0;
       let isCountingDown = false;
 
-      // Photo state (rawUserImg preserved for AI BG restore)
       let rawUserImg = null;
       let userImg = null;
       let baseScale = 1, scale = 1, rotation = 0, posX = 0, posY = 0;
 
-      // Stickers state
       let placedStickers = [];
       let selectedStickerId = null;
       let chosenTextStyle = 'gold';
 
-      // AI Segmentation state
       let segmenter = null;
       let isAiBusy = false;
 
-      // Pointer state
       let isDraggingPhoto = false;
       let draggingSticker = null;
       let startX = 0, startY = 0;
@@ -638,7 +621,6 @@
         builtinStickerTray.appendChild(btn);
       });
 
-      // ================= MODE SWITCH (SINGLE vs 3-SHOT STRIP) =================
       function setBoothMode(mode) {
         if (boothMode === mode) return;
         stopCamera();
@@ -672,7 +654,6 @@
       modeSingleBtn.addEventListener('click', () => setBoothMode('single'));
       modeStripBtn.addEventListener('click', () => setBoothMode('strip'));
 
-      // ================= ONE-TAP PHOTO FILTERS =================
       document.querySelectorAll('#filterStrip .chip-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('#filterStrip .chip-btn').forEach((b) => b.classList.remove('active'));
@@ -682,7 +663,6 @@
         });
       });
 
-      // ================= CLIENT-SIDE AI BACKGROUND REMOVAL (MEDIAPIPE) =================
       function loadScriptOnce(src) {
         return new Promise((resolve, reject) => {
           if (document.querySelector(`script[src="${src}"]`)) return resolve();
@@ -732,12 +712,10 @@
           out.width = w; out.height = h;
           const octx = out.getContext('2d');
 
-          // 1. Draw foreground person using segmentation mask
           octx.drawImage(result.segmentationMask, 0, 0, w, h);
           octx.globalCompositeOperation = 'source-in';
           octx.drawImage(result.image, 0, 0, w, h);
 
-          // 2. Draw virtual backdrop behind person
           octx.globalCompositeOperation = 'destination-over';
           if (style === 'blur') {
             octx.filter = 'blur(18px) brightness(0.92)';
@@ -778,7 +756,6 @@
         btn.addEventListener('click', () => applyAiBackground(btn.dataset.bg));
       });
 
-      // ================= SUPABASE EVENT & STICKERS LOAD =================
       async function loadEventStickers(eventId) {
         try {
           const { data: stickers, error } = await db.from('event_stickers').select('*').eq('event_id', eventId).order('created_at', { ascending: true });
@@ -881,7 +858,6 @@
         syncRenderLoop();
       }
 
-      // ================= STICKER HELPERS =================
       function getSelectedSticker() { return placedStickers.find((s) => s.id === selectedStickerId) || null; }
       function selectSticker(id) {
         selectedStickerId = id;
@@ -1030,11 +1006,71 @@
         targetCtx.restore();
       }
 
+      // Auto-fit & centered text helper (shrinks or wraps cleanly onto 2 centered lines—never clips)
+      function drawCenteredStripTitle(targetCtx, text, centerX, startY, maxWidth, startSize = 32, minSingleSize = 22) {
+        const clean = String(text || 'VIRTUAL PHOTOBOOTH').trim();
+        targetCtx.save();
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+
+        // 1. Try single centered line by shrinking down to minSingleSize
+        let size = startSize;
+        while (size >= minSingleSize) {
+          targetCtx.font = `800 ${size}px system-ui, -apple-system, sans-serif`;
+          if (targetCtx.measureText(clean).width <= maxWidth) {
+            targetCtx.fillText(clean, centerX, startY + 14);
+            targetCtx.restore();
+            return startY + 52;
+          }
+          size -= 1;
+        }
+
+        // 2. Otherwise split evenly into 2 centered lines and shrink if needed
+        const words = clean.split(/\s+/);
+        let line1 = clean, line2 = '';
+        if (words.length > 1) {
+          let bestDiff = Infinity;
+          for (let i = 1; i < words.length; i++) {
+            const a = words.slice(0, i).join(' ');
+            const b = words.slice(i).join(' ');
+            const diff = Math.abs(a.length - b.length);
+            if (diff < bestDiff) { bestDiff = diff; line1 = a; line2 = b; }
+          }
+        }
+
+        let wrapSize = 26;
+        while (wrapSize > 16) {
+          targetCtx.font = `800 ${wrapSize}px system-ui, -apple-system, sans-serif`;
+          if (targetCtx.measureText(line1).width <= maxWidth && targetCtx.measureText(line2).width <= maxWidth) break;
+          wrapSize -= 1;
+        }
+        targetCtx.font = `800 ${wrapSize}px system-ui, -apple-system, sans-serif`;
+        targetCtx.fillText(line1, centerX, startY);
+        if (line2) targetCtx.fillText(line2, centerX, startY + wrapSize + 6);
+        targetCtx.restore();
+        return startY + wrapSize + 44;
+      }
+
+      function drawCenteredFittedLine(targetCtx, text, centerX, y, maxWidth, startSize = 20, minSize = 13, weight = '600') {
+        let size = startSize;
+        const clean = String(text || '').trim();
+        targetCtx.save();
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        while (size > minSize) {
+          targetCtx.font = `${weight} ${size}px system-ui, -apple-system, sans-serif`;
+          if (targetCtx.measureText(clean).width <= maxWidth) break;
+          size -= 1;
+        }
+        targetCtx.font = `${weight} ${size}px system-ui, -apple-system, sans-serif`;
+        targetCtx.fillText(clean, centerX, y);
+        targetCtx.restore();
+      }
+
       function buildPhotoStripCanvas(shots) {
         const sc = document.createElement('canvas');
         sc.width = 600; sc.height = 1800;
         const sctx = sc.getContext('2d');
-        // Branded strip background
         sctx.fillStyle = currentEvent?.theme_color || '#0f172a';
         sctx.fillRect(0, 0, 600, 1800);
 
@@ -1046,21 +1082,18 @@
           drawCoverImage(sctx, shot, pad, y, boxW, boxH);
         });
 
-        // Strip Footer Branding
-        const footerY = 1585;
+        // Strip Footer Branding (Always centered & fitted within 544px safe width)
+        const maxFooterWidth = 544;
         sctx.fillStyle = currentEvent?.accent_color || '#f5c542';
-        sctx.font = '800 32px system-ui, sans-serif';
-        sctx.textAlign = 'center';
-        const title = (currentEvent?.title || 'VIRTUAL PHOTOBOOTH').slice(0, 28);
-        sctx.fillText(title, 300, footerY + 55);
+        const nextY = drawCenteredStripTitle(sctx, currentEvent?.title || 'VIRTUAL PHOTOBOOTH', 300, 1618, maxFooterWidth, 32, 22);
 
         sctx.fillStyle = '#e2e8f0';
-        sctx.font = '600 20px system-ui, sans-serif';
-        sctx.fillText(new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }), 300, footerY + 95);
+        const dateStr = new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+        drawCenteredFittedLine(sctx, dateStr, 300, Math.min(nextY, 1712), maxFooterWidth, 20, 14, '600');
 
-        sctx.fillStyle = 'rgba(255,255,255,0.65)';
-        sctx.font = '600 16px system-ui, sans-serif';
-        sctx.fillText(BRAND_NAME, 300, footerY + 135);
+        sctx.fillStyle = 'rgba(255,255,255,0.7)';
+        drawCenteredFittedLine(sctx, BRAND_NAME, 300, Math.min(nextY + 34, 1750), maxFooterWidth, 16, 12, '600');
+
         return sc;
       }
 
@@ -1087,7 +1120,6 @@
         ctx.fillStyle = '#1e293b';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // Photo / Live Camera layer with One-Tap Filter
         ctx.save();
         ctx.filter = activeFilter;
         if (isCameraOn && videoEl.readyState >= 2) {
@@ -1110,7 +1142,6 @@
         }
         ctx.restore();
 
-        // Single-mode PNG Frame Overlay
         if (boothMode === 'single') {
           const active = loadedFrames[activeFrameIndex];
           if (active && active.img.complete && active.img.naturalWidth > 0) {
@@ -1137,7 +1168,6 @@
         }
       }
 
-      // ================= LIVE CAMERA (SINGLE + 3-SHOT STRIP) =================
       async function startCamera(mode) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           showStatus('Live camera blocked in this browser. Tap "From Gallery" or open in Safari/Chrome.');
@@ -1232,7 +1262,6 @@
       flipCamBtn.addEventListener('click', () => { if (!isCountingDown) startCamera(facingMode === 'user' ? 'environment' : 'user'); });
       closeCamBtn.addEventListener('click', stopCamera);
 
-      // ================= PHOTO STATE & GALLERY UPLOAD =================
       function setPhotoLoadedUI(hasPhoto) {
         openCamBtn.textContent = hasPhoto ? (boothMode === 'strip' ? '🎞️ Retake Strip' : '📷 Retake Photo') : '📷 Live Camera';
         uploadLabel.textContent = hasPhoto ? (boothMode === 'strip' ? '🔄 Pick 3 New' : '🔄 Change Photo') : (boothMode === 'strip' ? '🖼️ Pick 3 Photos' : '🖼️ From Gallery');
@@ -1310,7 +1339,6 @@
         catch { showStatus('Copy failed — type hashtags manually.'); }
       });
 
-      // ================= DRAG & PINCH =================
       function getPt(cx, cy) {
         const r = canvas.getBoundingClientRect();
         return { x: (cx - r.left) * (canvas.width / r.width), y: (cy - r.top) * (canvas.height / r.height) };
@@ -1374,7 +1402,6 @@
       }, { passive: false });
       canvas.addEventListener('touchend', () => { draggingSticker = null; isDraggingPhoto = false; initialPinchDist = null; });
 
-      // ================= EXPORT & GOOGLE DRIVE BACKUP =================
       function captureJpegSync() {
         try {
           draw(true);
@@ -1475,7 +1502,6 @@
         else { triggerBlobDownload(cap); showStatus('Photo saved & hashtags copied! Opening Facebook...', true); setTimeout(() => window.open('https://www.facebook.com/', '_blank'), 900); }
       });
 
-      // POST TO LIVE PROJECTOR WALL & PUBLIC GALLERY
       function getWallJpegBlob() {
         return new Promise((resolve) => {
           draw(true);
