@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtual Photobooth — Admin Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="config.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 20px; background: #0f172a; color: #f8fafc; }
+    .container { max-width: 960px; margin: 0 auto; }
+    .card {
+      background: #1e293b; border: 1px solid #334155; border-radius: 14px;
+      padding: 18px; margin-bottom: 18px;
+    }
+    h1, h2, h3 { margin-top: 0; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.82rem; color: #cbd5e1; margin-bottom: 4px; }
+    input, textarea {
+      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569;
+      background: #0f172a; color: #fff; font-size: 0.92rem;
+    }
+    input[type="color"] { height: 42px; padding: 4px; cursor: pointer; }
+    button {
+      padding: 10px 14px; border: none; border-radius: 8px; font-weight: 700;
+      cursor: pointer; font-size: 0.88rem;
+    }
+    .btn-primary { background: #3b82f6; color: #fff; }
+    .btn-green { background: #10b981; color: #fff; }
+    .btn-gold { background: #f5c542; color: #0f172a; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-ghost { background: #334155; color: #f8fafc; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat-box { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px; }
+    .stat-num { font-size: 1.6rem; font-weight: 800; color: #f5c542; }
+    .event-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .badge-active { background: #065f46; color: #6ee7b7; }
+    .badge-paused { background: #7f1d1d; color: #fca5a5; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .frames-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .frame-chip {
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px;
+      padding: 8px; width: 145px; text-align: center; font-size: 0.78rem;
+    }
+    .frame-chip img { width: 100%; aspect-ratio: 1/1; object-fit: contain; background: #1e293b; border-radius: 6px; }
+    .upload-box {
+      margin-top: 12px; padding: 12px; background: #0f172a; border-radius: 10px;
+      display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 8px; align-items: center;
+    }
+    @media (max-width: 640px) { .upload-box { grid-template-columns: 1fr; } }
+    .hidden { display: none; }
+    .msg { color: #f5c542; font-size: 0.85rem; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Login View -->
+    <div id="loginView" class="card" style="max-width: 400px; margin: 60px auto;">
+      <h2>Admin Login</h2>
+      <div style="margin-bottom:12px;">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="you@email.com" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" />
+      </div>
+      <button id="loginBtn" class="btn-primary" style="width:100%;">Sign In</button>
+      <div id="loginMsg" class="msg"></div>
+    </div>
+
+    <!-- Dashboard View -->
+    <div id="dashboardView" class="hidden">
+      <div class="top-bar">
+        <div>
+          <h1 style="margin:0;">Photobooth SaaS Admin</h1>
+          <small style="color:#94a3b8;">Manage all client events, limits, frames &amp; QR codes</small>
+        </div>
+        <button id="logoutBtn" class="btn-ghost">Sign Out</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat-box">
+          <div style="font-size:0.8rem;color:#94a3b8;">Total Events</div>
+          <div id="statEvents" class="stat-num">0</div>
+        </div>
+        <div class="stat-box">
+          <div style="font-size:0.8rem;color:#94a3b8;">Active Events</div>
+          <div id="statActive" class="stat-num">0</div>
+        </div>
+        <div class="stat-box">
+          <div style="font-size:0.8rem;color:#94a3b8;">Total Guest Exports</div>
+          <div id="statDownloads" class="stat-num">0</div>
+        </div>
+      </div>
+
+      <!-- Create New Client Event -->
+      <div class="card">
+        <h3>+ Create New Client Event</h3>
+        <form id="createEventForm">
+          <div class="grid-2">
+            <div>
+              <label>Event Link Slug (no spaces)</label>
+              <input id="evSlug" required placeholder="e.g. ana-marco-wedding" />
+            </div>
+            <div>
+              <label>Event Title</label>
+              <input id="evTitle" required placeholder="e.g. Ana & Marco Wedding" />
+            </div>
+            <div>
+              <label>Subtitle / Instructions</label>
+              <input id="evSubtitle" value="Upload a photo, drag to adjust, then save or share!" />
+            </div>
+            <div>
+              <label>Guest Download Limit (0 = Unlimited)</label>
+              <input id="evLimit" type="number" min="0" value="0" />
+            </div>
+            <div>
+              <label>Expiration Date</label>
+              <input id="evExpiry" type="date" />
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div>
+                <label>Theme Color</label>
+                <input id="evTheme" type="color" value="#1e3a5f" />
+              </div>
+              <div>
+                <label>Accent Color</label>
+                <input id="evAccent" type="color" value="#f5c542" />
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <label>Facebook Hashtags / Default Caption</label>
+            <input id="evCaption" placeholder="Celebrating with us! #AnaAndMarco2026" />
+          </div>
+          <div style="margin-top:14px;">
+            <button type="submit" class="btn-green">Create Client Event</button>
+          </div>
+          <div id="createMsg" class="msg"></div>
+        </form>
+      </div>
+
+      <!-- Active Client Events List -->
+      <div id="eventsContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const loginView = document.getElementById('loginView');
+    const dashboardView = document.getElementById('dashboardView');
+    const loginMsg = document.getElementById('loginMsg');
+    const createMsg = document.getElementById('createMsg');
+    const eventsContainer = document.getElementById('eventsContainer');
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function getBoothBaseUrl() {
+      return window.location.href.replace(/admin\.html.*$/i, '');
+    }
+
+    async function checkAuth() {
+      const { data: { session } } = await db.auth.getSession();
+      if (session) {
+        loginView.classList.add('hidden');
+        dashboardView.classList.remove('hidden');
+        loadEvents();
+      } else {
+        loginView.classList.remove('hidden');
+        dashboardView.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      loginMsg.textContent = 'Signing in...';
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) {
+        loginMsg.textContent = error.message;
+      } else {
+        loginMsg.textContent = '';
+        checkAuth();
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await db.auth.signOut();
+      checkAuth();
+    });
+
+    document.getElementById('createEventForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      createMsg.textContent = 'Creating event...';
+      const slug = document.getElementById('evSlug').value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+      const payload = {
+        slug,
+        title: document.getElementById('evTitle').value.trim(),
+        subtitle: document.getElementById('evSubtitle').value.trim(),
+        max_downloads: parseInt(document.getElementById('evLimit').value || '0', 10),
+        expires_at: document.getElementById('evExpiry').value || null,
+        theme_color: document.getElementById('evTheme').value,
+        accent_color: document.getElementById('evAccent').value,
+        caption: document.getElementById('evCaption').value.trim()
+      };
+
+      const { error } = await db.from('events').insert(payload);
+      if (error) {
+        createMsg.textContent = 'Error: ' + error.message;
+      } else {
+        createMsg.textContent = 'Client event created! Now upload its PNG frame below.';
+        e.target.reset();
+        loadEvents();
+      }
+    });
+
+    async function loadEvents() {
+      const { data: events, error } = await db
+        .from('events')
+        .select('*, event_frames(*)')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        eventsContainer.innerHTML = `<div class="card">Error loading events: ${esc(error.message)}</div>`;
+        return;
+      }
+
+      document.getElementById('statEvents').textContent = events.length;
+      document.getElementById('statActive').textContent = events.filter(e => e.is_active).length;
+      document.getElementById('statDownloads').textContent = events.reduce((s, e) => s + (e.download_count || 0), 0);
+
+      if (!events.length) {
+        eventsContainer.innerHTML = `<div class="card">No client events yet. Create your first event above!</div>`;
+        return;
+      }
+
+      const baseUrl = getBoothBaseUrl();
+      eventsContainer.innerHTML = events.map((ev) => {
+        const eventUrl = `${baseUrl}?event=${encodeURIComponent(ev.slug)}`;
+        const limitText = ev.max_downloads > 0 ? `${ev.download_count} / ${ev.max_downloads}` : `${ev.download_count} / Unlimited`;
+        const frames = (ev.event_frames || []).sort((a, b) => a.sort_order - b.sort_order);
+
+        return `
+          <div class="card">
+            <div class="event-header">
+              <div>
+                <h3 style="margin-bottom:4px;">${esc(ev.title)}</h3>
+                <div style="font-size:0.82rem;color:#94a3b8;">
+                  Link: <a href="${eventUrl}" target="_blank" style="color:#60a5fa;">${eventUrl}</a>
+                </div>
+                <div style="font-size:0.82rem;color:#cbd5e1;margin-top:4px;">
+                  Exports: <strong>${limitText}</strong> &nbsp;|&nbsp;
+                  Expires: <strong>${ev.expires_at || 'Never'}</strong>
+                </div>
+              </div>
+              <span class="badge ${ev.is_active ? 'badge-active' : 'badge-paused'}">
+                ${ev.is_active ? 'ACTIVE' : 'PAUSED'}
+              </span>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn-primary" onclick="copyLink('${eventUrl}')">Copy Client Link</button>
+              <button class="btn-gold" onclick="downloadQR('${eventUrl}', '${esc(ev.slug)}')">Download QR Code</button>
+              <button class="btn-ghost" onclick="toggleEvent('${ev.id}', ${ev.is_active})">
+                ${ev.is_active ? 'Pause Booth' : 'Activate Booth'}
+              </button>
+              <button class="btn-ghost" onclick="editLimit('${ev.id}', ${ev.max_downloads})">Edit Limit</button>
+              <button class="btn-danger" onclick="deleteEvent('${ev.id}', '${esc(ev.title)}')">Delete</button>
+            </div>
+
+            <div class="frames-list">
+              ${frames.length ? frames.map(f => `
+                <div class="frame-chip">
+                  <img src="${f.image_url}" alt="${esc(f.name)}" />
+                  <div style="margin:6px 0;font-weight:600;">${esc(f.name)} ${f.is_animated ? '❄️' : ''}</div>
+                  <button class="btn-danger" style="padding:4px 8px;font-size:0.72rem;" onclick="deleteFrame('${f.id}')">Remove</button>
+                </div>
+              `).join('') : '<small style="color:#f5c542;">No frame uploaded yet — upload a transparent PNG below.</small>'}
+            </div>
+
+            <div class="upload-box">
+              <input type="text" id="fname-${ev.id}" placeholder="Frame label (e.g. Classic)" />
+              <input type="file" id="ffile-${ev.id}" accept="image/png" />
+              <label style="display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap;">
+                <input type="checkbox" id="fanim-${ev.id}" style="width:auto;" /> Animated ❄️
+              </label>
+              <button class="btn-green" onclick="uploadFrame('${ev.id}')">Upload PNG</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.copyLink = async (url) => {
+      await navigator.clipboard.writeText(url);
+      alert('Client link copied:\n' + url);
+    };
+
+    window.downloadQR = (url, slug) => {
+      const qr = new QRious({ value: url, size: 800, padding: 36, level: 'H' });
+      const a = document.createElement('a');
+      a.href = qr.toDataURL('image/png');
+      a.download = `QR-${slug}.png`;
+      a.click();
+    };
+
+    window.toggleEvent = async (id, current) => {
+      await db.from('events').update({ is_active: !current }).eq('id', id);
+      loadEvents();
+    };
+
+    window.editLimit = async (id, current) => {
+      const val = prompt('Enter new max guest downloads (0 = Unlimited):', current);
+      if (val === null) return;
+      const num = Math.max(0, parseInt(val, 10) || 0);
+      await db.from('events').update({ max_downloads: num }).eq('id', id);
+      loadEvents();
+    };
+
+    window.deleteEvent = async (id, title) => {
+      if (!confirm(`Delete "${title}" and all its frames?`)) return;
+      await db.from('events').delete().eq('id', id);
+      loadEvents();
+    };
+
+    window.uploadFrame = async (eventId) => {
+      const nameInput = document.getElementById(`fname-${eventId}`);
+      const fileInput = document.getElementById(`ffile-${eventId}`);
+      const animInput = document.getElementById(`fanim-${eventId}`);
+      const file = fileInput.files[0];
+
+      if (!file) return alert('Please select a transparent PNG frame first.');
+      const label = nameInput.value.trim() || 'Event Frame';
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = `${eventId}/${Date.now()}-${safeName}`;
+
+      const { error: upErr } = await db.storage.from('frames').upload(path, file, {
+        contentType: 'image/png',
+        cacheControl: '31536000'
+      });
+      if (upErr) return alert('Upload failed: ' + upErr.message);
+
+      const { data: { publicUrl } } = db.storage.from('frames').getPublicUrl(path);
+      const { error: dbErr } = await db.from('event_frames').insert({
+        event_id: eventId,
+        name: label,
+        image_url: publicUrl,
+        is_animated: animInput.checked
+      });
+      if (dbErr) return alert('Database error: ' + dbErr.message);
+
+      loadEvents();
+    };
+
+    window.deleteFrame = async (frameId) => {
+      if (!confirm('Remove this frame?')) return;
+      await db.from('event_frames').delete().eq('id', frameId);
+      loadEvents();
+    };
+
+    checkAuth();
+  </script>
+</body>
+</html>
