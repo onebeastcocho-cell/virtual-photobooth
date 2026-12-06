@@ -981,5 +981,82 @@
 
     initEvent();
   </script>
+  <!-- Auto Breakout for Facebook / Messenger / In-App Browsers -->
+<script>
+  (function () {
+    const ua = navigator.userAgent || '';
+    const inApp = /FBAN|FBAV|Instagram|Messenger|Line\/|TikTok|Snapchat|\bwv\)/i.test(ua);
+    if (!inApp) return;
+
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPad|iPhone|iPod/.test(ua);
+    const cleanUrl = window.location.href.replace(/^https?:\/\//, '');
+    const chromeIntent = `intent://${cleanUrl}#Intent;scheme=https;package=com.android.chrome;end`;
+
+    const overlay = document.createElement('div');
+    overlay.style.cssText =
+      'position:fixed;inset:0;background:rgba(15,23,42,0.94);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;';
+
+    const box = document.createElement('div');
+    box.style.cssText =
+      'background:#1e293b;border:1px solid rgba(255,255,255,0.2);border-radius:18px;padding:22px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.6);';
+
+    if (isAndroid) {
+      box.innerHTML = `
+        <h2 style="margin:0 0 8px;font-size:1.15rem;color:#f5c542;">Open in Chrome for Best Experience</h2>
+        <p style="margin:0 0 16px;font-size:0.88rem;color:#cbd5e1;line-height:1.45;">
+          Facebook and Messenger's built-in browser limits live camera and gallery saving. Tap below to open in Chrome:
+        </p>
+        <a href="${chromeIntent}" style="display:block;width:100%;padding:13px;border-radius:10px;background:#10b981;color:#fff;font-weight:700;text-decoration:none;margin-bottom:10px;">
+          🚀 Open in Chrome
+        </a>
+        <button id="dismissInAppBtn" type="button" style="width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,0.12);color:#e2e8f0;border:none;font-weight:600;cursor:pointer;">
+          Continue Here Anyway
+        </button>
+      `;
+
+      // Attempt one-time automatic jump into Chrome on Android
+      if (!sessionStorage.getItem('chromeBreakoutTried')) {
+        sessionStorage.setItem('chromeBreakoutTried', '1');
+        setTimeout(() => { window.location.href = chromeIntent; }, 250);
+      }
+    } else if (isIOS) {
+      box.innerHTML = `
+        <h2 style="margin:0 0 8px;font-size:1.15rem;color:#f5c542;">Open in Safari for Best Experience</h2>
+        <p style="margin:0 0 14px;font-size:0.88rem;color:#cbd5e1;line-height:1.5;">
+          For <strong>Live Camera</strong> &amp; <strong>1-Tap Save to Photos</strong>:<br><br>
+          1. Tap <strong>•••</strong> (top-right or bottom-right)<br>
+          2. Tap <strong>Open in External Browser</strong> or <strong>Safari</strong>
+        </p>
+        <button id="copyBoothUrlBtn" type="button" style="width:100%;padding:12px;border-radius:10px;background:#3b82f6;color:#fff;border:none;font-weight:700;margin-bottom:10px;cursor:pointer;">
+          📋 Copy Link for Safari
+        </button>
+        <button id="dismissInAppBtn" type="button" style="width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,0.12);color:#e2e8f0;border:none;font-weight:600;cursor:pointer;">
+          Continue Here Anyway
+        </button>
+      `;
+    } else {
+      return;
+    }
+
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+
+    const dismissBtn = document.getElementById('dismissInAppBtn');
+    if (dismissBtn) dismissBtn.onclick = () => overlay.remove();
+
+    const copyBtn = document.getElementById('copyBoothUrlBtn');
+    if (copyBtn) {
+      copyBtn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          copyBtn.textContent = '✅ Link Copied! Paste in Safari';
+        } catch {
+          prompt('Copy this link and open in Safari:', window.location.href);
+        }
+      };
+    }
+  })();
+</script>
 </body>
 </html>
