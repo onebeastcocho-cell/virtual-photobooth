@@ -10,7 +10,7 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; padding: 20px; background: #0f172a; color: #f8fafc; }
-    .container { max-width: 960px; margin: 0 auto; }
+    .container { max-width: 980px; margin: 0 auto; }
     .card {
       background: #1e293b; border: 1px solid #334155; border-radius: 14px;
       padding: 18px; margin-bottom: 18px;
@@ -19,41 +19,71 @@
     .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     label { display: block; font-size: 0.82rem; color: #cbd5e1; margin-bottom: 4px; }
-    input, textarea {
+    input, select, textarea {
       width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569;
-      background: #0f172a; color: #fff; font-size: 0.92rem;
+      background: #0f172a; color: #fff; font-size: 0.9rem;
     }
     input[type="color"] { height: 42px; padding: 4px; cursor: pointer; }
     button {
-      padding: 10px 14px; border: none; border-radius: 8px; font-weight: 700;
-      cursor: pointer; font-size: 0.88rem;
+      padding: 9px 13px; border: none; border-radius: 8px; font-weight: 700;
+      cursor: pointer; font-size: 0.85rem;
     }
     .btn-primary { background: #3b82f6; color: #fff; }
     .btn-green { background: #10b981; color: #fff; }
     .btn-gold { background: #f5c542; color: #0f172a; }
+    .btn-purple { background: #8b5cf6; color: #fff; }
     .btn-danger { background: #ef4444; color: #fff; }
     .btn-ghost { background: #334155; color: #f8fafc; }
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px; }
     .stat-box { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px; }
     .stat-num { font-size: 1.6rem; font-weight: 800; color: #f5c542; }
     .event-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
-    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; display: inline-block; }
     .badge-active { background: #065f46; color: #6ee7b7; }
     .badge-paused { background: #7f1d1d; color: #fca5a5; }
+    .badge-ratio { background: #334155; color: #e2e8f0; margin-top: 4px; font-size: 0.7rem; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .frames-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .frames-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
     .frame-chip {
       background: #0f172a; border: 1px solid #334155; border-radius: 10px;
-      padding: 8px; width: 145px; text-align: center; font-size: 0.78rem;
+      padding: 8px; width: 160px; text-align: center; font-size: 0.78rem;
+      display: flex; flex-direction: column; justify-content: space-between;
     }
-    .frame-chip img { width: 100%; aspect-ratio: 1/1; object-fit: contain; background: #1e293b; border-radius: 6px; }
+    .frame-chip img {
+      width: 100%; height: 130px; object-fit: contain;
+      background: #1e293b; border-radius: 6px;
+    }
+    .chip-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .chip-actions button { padding: 5px 6px; font-size: 0.72rem; }
     .upload-box {
       margin-top: 12px; padding: 12px; background: #0f172a; border-radius: 10px;
-      display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 8px; align-items: center;
+      display: grid; grid-template-columns: 1.2fr 1fr 1.2fr auto auto; gap: 8px; align-items: center;
     }
-    @media (max-width: 640px) { .upload-box { grid-template-columns: 1fr; } }
-    .hidden { display: none; }
+    @media (max-width: 780px) { .upload-box { grid-template-columns: 1fr; } }
+    .hidden { display: none !important; }
     .msg { color: #f5c542; font-size: 0.85rem; margin-top: 8px; }
+
+    /* Modals */
+    .modal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
+      z-index: 999; display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-card {
+      background: #1e293b; border: 1px solid #475569; border-radius: 14px;
+      padding: 18px; width: 100%; max-width: 440px; max-height: 85vh; overflow-y: auto;
+    }
+    .modal-wide { max-width: 760px; }
+    .wall-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px; margin-top: 12px;
+    }
+    .wall-item {
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px;
+      padding: 8px; text-align: center;
+    }
+    .wall-item img {
+      width: 100%; height: 150px; object-fit: contain; border-radius: 6px; background: #1e293b;
+    }
   </style>
 </head>
 <body>
@@ -78,7 +108,7 @@
       <div class="top-bar">
         <div>
           <h1 style="margin:0;">Photobooth SaaS Admin</h1>
-          <small style="color:#94a3b8;">Manage all client events, limits, frames &amp; QR codes</small>
+          <small style="color:#94a3b8;">Manage events, 1:1 &amp; 9:16 frames, QR codes &amp; Live Projector Walls</small>
         </div>
         <button id="logoutBtn" class="btn-ghost">Sign Out</button>
       </div>
@@ -113,7 +143,7 @@
             </div>
             <div>
               <label>Subtitle / Instructions</label>
-              <input id="evSubtitle" value="Upload a photo, drag to adjust, then save or share!" />
+              <input id="evSubtitle" value="Snap or upload a photo, then save or share!" />
             </div>
             <div>
               <label>Guest Download Limit (0 = Unlimited)</label>
@@ -138,6 +168,12 @@
             <label>Facebook Hashtags / Default Caption</label>
             <input id="evCaption" placeholder="Celebrating with us! #AnaAndMarco2026" />
           </div>
+          <div style="margin-top:10px;">
+            <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+              <input id="evWallEnabled" type="checkbox" checked style="width:auto;" />
+              Enable Live Projector Photo Wall (Premium Upsell)
+            </label>
+          </div>
           <div style="margin-top:14px;">
             <button type="submit" class="btn-green">Create Client Event</button>
           </div>
@@ -145,8 +181,48 @@
         </form>
       </div>
 
-      <!-- Active Client Events List -->
       <div id="eventsContainer"></div>
+    </div>
+  </div>
+
+  <!-- Rename / Edit Frame Modal -->
+  <div id="editFrameModal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Edit Frame Settings</h3>
+      <input type="hidden" id="editFrameId" />
+      <div style="margin-bottom:12px;">
+        <label>Frame Name (shown on guest tabs)</label>
+        <input type="text" id="editFrameName" placeholder="e.g. Classic Night or White Christmas" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <label>Frame Size / Aspect Ratio</label>
+        <select id="editFrameRatio">
+          <option value="1:1">Square 1:1 (1080×1080 Feed)</option>
+          <option value="9:16">Vertical 9:16 (1080×1920 FB Story)</option>
+        </select>
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+          <input type="checkbox" id="editFrameAnim" style="width:auto;" />
+          Animated Snow &amp; Sparkles ❄️
+        </label>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn-ghost" onclick="closeEditModal()">Cancel</button>
+        <button type="button" class="btn-green" onclick="saveFrameEdits()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Wall Moderation Modal -->
+  <div id="wallModal" class="modal hidden">
+    <div class="modal-card modal-wide">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 id="wallModalTitle" style="margin:0;">Live Wall Photos</h3>
+        <button type="button" class="btn-ghost" onclick="closeWallModal()">Close</button>
+      </div>
+      <small style="color:#94a3b8;">Removing a photo here immediately removes it from the venue projector screen.</small>
+      <div id="wallPhotosGrid" class="wall-grid"></div>
     </div>
   </div>
 
@@ -158,6 +234,8 @@
     const loginMsg = document.getElementById('loginMsg');
     const createMsg = document.getElementById('createMsg');
     const eventsContainer = document.getElementById('eventsContainer');
+
+    let frameLookup = {};
 
     function esc(str) {
       return String(str || '').replace(/[&<>"']/g, (m) => ({
@@ -186,12 +264,8 @@
       const email = document.getElementById('loginEmail').value.trim();
       const password = document.getElementById('loginPassword').value;
       const { error } = await db.auth.signInWithPassword({ email, password });
-      if (error) {
-        loginMsg.textContent = error.message;
-      } else {
-        loginMsg.textContent = '';
-        checkAuth();
-      }
+      if (error) loginMsg.textContent = error.message;
+      else { loginMsg.textContent = ''; checkAuth(); }
     });
 
     document.getElementById('logoutBtn').addEventListener('click', async () => {
@@ -211,14 +285,14 @@
         expires_at: document.getElementById('evExpiry').value || null,
         theme_color: document.getElementById('evTheme').value,
         accent_color: document.getElementById('evAccent').value,
-        caption: document.getElementById('evCaption').value.trim()
+        caption: document.getElementById('evCaption').value.trim(),
+        wall_enabled: document.getElementById('evWallEnabled').checked
       };
 
       const { error } = await db.from('events').insert(payload);
-      if (error) {
-        createMsg.textContent = 'Error: ' + error.message;
-      } else {
-        createMsg.textContent = 'Client event created! Now upload its PNG frame below.';
+      if (error) createMsg.textContent = 'Error: ' + error.message;
+      else {
+        createMsg.textContent = 'Client event created! Upload its 1:1 or 9:16 PNG frames below.';
         e.target.reset();
         loadEvents();
       }
@@ -239,6 +313,7 @@
       document.getElementById('statActive').textContent = events.filter(e => e.is_active).length;
       document.getElementById('statDownloads').textContent = events.reduce((s, e) => s + (e.download_count || 0), 0);
 
+      frameLookup = {};
       if (!events.length) {
         eventsContainer.innerHTML = `<div class="card">No client events yet. Create your first event above!</div>`;
         return;
@@ -247,8 +322,10 @@
       const baseUrl = getBoothBaseUrl();
       eventsContainer.innerHTML = events.map((ev) => {
         const eventUrl = `${baseUrl}?event=${encodeURIComponent(ev.slug)}`;
+        const wallUrl = `${baseUrl}wall.html?event=${encodeURIComponent(ev.slug)}`;
         const limitText = ev.max_downloads > 0 ? `${ev.download_count} / ${ev.max_downloads}` : `${ev.download_count} / Unlimited`;
-        const frames = (ev.event_frames || []).sort((a, b) => a.sort_order - b.sort_order);
+        const frames = (ev.event_frames || []).sort((a, b) => (a.sort_order - b.sort_order) || a.created_at.localeCompare(b.created_at));
+        frames.forEach(f => { frameLookup[f.id] = f; });
 
         return `
           <div class="card">
@@ -256,11 +333,12 @@
               <div>
                 <h3 style="margin-bottom:4px;">${esc(ev.title)}</h3>
                 <div style="font-size:0.82rem;color:#94a3b8;">
-                  Link: <a href="${eventUrl}" target="_blank" style="color:#60a5fa;">${eventUrl}</a>
+                  Booth: <a href="${eventUrl}" target="_blank" style="color:#60a5fa;">${eventUrl}</a>
                 </div>
                 <div style="font-size:0.82rem;color:#cbd5e1;margin-top:4px;">
                   Exports: <strong>${limitText}</strong> &nbsp;|&nbsp;
-                  Expires: <strong>${ev.expires_at || 'Never'}</strong>
+                  Expires: <strong>${ev.expires_at || 'Never'}</strong> &nbsp;|&nbsp;
+                  Live Wall: <strong>${ev.wall_enabled !== false ? 'ON' : 'OFF'}</strong>
                 </div>
               </div>
               <span class="badge ${ev.is_active ? 'badge-active' : 'badge-paused'}">
@@ -269,10 +347,15 @@
             </div>
 
             <div class="btn-row">
-              <button class="btn-primary" onclick="copyLink('${eventUrl}')">Copy Client Link</button>
-              <button class="btn-gold" onclick="downloadQR('${eventUrl}', '${esc(ev.slug)}')">Download QR Code</button>
+              <button class="btn-primary" onclick="copyLink('${eventUrl}')">Copy Booth Link</button>
+              <button class="btn-gold" onclick="downloadQR('${eventUrl}', '${esc(ev.slug)}')">Download QR</button>
+              <button class="btn-purple" onclick="window.open('${wallUrl}', '_blank')">📺 Open Projector Wall</button>
+              <button class="btn-ghost" onclick="openWallModeration('${ev.id}', '${esc(ev.title)}')">Manage Wall Photos</button>
+              <button class="btn-ghost" onclick="toggleWall('${ev.id}', ${ev.wall_enabled !== false})">
+                ${ev.wall_enabled !== false ? 'Disable Wall' : 'Enable Wall'}
+              </button>
               <button class="btn-ghost" onclick="toggleEvent('${ev.id}', ${ev.is_active})">
-                ${ev.is_active ? 'Pause Booth' : 'Activate Booth'}
+                ${ev.is_active ? 'Pause' : 'Activate'}
               </button>
               <button class="btn-ghost" onclick="editLimit('${ev.id}', ${ev.max_downloads})">Edit Limit</button>
               <button class="btn-danger" onclick="deleteEvent('${ev.id}', '${esc(ev.title)}')">Delete</button>
@@ -281,18 +364,28 @@
             <div class="frames-list">
               ${frames.length ? frames.map(f => `
                 <div class="frame-chip">
-                  <img src="${f.image_url}" alt="${esc(f.name)}" />
-                  <div style="margin:6px 0;font-weight:600;">${esc(f.name)} ${f.is_animated ? '❄️' : ''}</div>
-                  <button class="btn-danger" style="padding:4px 8px;font-size:0.72rem;" onclick="deleteFrame('${f.id}')">Remove</button>
+                  <div>
+                    <img src="${f.image_url}" alt="${esc(f.name)}" />
+                    <div style="margin-top:6px;font-weight:700;">${esc(f.name)} ${f.is_animated ? '❄️' : ''}</div>
+                    <span class="badge badge-ratio">${f.aspect_ratio === '9:16' ? '9:16 Story' : '1:1 Square'}</span>
+                  </div>
+                  <div class="chip-actions">
+                    <button class="btn-primary" onclick="openEditModal('${f.id}')">✏️ Rename</button>
+                    <button class="btn-danger" onclick="deleteFrame('${f.id}')">Remove</button>
+                  </div>
                 </div>
               `).join('') : '<small style="color:#f5c542;">No frame uploaded yet — upload a transparent PNG below.</small>'}
             </div>
 
             <div class="upload-box">
-              <input type="text" id="fname-${ev.id}" placeholder="Frame label (e.g. Classic)" />
+              <input type="text" id="fname-${ev.id}" placeholder="Frame name (e.g. Story Gold)" />
+              <select id="fratio-${ev.id}">
+                <option value="1:1">1:1 Square</option>
+                <option value="9:16">9:16 FB Story</option>
+              </select>
               <input type="file" id="ffile-${ev.id}" accept="image/png" />
               <label style="display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap;">
-                <input type="checkbox" id="fanim-${ev.id}" style="width:auto;" /> Animated ❄️
+                <input type="checkbox" id="fanim-${ev.id}" style="width:auto;" /> Snow ❄️
               </label>
               <button class="btn-green" onclick="uploadFrame('${ev.id}')">Upload PNG</button>
             </div>
@@ -300,6 +393,85 @@
         `;
       }).join('');
     }
+
+    // Frame Rename / Edit Modal
+    window.openEditModal = (frameId) => {
+      const f = frameLookup[frameId];
+      if (!f) return;
+      document.getElementById('editFrameId').value = f.id;
+      document.getElementById('editFrameName').value = f.name || '';
+      document.getElementById('editFrameRatio').value = f.aspect_ratio || '1:1';
+      document.getElementById('editFrameAnim').checked = Boolean(f.is_animated);
+      document.getElementById('editFrameModal').classList.remove('hidden');
+    };
+
+    window.closeEditModal = () => {
+      document.getElementById('editFrameModal').classList.add('hidden');
+    };
+
+    window.saveFrameEdits = async () => {
+      const id = document.getElementById('editFrameId').value;
+      const name = document.getElementById('editFrameName').value.trim() || 'Event Frame';
+      const aspect_ratio = document.getElementById('editFrameRatio').value;
+      const is_animated = document.getElementById('editFrameAnim').checked;
+
+      const { error } = await db
+        .from('event_frames')
+        .update({ name, aspect_ratio, is_animated })
+        .eq('id', id);
+
+      if (error) return alert('Could not update frame: ' + error.message);
+      closeEditModal();
+      loadEvents();
+    };
+
+    // Wall Moderation Modal
+    let currentWallEventId = null;
+    window.openWallModeration = async (eventId, title) => {
+      currentWallEventId = eventId;
+      document.getElementById('wallModalTitle').textContent = `Live Wall — ${title}`;
+      document.getElementById('wallModal').classList.remove('hidden');
+      await refreshWallPhotos();
+    };
+
+    window.closeWallModal = () => {
+      document.getElementById('wallModal').classList.add('hidden');
+    };
+
+    async function refreshWallPhotos() {
+      const grid = document.getElementById('wallPhotosGrid');
+      grid.innerHTML = '<small style="color:#94a3b8;">Loading photos...</small>';
+      const { data, error } = await db
+        .from('wall_photos')
+        .select('*')
+        .eq('event_id', currentWallEventId)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        grid.innerHTML = `<small style="color:#fca5a5;">Error: ${esc(error.message)}</small>`;
+        return;
+      }
+      if (!data.length) {
+        grid.innerHTML = '<small style="color:#94a3b8;">No guest photos posted to the Live Wall yet.</small>';
+        return;
+      }
+
+      grid.innerHTML = data.map(p => `
+        <div class="wall-item">
+          <img src="${p.image_url}" alt="Guest photo" />
+          <div style="font-size:0.75rem;margin:6px 0;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            ${esc(p.guest_name || 'Guest')}
+          </div>
+          <button class="btn-danger" style="width:100%;padding:5px;font-size:0.74rem;" onclick="deleteWallPhoto('${p.id}')">Remove from Wall</button>
+        </div>
+      `).join('');
+    }
+
+    window.deleteWallPhoto = async (photoId) => {
+      if (!confirm('Remove this photo from the Live Projector Wall?')) return;
+      await db.from('wall_photos').delete().eq('id', photoId);
+      refreshWallPhotos();
+    };
 
     window.copyLink = async (url) => {
       await navigator.clipboard.writeText(url);
@@ -319,6 +491,11 @@
       loadEvents();
     };
 
+    window.toggleWall = async (id, current) => {
+      await db.from('events').update({ wall_enabled: !current }).eq('id', id);
+      loadEvents();
+    };
+
     window.editLimit = async (id, current) => {
       const val = prompt('Enter new max guest downloads (0 = Unlimited):', current);
       if (val === null) return;
@@ -335,12 +512,13 @@
 
     window.uploadFrame = async (eventId) => {
       const nameInput = document.getElementById(`fname-${eventId}`);
+      const ratioInput = document.getElementById(`fratio-${eventId}`);
       const fileInput = document.getElementById(`ffile-${eventId}`);
       const animInput = document.getElementById(`fanim-${eventId}`);
       const file = fileInput.files[0];
 
       if (!file) return alert('Please select a transparent PNG frame first.');
-      const label = nameInput.value.trim() || 'Event Frame';
+      const label = nameInput.value.trim() || (ratioInput.value === '9:16' ? 'Story Frame' : 'Classic Frame');
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
       const path = `${eventId}/${Date.now()}-${safeName}`;
 
@@ -355,6 +533,7 @@
         event_id: eventId,
         name: label,
         image_url: publicUrl,
+        aspect_ratio: ratioInput.value,
         is_animated: animInput.checked
       });
       if (dbErr) return alert('Database error: ' + dbErr.message);
