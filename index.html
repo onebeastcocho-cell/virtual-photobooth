@@ -93,13 +93,23 @@
 
     .controls { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
 
-    .source-grid, .cam-controls, .action-grid, .secondary-row {
+    .source-grid, .action-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
-    .cam-controls { grid-template-columns: 1fr 1.4fr 0.8fr; }
+    .secondary-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .cam-controls {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 0.8fr;
+      gap: 10px;
+    }
 
     button, .upload-btn {
       padding: 12px 10px;
@@ -139,8 +149,8 @@
     .ghost-btn {
       background: rgba(255, 255, 255, 0.12);
       color: #f8fafc;
-      font-size: 0.82rem;
-      padding: 9px;
+      font-size: 0.78rem;
+      padding: 9px 6px;
       border: 1px solid rgba(255, 255, 255, 0.18);
     }
 
@@ -214,7 +224,7 @@
     <div class="controls">
       <div id="sourceControls" class="source-grid">
         <button id="openCamBtn" class="btn-cam" type="button">📷 Live Camera</button>
-        <label class="upload-btn" for="photoInput">🖼️ From Gallery</label>
+        <label id="uploadLabel" class="upload-btn" for="photoInput">🖼️ From Gallery</label>
       </div>
       <input type="file" id="photoInput" accept="image/*" />
 
@@ -246,7 +256,8 @@
 
       <div class="secondary-row">
         <button id="copyCaptionBtn" class="ghost-btn" type="button">Copy Hashtags</button>
-        <button id="resetBtn" class="ghost-btn" type="button" disabled>Reset Position</button>
+        <button id="resetBtn" class="ghost-btn" type="button" disabled>Reset Fit</button>
+        <button id="clearPhotoBtn" class="ghost-btn" type="button" disabled>Clear Photo</button>
       </div>
 
       <div id="statusMsg" class="status"></div>
@@ -298,6 +309,7 @@
     const ctx = canvas.getContext('2d');
     const videoEl = document.getElementById('liveVideo');
     const photoInput = document.getElementById('photoInput');
+    const uploadLabel = document.getElementById('uploadLabel');
     const sourceControls = document.getElementById('sourceControls');
     const camControls = document.getElementById('camControls');
     const adjustSliders = document.getElementById('adjustSliders');
@@ -312,6 +324,7 @@
     const wallPostBtn = document.getElementById('wallPostBtn');
     const videoBtn = document.getElementById('videoBtn');
     const resetBtn = document.getElementById('resetBtn');
+    const clearPhotoBtn = document.getElementById('clearPhotoBtn');
     const copyCaptionBtn = document.getElementById('copyCaptionBtn');
     const statusMsg = document.getElementById('statusMsg');
     const frameTabs = document.getElementById('frameTabs');
@@ -418,7 +431,6 @@
       loadedFrames = frames.map((f) => {
         const img = new Image();
         img.crossOrigin = 'anonymous';
-        // Cache-buster guarantees a fresh CORS-enabled fetch so canvas export never gets blocked
         const sep = f.image_url.includes('?') ? '&' : '?';
         img.src = `${f.image_url}${sep}cors=1`;
         img.onload = () => draw();
@@ -639,7 +651,7 @@
 
       userImg = snapCanvas;
       stopCamera();
-      enableEditingControls();
+      setPhotoLoadedUI(true);
       resetTransform(1.0);
       showStatus('Nice shot! Adjust or tap Save to Gallery below.');
     }
@@ -666,10 +678,29 @@
       }, 1000);
     });
 
-    // --- GALLERY & TRANSFORM ---
-    function enableEditingControls() {
-      zoomSlider.disabled = rotateSlider.disabled = false;
-      downloadBtn.disabled = shareBtn.disabled = wallPostBtn.disabled = videoBtn.disabled = resetBtn.disabled = false;
+    // --- PHOTO STATE, GALLERY & TRANSFORM ---
+    function setPhotoLoadedUI(hasPhoto) {
+      openCamBtn.textContent = hasPhoto ? '📷 Retake Photo' : '📷 Live Camera';
+      uploadLabel.textContent = hasPhoto ? '🔄 Change Photo' : '🖼️ From Gallery';
+      zoomSlider.disabled = rotateSlider.disabled = !hasPhoto;
+      downloadBtn.disabled = shareBtn.disabled = wallPostBtn.disabled = videoBtn.disabled = resetBtn.disabled = clearPhotoBtn.disabled = !hasPhoto;
+    }
+
+    function clearPhoto() {
+      stopCamera();
+      userImg = null;
+      lastCaptured = null;
+      photoInput.value = '';
+      baseScale = 1;
+      scale = 1;
+      rotation = 0;
+      posX = 0;
+      posY = 0;
+      zoomSlider.value = 1;
+      rotateSlider.value = 0;
+      setPhotoLoadedUI(false);
+      draw();
+      showStatus('Photo cleared. Snap a new photo or pick one from your gallery.');
     }
 
     function resetTransform(fitMultiplier = 0.78) {
@@ -692,18 +723,22 @@
         const img = new Image();
         img.onload = () => {
           userImg = img;
-          enableEditingControls();
+          lastCaptured = null;
+          setPhotoLoadedUI(true);
           resetTransform(0.78);
           showStatus('Drag or pinch your photo to fit the frame!');
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
+      // Reset input so guests can re-pick or swap photos cleanly
+      photoInput.value = '';
     });
 
     zoomSlider.addEventListener('input', (e) => { scale = parseFloat(e.target.value); if (!renderLoopId) draw(); });
     rotateSlider.addEventListener('input', (e) => { rotation = parseFloat(e.target.value); if (!renderLoopId) draw(); });
     resetBtn.addEventListener('click', () => resetTransform(0.78));
+    clearPhotoBtn.addEventListener('click', clearPhoto);
 
     copyCaptionBtn.addEventListener('click', async () => {
       const text = currentEvent?.caption || currentEvent?.title || '';
@@ -784,7 +819,6 @@
       }
     }
 
-    // Log download in background so it NEVER delays or blocks phone save/share
     function logExportInBackground() {
       if (!currentEvent) return;
       db.rpc('record_download', { target_slug: currentEvent.slug }).then(({ data }) => {
@@ -806,7 +840,7 @@
     function openManualSaveModal(captured) {
       const cap = captured || lastCaptured || captureJpegSync();
       if (!cap) return;
-      previewImg.src = cap.dataUrl; // Data URL ensures long-press Save works on every phone
+      previewImg.src = cap.dataUrl;
       saveModal.classList.add('open');
     }
 
@@ -814,20 +848,17 @@
     const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const isInAppBrowser = /FBAN|FBAV|Instagram|Messenger|Line\/|TikTok|Snapchat|\bwv\)/i.test(ua);
 
-    // SAVE TO GALLERY (Synchronous user gesture preserved)
     downloadBtn.addEventListener('click', () => {
       if (!userImg) return;
       const cap = captureJpegSync();
       if (!cap) return;
       logExportInBackground();
 
-      // 1. In-App Browsers (Messenger, FB, QR Scanners): open Long-Press Save Modal immediately
       if (isInAppBrowser) {
         openManualSaveModal(cap);
         return;
       }
 
-      // 2. iPhone / iPad: trigger native iOS Share Sheet synchronously -> user taps "Save Image"
       if (isIOS) {
         if (navigator.canShare && navigator.canShare({ files: [cap.file] })) {
           navigator.share({ files: [cap.file], title: currentEvent.title })
@@ -841,7 +872,6 @@
         return;
       }
 
-      // 3. Android & Desktop: direct .jpg download + manual long-press fallback link
       triggerBlobDownload(cap);
       showStatus('Saved as JPG! Check your Gallery or Downloads folder.', true);
     });
@@ -851,7 +881,6 @@
     });
     document.getElementById('closeModalBtn').addEventListener('click', () => saveModal.classList.remove('open'));
 
-    // SHARE TO FACEBOOK / STORY (Synchronous user gesture preserved)
     shareBtn.addEventListener('click', () => {
       if (!userImg) return;
       const cap = captureJpegSync();
@@ -875,7 +904,6 @@
         return;
       }
 
-      // Desktop or In-App fallback
       if (isInAppBrowser || isIOS) {
         openManualSaveModal(cap);
       } else {
@@ -981,82 +1009,82 @@
 
     initEvent();
   </script>
+
   <!-- Auto Breakout for Facebook / Messenger / In-App Browsers -->
-<script>
-  (function () {
-    const ua = navigator.userAgent || '';
-    const inApp = /FBAN|FBAV|Instagram|Messenger|Line\/|TikTok|Snapchat|\bwv\)/i.test(ua);
-    if (!inApp) return;
+  <script>
+    (function () {
+      const ua = navigator.userAgent || '';
+      const inApp = /FBAN|FBAV|Instagram|Messenger|Line\/|TikTok|Snapchat|\bwv\)/i.test(ua);
+      if (!inApp) return;
 
-    const isAndroid = /Android/i.test(ua);
-    const isIOS = /iPad|iPhone|iPod/.test(ua);
-    const cleanUrl = window.location.href.replace(/^https?:\/\//, '');
-    const chromeIntent = `intent://${cleanUrl}#Intent;scheme=https;package=com.android.chrome;end`;
+      const isAndroid = /Android/i.test(ua);
+      const isIOS = /iPad|iPhone|iPod/.test(ua);
+      const cleanUrl = window.location.href.replace(/^https?:\/\//, '');
+      const chromeIntent = `intent://${cleanUrl}#Intent;scheme=https;package=com.android.chrome;end`;
 
-    const overlay = document.createElement('div');
-    overlay.style.cssText =
-      'position:fixed;inset:0;background:rgba(15,23,42,0.94);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;';
+      const overlay = document.createElement('div');
+      overlay.style.cssText =
+        'position:fixed;inset:0;background:rgba(15,23,42,0.94);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;';
 
-    const box = document.createElement('div');
-    box.style.cssText =
-      'background:#1e293b;border:1px solid rgba(255,255,255,0.2);border-radius:18px;padding:22px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.6);';
+      const box = document.createElement('div');
+      box.style.cssText =
+        'background:#1e293b;border:1px solid rgba(255,255,255,0.2);border-radius:18px;padding:22px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.6);';
 
-    if (isAndroid) {
-      box.innerHTML = `
-        <h2 style="margin:0 0 8px;font-size:1.15rem;color:#f5c542;">Open in Chrome for Best Experience</h2>
-        <p style="margin:0 0 16px;font-size:0.88rem;color:#cbd5e1;line-height:1.45;">
-          Facebook and Messenger's built-in browser limits live camera and gallery saving. Tap below to open in Chrome:
-        </p>
-        <a href="${chromeIntent}" style="display:block;width:100%;padding:13px;border-radius:10px;background:#10b981;color:#fff;font-weight:700;text-decoration:none;margin-bottom:10px;">
-          🚀 Open in Chrome
-        </a>
-        <button id="dismissInAppBtn" type="button" style="width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,0.12);color:#e2e8f0;border:none;font-weight:600;cursor:pointer;">
-          Continue Here Anyway
-        </button>
-      `;
+      if (isAndroid) {
+        box.innerHTML = `
+          <h2 style="margin:0 0 8px;font-size:1.15rem;color:#f5c542;">Open in Chrome for Best Experience</h2>
+          <p style="margin:0 0 16px;font-size:0.88rem;color:#cbd5e1;line-height:1.45;">
+            Facebook and Messenger's built-in browser limits live camera and gallery saving. Tap below to open in Chrome:
+          </p>
+          <a href="${chromeIntent}" style="display:block;width:100%;padding:13px;border-radius:10px;background:#10b981;color:#fff;font-weight:700;text-decoration:none;margin-bottom:10px;">
+            🚀 Open in Chrome
+          </a>
+          <button id="dismissInAppBtn" type="button" style="width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,0.12);color:#e2e8f0;border:none;font-weight:600;cursor:pointer;">
+            Continue Here Anyway
+          </button>
+        `;
 
-      // Attempt one-time automatic jump into Chrome on Android
-      if (!sessionStorage.getItem('chromeBreakoutTried')) {
-        sessionStorage.setItem('chromeBreakoutTried', '1');
-        setTimeout(() => { window.location.href = chromeIntent; }, 250);
-      }
-    } else if (isIOS) {
-      box.innerHTML = `
-        <h2 style="margin:0 0 8px;font-size:1.15rem;color:#f5c542;">Open in Safari for Best Experience</h2>
-        <p style="margin:0 0 14px;font-size:0.88rem;color:#cbd5e1;line-height:1.5;">
-          For <strong>Live Camera</strong> &amp; <strong>1-Tap Save to Photos</strong>:<br><br>
-          1. Tap <strong>•••</strong> (top-right or bottom-right)<br>
-          2. Tap <strong>Open in External Browser</strong> or <strong>Safari</strong>
-        </p>
-        <button id="copyBoothUrlBtn" type="button" style="width:100%;padding:12px;border-radius:10px;background:#3b82f6;color:#fff;border:none;font-weight:700;margin-bottom:10px;cursor:pointer;">
-          📋 Copy Link for Safari
-        </button>
-        <button id="dismissInAppBtn" type="button" style="width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,0.12);color:#e2e8f0;border:none;font-weight:600;cursor:pointer;">
-          Continue Here Anyway
-        </button>
-      `;
-    } else {
-      return;
-    }
-
-    overlay.appendChild(box);
-    document.body.appendChild(overlay);
-
-    const dismissBtn = document.getElementById('dismissInAppBtn');
-    if (dismissBtn) dismissBtn.onclick = () => overlay.remove();
-
-    const copyBtn = document.getElementById('copyBoothUrlBtn');
-    if (copyBtn) {
-      copyBtn.onclick = async () => {
-        try {
-          await navigator.clipboard.writeText(window.location.href);
-          copyBtn.textContent = '✅ Link Copied! Paste in Safari';
-        } catch {
-          prompt('Copy this link and open in Safari:', window.location.href);
+        if (!sessionStorage.getItem('chromeBreakoutTried')) {
+          sessionStorage.setItem('chromeBreakoutTried', '1');
+          setTimeout(() => { window.location.href = chromeIntent; }, 250);
         }
-      };
-    }
-  })();
-</script>
+      } else if (isIOS) {
+        box.innerHTML = `
+          <h2 style="margin:0 0 8px;font-size:1.15rem;color:#f5c542;">Open in Safari for Best Experience</h2>
+          <p style="margin:0 0 14px;font-size:0.88rem;color:#cbd5e1;line-height:1.5;">
+            For <strong>Live Camera</strong> &amp; <strong>1-Tap Save to Photos</strong>:<br><br>
+            1. Tap <strong>•••</strong> (top-right or bottom-right)<br>
+            2. Tap <strong>Open in External Browser</strong> or <strong>Safari</strong>
+          </p>
+          <button id="copyBoothUrlBtn" type="button" style="width:100%;padding:12px;border-radius:10px;background:#3b82f6;color:#fff;border:none;font-weight:700;margin-bottom:10px;cursor:pointer;">
+            📋 Copy Link for Safari
+          </button>
+          <button id="dismissInAppBtn" type="button" style="width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,0.12);color:#e2e8f0;border:none;font-weight:600;cursor:pointer;">
+            Continue Here Anyway
+          </button>
+        `;
+      } else {
+        return;
+      }
+
+      overlay.appendChild(box);
+      document.body.appendChild(overlay);
+
+      const dismissBtn = document.getElementById('dismissInAppBtn');
+      if (dismissBtn) dismissBtn.onclick = () => overlay.remove();
+
+      const copyBtn = document.getElementById('copyBoothUrlBtn');
+      if (copyBtn) {
+        copyBtn.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(window.location.href);
+            copyBtn.textContent = '✅ Link Copied! Paste in Safari';
+          } catch {
+            prompt('Copy this link and open in Safari:', window.location.href);
+          }
+        };
+      }
+    })();
+  </script>
 </body>
 </html>
