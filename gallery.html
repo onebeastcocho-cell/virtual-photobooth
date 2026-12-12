@@ -82,6 +82,7 @@
       <p id="galSub">Please wait a moment</p>
       <div class="header-actions">
         <a id="openBoothBtn" class="btn btn-accent" href="#">📸 Open Photobooth</a>
+        <a id="openMosaicBtn" class="btn btn-ghost" style="display:none;" href="#">🧩 View Photo Mosaic</a>
         <button id="refreshBtn" class="btn btn-ghost" type="button">🔄 Refresh Photos</button>
       </div>
     </header>
@@ -115,9 +116,11 @@
     document.getElementById('brandLink').textContent = BRAND_NAME;
     document.getElementById('brandLink').href = BRAND_BOOKING_URL;
     document.getElementById('openBoothBtn').href = `./?event=${encodeURIComponent(slug)}`;
+    document.getElementById('openMosaicBtn').href = `mosaic.html?event=${encodeURIComponent(slug)}`;
 
     let currentEvent = null;
     let activePhoto = null;
+    let viewLogged = false;
 
     function esc(str) {
       return String(str || '').replace(/[&<>"']/g, (m) => ({
@@ -133,6 +136,15 @@
       return 'jpg';
     }
 
+    function logGalleryEvent(eventType) {
+      if (!currentEvent) return;
+      db.from('event_analytics').insert({
+        event_id: String(currentEvent.id),
+        event_type: eventType,
+        mode: 'gallery'
+      }).then(() => {}).catch(() => {});
+    }
+
     async function loadGallery() {
       const { data: ev, error } = await db.from('events').select('*').eq('slug', slug).single();
       if (error || !ev) {
@@ -142,11 +154,19 @@
       }
 
       currentEvent = ev;
+      if (!viewLogged) {
+        viewLogged = true;
+        logGalleryEvent('gallery_view');
+      }
+
       document.title = `${ev.title} — Photo Gallery`;
       document.documentElement.style.setProperty('--bg-bottom', ev.theme_color || '#1e3a5f');
       document.documentElement.style.setProperty('--accent', ev.accent_color || '#f5c542');
       document.getElementById('galTitle').textContent = `${ev.title} — Gallery`;
 
+      if (ev.mosaic_target_url) {
+        document.getElementById('openMosaicBtn').style.display = 'inline-flex';
+      }
       if (ev.show_branding === false) {
         document.getElementById('brandFooter').style.display = 'none';
       }
@@ -197,6 +217,7 @@
     document.getElementById('refreshBtn').onclick = loadGallery;
     document.getElementById('lbDownload').onclick = async () => {
       if (!activePhoto) return;
+      logGalleryEvent('gallery_download');
       try {
         const res = await fetch(activePhoto.image_url);
         const blob = await res.blob();
