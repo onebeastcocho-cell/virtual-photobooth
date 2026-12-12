@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Live Event Photo Wall</title>
-  <title>Virtual Event Photobooth</title>
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <link rel="apple-touch-icon" href="logo.jpg" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -19,16 +18,22 @@
 
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
 
-    body {
+    html, body {
       margin: 0;
       height: 100vh;
       overflow: hidden;
+    }
+
+    body {
       background: radial-gradient(circle at top left, var(--bg-bottom), var(--bg-top) 75%);
       color: #f8fafc;
       display: flex;
       flex-direction: column;
     }
 
+    /* ===============================
+       DEFAULT PROJECTOR WALL LAYOUT
+       =============================== */
     header {
       display: flex;
       justify-content: space-between;
@@ -46,6 +51,7 @@
       display: inline-flex; align-items: center; gap: 8px;
       background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5);
       color: #fca5a5; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 0.85rem;
+      white-space: nowrap;
     }
     .dot {
       width: 10px; height: 10px; border-radius: 50%; background: #ef4444;
@@ -121,6 +127,7 @@
       font-weight: 800;
       font-size: 0.85rem;
       display: none;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     }
 
     /* Right Side: Recent Grid + QR Join Card */
@@ -183,6 +190,204 @@
       color: #cbd5e1;
     }
     .empty-state h2 { color: #fff; margin-bottom: 8px; }
+
+    /* ===============================
+       FB LIVE 16:9 BROADCAST MODE
+       =============================== */
+    .broadcast-footer {
+      display: none;
+    }
+
+    body.mode-broadcast {
+      padding: 18px 34px 26px;
+    }
+
+    body.mode-broadcast header {
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 14px 24px;
+    }
+
+    body.mode-broadcast .fs-btn {
+      display: none;
+    }
+
+    body.mode-broadcast main {
+      padding: 18px 0 14px;
+      gap: 20px;
+    }
+
+    body.mode-broadcast .spotlight {
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 0 60px rgba(255, 255, 255, 0.04);
+    }
+
+    body.mode-broadcast .broadcast-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 22px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      font-size: 0.92rem;
+      color: #e2e8f0;
+    }
+
+    body.mode-broadcast .broadcast-footer strong {
+      color: var(--accent);
+    }
+
+    /* ===============================
+       TRANSPARENT OBS PiP OVERLAY MODE
+       =============================== */
+    .obs-overlay {
+      display: none;
+    }
+
+    html.mode-overlay,
+    body.mode-overlay {
+      background: transparent !important;
+    }
+
+    body.mode-overlay header,
+    body.mode-overlay main,
+    body.mode-overlay .broadcast-footer {
+      display: none !important;
+    }
+
+    body.mode-overlay .obs-overlay {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 14px;
+      position: fixed;
+      right: 36px;
+      bottom: 58px; /* Safe clearance above FB Live reactions/captions */
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    body.mode-overlay.pos-left .obs-overlay {
+      right: auto;
+      left: 36px;
+      align-items: flex-start;
+    }
+
+    .pip-card {
+      width: 340px;
+      background: rgba(9, 13, 22, 0.92);
+      border: 2px solid var(--accent);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      transform: translateX(120%);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+
+    body.mode-overlay.pos-left .pip-card {
+      transform: translateX(-120%);
+    }
+
+    .pip-card.visible {
+      opacity: 1;
+      transform: translateX(0) !important;
+    }
+
+    .pip-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .pip-badge {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+
+    .pip-event {
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pip-img-wrap {
+      width: 100%;
+      max-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .pip-img-wrap img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .pip-guest {
+      margin-top: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-align: center;
+    }
+
+    .pip-qr-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(9, 13, 22, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      padding: 10px 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .pip-qr-pill canvas {
+      background: #fff;
+      padding: 4px;
+      border-radius: 8px;
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+    }
+
+    .pip-qr-copy strong {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .pip-qr-copy span {
+      display: block;
+      font-size: 0.76rem;
+      color: #e2e8f0;
+      line-height: 1.3;
+    }
+
+    .pip-qr-copy small {
+      display: block;
+      font-size: 0.68rem;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
   </style>
 </head>
 <body>
@@ -192,7 +397,7 @@
       <p id="wallSub">Scan the QR code to see your photo on the big screen!</p>
     </div>
     <div class="header-right">
-      <div class="live-pill"><span class="dot"></span> LIVE WALL (<span id="photoCount">0</span>)</div>
+      <div class="live-pill"><span class="dot"></span> <span id="liveLabel">LIVE WALL</span> (<span id="photoCount">0</span>)</div>
       <button id="fsBtn" class="fs-btn" type="button">⛶ Fullscreen</button>
     </div>
   </header>
@@ -202,7 +407,7 @@
       <span id="newBadge" class="new-badge">✨ JUST POSTED!</span>
       <div id="emptyState" class="empty-state">
         <h2>Be the first on the Big Screen! 📸</h2>
-        <p>Scan the QR code on the right, snap a photo in our event frame, and tap <strong>Post to Live Projector Wall</strong>.</p>
+        <p id="emptyCopy">Scan the QR code on the right, snap a photo in our event frame, and tap <strong>Post to Live Projector Wall</strong>.</p>
       </div>
       <img id="spotImg" style="display:none;" alt="Featured guest photo" />
       <div id="spotCaption" class="spotlight-caption"></div>
@@ -213,31 +418,85 @@
       <div class="qr-banner">
         <canvas id="wallQr"></canvas>
         <div class="qr-text">
-          <h2>Join the Live Wall!</h2>
-          <p>Scan with your phone camera, snap a photo, and tap <strong>Post to Live Projector Wall</strong>.</p>
+          <h2 id="qrHeadline">Join the Live Wall!</h2>
+          <p id="qrDesc">Scan with your phone camera, snap a photo, and tap <strong>Post to Live Projector Wall</strong>.</p>
           <p id="poweredBy" style="margin-top:6px;font-size:0.78rem;color:#94a3b8;"></p>
         </div>
       </div>
     </aside>
   </main>
 
+  <footer class="broadcast-footer" id="broadcastFooter">
+    <div>📸 <strong>At the venue?</strong> Scan the QR code to appear LIVE! &nbsp;•&nbsp; Download HD copies from the <strong>Public Gallery</strong> link in the caption.</div>
+    <div id="broadcastBrand" style="color:#94a3b8;font-size:0.84rem;"></div>
+  </footer>
+
+  <!-- Transparent OBS / Facebook Live PiP Overlay -->
+  <div class="obs-overlay" id="obsOverlay">
+    <div class="pip-card" id="pipCard">
+      <div class="pip-top">
+        <span class="pip-badge" id="pipBadge">✨ JUST SNAPPED!</span>
+        <span class="pip-event" id="pipEvent"></span>
+      </div>
+      <div class="pip-img-wrap">
+        <img id="pipImg" alt="Live guest photo" />
+      </div>
+      <div class="pip-guest" id="pipGuest"></div>
+    </div>
+
+    <div class="pip-qr-pill" id="pipQrPill">
+      <canvas id="pipQr"></canvas>
+      <div class="pip-qr-copy">
+        <strong>Scan to Join Booth!</strong>
+        <span>Snap a photo &amp; appear LIVE on stream</span>
+        <small id="pipBrand"></small>
+      </div>
+    </div>
+  </div>
+
   <script>
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const params = new URLSearchParams(window.location.search);
+    const mode = (params.get('mode') || 'wall').toLowerCase(); // 'wall' | 'broadcast' | 'overlay'
+    const pos = (params.get('pos') || 'right').toLowerCase();   // 'right' | 'left' (for overlay mode)
+    const showOverlayQr = params.get('qr') !== '0';
+    const loopOverlay = params.get('loop') === '1';
+
+    if (mode === 'broadcast') {
+      document.body.classList.add('mode-broadcast');
+    } else if (mode === 'overlay') {
+      document.documentElement.classList.add('mode-overlay');
+      document.body.classList.add('mode-overlay');
+      if (pos === 'left') document.body.classList.add('pos-left');
+      if (!showOverlayQr) document.getElementById('pipQrPill').style.display = 'none';
+    }
+
     const wallTitle = document.getElementById('wallTitle');
     const wallSub = document.getElementById('wallSub');
+    const liveLabel = document.getElementById('liveLabel');
     const photoCount = document.getElementById('photoCount');
     const spotImg = document.getElementById('spotImg');
     const spotCaption = document.getElementById('spotCaption');
     const emptyState = document.getElementById('emptyState');
+    const emptyCopy = document.getElementById('emptyCopy');
     const newBadge = document.getElementById('newBadge');
     const recentGrid = document.getElementById('recentGrid');
+    const qrHeadline = document.getElementById('qrHeadline');
+    const qrDesc = document.getElementById('qrDesc');
+    const poweredBy = document.getElementById('poweredBy');
+    const broadcastBrand = document.getElementById('broadcastBrand');
+    const pipBrand = document.getElementById('pipBrand');
 
-    document.getElementById('poweredBy').textContent = `Powered by ${BRAND_NAME}`;
-
+    let currentEvent = null;
     let photos = [];
     let currentIndex = 0;
     let cycleTimer = null;
+
+    // Overlay PiP queue state
+    let overlayQueue = [];
+    let overlayShowing = false;
+    let overlayLoopIdx = 0;
 
     document.getElementById('fsBtn').addEventListener('click', () => {
       if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
@@ -249,7 +508,51 @@
       return `${base}?event=${encodeURIComponent(slug)}`;
     }
 
+    function isPhotoVisible(photo, ev) {
+      if (!photo) return false;
+      if (ev && ev.require_approval) return photo.is_approved === true;
+      return photo.is_approved !== false;
+    }
+
+    function enqueueOverlayPhoto(item, isFresh) {
+      if (!item) return;
+      overlayQueue.push({ item, isFresh });
+      if (!overlayShowing) processOverlayQueue();
+    }
+
+    function processOverlayQueue() {
+      if (!overlayQueue.length) {
+        overlayShowing = false;
+        return;
+      }
+      overlayShowing = true;
+      const { item, isFresh } = overlayQueue.shift();
+
+      const pipCard = document.getElementById('pipCard');
+      const pipImg = document.getElementById('pipImg');
+      const pipBadge = document.getElementById('pipBadge');
+      const pipGuest = document.getElementById('pipGuest');
+      const pipEvent = document.getElementById('pipEvent');
+
+      pipBadge.textContent = isFresh ? '✨ JUST SNAPPED!' : '📸 LIVE PHOTOBOOTH';
+      pipImg.src = item.image_url;
+      pipGuest.textContent = item.guest_name ? `"${item.guest_name}"` : '';
+      pipGuest.style.display = item.guest_name ? 'block' : 'none';
+      pipEvent.textContent = currentEvent ? currentEvent.title : '';
+
+      pipCard.classList.add('visible');
+
+      setTimeout(() => {
+        pipCard.classList.remove('visible');
+        setTimeout(() => {
+          processOverlayQueue();
+        }, 650);
+      }, 7000);
+    }
+
     function renderSpotlight(idx, isFresh = false) {
+      if (mode === 'overlay') return;
+
       if (!photos.length) {
         emptyState.style.display = 'block';
         spotImg.style.display = 'none';
@@ -275,6 +578,7 @@
     }
 
     function renderGrid() {
+      if (mode === 'overlay') return;
       photoCount.textContent = photos.length;
       const visible = photos.slice(0, 6);
       recentGrid.innerHTML = visible.map((p, i) => `
@@ -284,20 +588,31 @@
       `).join('');
     }
 
+    function handleIncomingPhoto(item, isFresh = true) {
+      if (mode === 'overlay') {
+        enqueueOverlayPhoto(item, isFresh);
+        return;
+      }
+      resetCycle();
+      renderSpotlight(0, isFresh);
+    }
+
     window.jumpTo = (i) => {
       resetCycle();
       renderSpotlight(i, false);
     };
 
     function resetCycle() {
+      if (mode === 'overlay') return;
       if (cycleTimer) clearInterval(cycleTimer);
       cycleTimer = setInterval(() => {
-        if (photos.length > 1) renderSpotlight((currentIndex + 1) % Math.min(photos.length, 25), false);
+        if (photos.length > 1) {
+          renderSpotlight((currentIndex + 1) % Math.min(photos.length, 25), false);
+        }
       }, 6500);
     }
 
     async function initWall() {
-      const params = new URLSearchParams(window.location.search);
       const slug = params.get('event') || DEFAULT_EVENT_SLUG;
 
       const { data: ev, error } = await db
@@ -311,34 +626,91 @@
         return;
       }
 
+      currentEvent = ev;
+      const showBranding = ev.show_branding !== false;
+
       document.documentElement.style.setProperty('--bg-bottom', ev.theme_color || '#1e3a5f');
       document.documentElement.style.setProperty('--accent', ev.accent_color || '#f5c542');
-      document.title = `Live Wall — ${ev.title}`;
+
+      if (mode === 'broadcast') {
+        document.title = `FB Live Broadcast — ${ev.title}`;
+        liveLabel.textContent = 'ON AIR • LIVE STREAM';
+        qrHeadline.textContent = 'Appear LIVE on Stream!';
+        qrDesc.innerHTML = 'Scan with your phone camera, snap a photo, and tap <strong>Post to Live Wall</strong>.';
+        emptyCopy.innerHTML = 'Scan the QR code on the right to be the first photo featured on the <strong>Facebook Live Broadcast</strong>!';
+      } else if (mode === 'overlay') {
+        document.title = `OBS Overlay — ${ev.title}`;
+      } else {
+        document.title = `Live Wall — ${ev.title}`;
+      }
+
       wallTitle.textContent = ev.title;
       wallSub.textContent = ev.caption || 'Scan the QR code to appear on the Live Wall!';
 
-      // Render scannable QR code on the projector screen
+      // White-label branding toggle
+      if (showBranding) {
+        poweredBy.textContent = `Powered by ${BRAND_NAME}`;
+        broadcastBrand.textContent = `Powered by ${BRAND_NAME}`;
+        pipBrand.textContent = `Powered by ${BRAND_NAME}`;
+      } else {
+        poweredBy.style.display = 'none';
+        broadcastBrand.style.display = 'none';
+        pipBrand.style.display = 'none';
+      }
+
+      // Render QR codes
+      const boothUrl = getBoothUrl(ev.slug);
       new QRious({
         element: document.getElementById('wallQr'),
-        value: getBoothUrl(ev.slug),
+        value: boothUrl,
         size: 220,
         level: 'H'
       });
 
-      // Load initial photos
-      const { data: initialPhotos } = await db
+      if (mode === 'overlay' && showOverlayQr) {
+        new QRious({
+          element: document.getElementById('pipQr'),
+          value: boothUrl,
+          size: 160,
+          level: 'H'
+        });
+      }
+
+      // Load initial photos (respecting approval moderation)
+      let query = db
         .from('wall_photos')
         .select('*')
         .eq('event_id', ev.id)
         .order('created_at', { ascending: false })
         .limit(40);
 
-      photos = initialPhotos || [];
-      renderSpotlight(0, false);
-      renderGrid();
-      resetCycle();
+      if (ev.require_approval) {
+        query = query.eq('is_approved', true);
+      }
 
-      // Realtime subscription for instant projector updates & admin moderation removals
+      const { data: initialPhotos } = await query;
+      photos = (initialPhotos || []).filter(p => isPhotoVisible(p, ev));
+
+      if (mode === 'overlay') {
+        // Show the latest photo once on load so OBS operators can verify position/size immediately
+        if (photos.length > 0) {
+          enqueueOverlayPhoto(photos[0], false);
+        }
+        if (loopOverlay) {
+          setInterval(() => {
+            if (!overlayShowing && !overlayQueue.length && photos.length > 0) {
+              overlayLoopIdx = (overlayLoopIdx + 1) % Math.min(photos.length, 25);
+              enqueueOverlayPhoto(photos[overlayLoopIdx], false);
+            }
+          }, 25000);
+        }
+      } else {
+        renderSpotlight(0, false);
+        renderGrid();
+        resetCycle();
+      }
+
+      // Realtime subscription for INSERT, UPDATE (approval/hide), and DELETE
       db.channel(`wall-${ev.id}`)
         .on('postgres_changes', {
           event: 'INSERT',
@@ -346,10 +718,42 @@
           table: 'wall_photos',
           filter: `event_id=eq.${ev.id}`
         }, (payload) => {
+          if (!isPhotoVisible(payload.new, currentEvent)) return;
+          if (photos.some(p => p.id === payload.new.id)) return;
           photos.unshift(payload.new);
           if (photos.length > 40) photos.pop();
-          resetCycle();
-          renderSpotlight(0, true);
+          handleIncomingPhoto(payload.new, true);
+        })
+        .on('postgres_changes', {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'wall_photos',
+          filter: `event_id=eq.${ev.id}`
+        }, (payload) => {
+          const updated = payload.new;
+          const visible = isPhotoVisible(updated, currentEvent);
+          const existingIdx = photos.findIndex(p => p.id === updated.id);
+
+          if (visible) {
+            if (existingIdx === -1) {
+              // Newly approved by admin -> push to front & show immediately
+              photos.unshift(updated);
+              if (photos.length > 40) photos.pop();
+              handleIncomingPhoto(updated, true);
+            } else {
+              photos[existingIdx] = updated;
+              if (existingIdx === currentIndex && mode !== 'overlay') {
+                renderSpotlight(currentIndex, false);
+              }
+              renderGrid();
+            }
+          } else if (existingIdx !== -1) {
+            // Hidden / unapproved by admin -> remove immediately
+            photos.splice(existingIdx, 1);
+            if (currentIndex >= photos.length) currentIndex = 0;
+            renderSpotlight(currentIndex, false);
+            renderGrid();
+          }
         })
         .on('postgres_changes', {
           event: 'DELETE',
@@ -357,7 +761,8 @@
           table: 'wall_photos'
         }, (payload) => {
           photos = photos.filter(p => p.id !== payload.old.id);
-          renderSpotlight(0, false);
+          if (currentIndex >= photos.length) currentIndex = 0;
+          renderSpotlight(currentIndex, false);
           renderGrid();
         })
         .subscribe();
