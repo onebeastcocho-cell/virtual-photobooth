@@ -18,7 +18,7 @@
     }
     .wrap { max-width: 1080px; margin: 0 auto; }
     header {
-      text-align: center; padding: 22px 16px; margin-bottom: 20px;
+      text-align: center; padding: 22px 16px; margin-bottom: 18px;
       background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
       border-radius: 18px; backdrop-filter: blur(10px);
     }
@@ -33,19 +33,38 @@
     .btn-accent { background: var(--accent); color: #0f172a; }
     .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
 
+    .filter-pills {
+      display: none; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;
+    }
+    .filter-pills.visible { display: flex; }
+    .filter-pill {
+      padding: 7px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      background: rgba(15, 23, 42, 0.65); color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.18); cursor: pointer;
+    }
+    .filter-pill.active { background: var(--accent); color: #0f172a; border-color: transparent; }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
       gap: 12px;
     }
     .photo-card {
+      position: relative;
       background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255,255,255,0.14);
       border-radius: 14px; overflow: hidden; cursor: pointer;
       transition: transform 0.15s ease;
     }
     .photo-card:hover { transform: translateY(-3px); }
-    .photo-card img {
+    .photo-card img,
+    .photo-card video {
       width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; background: #1e293b;
+    }
+    .media-badge {
+      position: absolute; top: 8px; right: 8px;
+      background: rgba(15, 23, 42, 0.85); color: var(--accent);
+      border: 1px solid rgba(245, 197, 66, 0.5);
+      padding: 3px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 800;
     }
     .photo-meta {
       padding: 8px 10px; font-size: 0.78rem; color: #cbd5e1;
@@ -65,11 +84,12 @@
     .modal.open { display: flex; }
     .modal-box {
       background: #1e293b; border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 16px; padding: 16px; max-width: 440px; width: 100%; text-align: center;
+      border-radius: 16px; padding: 16px; max-width: 460px; width: 100%; text-align: center;
     }
-    .modal-box img {
+    .modal-box img,
+    .modal-box video {
       width: 100%; max-height: 62vh; object-fit: contain; border-radius: 10px;
-      margin-bottom: 10px; display: block;
+      margin-bottom: 10px; display: block; background: #090d16;
     }
     .modal-caption { font-size: 0.88rem; color: #e2e8f0; margin-bottom: 12px; }
     .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -83,13 +103,19 @@
       <div class="header-actions">
         <a id="openBoothBtn" class="btn btn-accent" href="#">📸 Open Photobooth</a>
         <a id="openMosaicBtn" class="btn btn-ghost" style="display:none;" href="#">🧩 View Photo Mosaic</a>
-        <button id="refreshBtn" class="btn btn-ghost" type="button">🔄 Refresh Photos</button>
+        <button id="refreshBtn" class="btn btn-ghost" type="button">🔄 Refresh</button>
       </div>
     </header>
 
+    <div id="filterPills" class="filter-pills">
+      <button class="filter-pill active" data-filter="all" type="button">All (<span id="cntAll">0</span>)</button>
+      <button class="filter-pill" data-filter="image" type="button">📸 Photos (<span id="cntImg">0</span>)</button>
+      <button class="filter-pill" data-filter="video" type="button">🎥 Video Guestbook (<span id="cntVid">0</span>)</button>
+    </div>
+
     <div id="galleryGrid" class="grid"></div>
     <div id="emptyState" class="empty" style="display:none;">
-      No photos in the gallery yet. Be the first to snap and post from the photobooth!
+      No photos or video greetings in the gallery yet. Be the first to snap and post from the photobooth!
     </div>
 
     <footer id="brandFooter">
@@ -99,7 +125,8 @@
 
   <div id="lightbox" class="modal">
     <div class="modal-box">
-      <img id="lbImg" alt="Event photo" />
+      <img id="lbImg" alt="Event photo" style="display:none;" />
+      <video id="lbVid" controls playsinline style="display:none;"></video>
       <div id="lbCaption" class="modal-caption"></div>
       <div class="modal-btns">
         <button id="lbDownload" class="btn btn-accent" style="justify-content:center;" type="button">⬇️ Download</button>
@@ -118,8 +145,13 @@
     document.getElementById('openBoothBtn').href = `./?event=${encodeURIComponent(slug)}`;
     document.getElementById('openMosaicBtn').href = `mosaic.html?event=${encodeURIComponent(slug)}`;
 
+    const lbImg = document.getElementById('lbImg');
+    const lbVid = document.getElementById('lbVid');
+
     let currentEvent = null;
-    let activePhoto = null;
+    let allItems = [];
+    let currentFilter = 'all';
+    let activeItem = null;
     let viewLogged = false;
 
     function esc(str) {
@@ -130,10 +162,19 @@
 
     function getExt(url) {
       const clean = String(url || '').split('?')[0].toLowerCase();
+      if (clean.endsWith('.mp4')) return 'mp4';
+      if (clean.endsWith('.webm')) return 'webm';
       if (clean.endsWith('.gif')) return 'gif';
       if (clean.endsWith('.png')) return 'png';
       if (clean.endsWith('.webp')) return 'webp';
       return 'jpg';
+    }
+
+    function isVideoItem(item) {
+      if (!item) return false;
+      if (item.media_type === 'video') return true;
+      const ext = getExt(item.image_url);
+      return ext === 'mp4' || ext === 'webm';
     }
 
     function logGalleryEvent(eventType) {
@@ -144,6 +185,69 @@
         mode: 'gallery'
       }).then(() => {}).catch(() => {});
     }
+
+    function renderGrid() {
+      const grid = document.getElementById('galleryGrid');
+      const empty = document.getElementById('emptyState');
+
+      const shown = currentFilter === 'video'
+        ? allItems.filter(isVideoItem)
+        : currentFilter === 'image'
+          ? allItems.filter((p) => !isVideoItem(p))
+          : allItems;
+
+      if (!shown.length) {
+        grid.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+      grid.innerHTML = shown.map((p, idx) => {
+        const isVid = isVideoItem(p);
+        const ext = getExt(p.image_url);
+        const badge = isVid ? '<span class="media-badge">🎥 VIDEO</span>' : (ext === 'gif' ? '<span class="media-badge">✨ GIF</span>' : '');
+        const mediaEl = isVid
+          ? `<video src="${p.image_url}#t=0.1" muted playsinline preload="metadata"></video>`
+          : `<img src="${p.image_url}" loading="lazy" alt="Guest photo" />`;
+        return `
+          <div class="photo-card" data-idx="${idx}">
+            ${badge}
+            ${mediaEl}
+            <div class="photo-meta">${esc(p.guest_name || (isVid ? 'Video Greeting' : 'Guest Moment'))}</div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.photo-card').forEach((card) => {
+        card.onclick = () => {
+          activeItem = shown[parseInt(card.dataset.idx, 10)];
+          const isVid = isVideoItem(activeItem);
+          if (isVid) {
+            lbImg.style.display = 'none';
+            lbVid.style.display = 'block';
+            lbVid.src = activeItem.image_url;
+            lbVid.play().catch(() => {});
+          } else {
+            lbVid.pause();
+            lbVid.removeAttribute('src');
+            lbVid.style.display = 'none';
+            lbImg.style.display = 'block';
+            lbImg.src = activeItem.image_url;
+          }
+          document.getElementById('lbCaption').textContent = activeItem.guest_name || currentEvent.title;
+          document.getElementById('lightbox').classList.add('open');
+        };
+      });
+    }
+
+    document.querySelectorAll('.filter-pill').forEach((btn) => {
+      btn.onclick = () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-pill').forEach((b) => b.classList.toggle('active', b === btn));
+        renderGrid();
+      };
+    });
 
     async function loadGallery() {
       const { data: ev, error } = await db.from('events').select('*').eq('slug', slug).single();
@@ -164,12 +268,8 @@
       document.documentElement.style.setProperty('--accent', ev.accent_color || '#f5c542');
       document.getElementById('galTitle').textContent = `${ev.title} — Gallery`;
 
-      if (ev.mosaic_target_url) {
-        document.getElementById('openMosaicBtn').style.display = 'inline-flex';
-      }
-      if (ev.show_branding === false) {
-        document.getElementById('brandFooter').style.display = 'none';
-      }
+      if (ev.mosaic_target_url) document.getElementById('openMosaicBtn').style.display = 'inline-flex';
+      if (ev.show_branding === false) document.getElementById('brandFooter').style.display = 'none';
 
       let query = db
         .from('wall_photos')
@@ -177,60 +277,47 @@
         .eq('event_id', ev.id)
         .order('created_at', { ascending: false });
 
-      if (ev.require_approval) {
-        query = query.eq('is_approved', true);
-      }
+      if (ev.require_approval) query = query.eq('is_approved', true);
 
       const { data: photos } = await query;
-      const list = (photos || []).filter((p) => ev.require_approval ? p.is_approved === true : p.is_approved !== false);
+      allItems = (photos || []).filter((p) => ev.require_approval ? p.is_approved === true : p.is_approved !== false);
 
-      document.getElementById('galSub').textContent = `${list.length} photo${list.length === 1 ? '' : 's'} shared by guests`;
+      const vidCount = allItems.filter(isVideoItem).length;
+      const imgCount = allItems.length - vidCount;
+      document.getElementById('cntAll').textContent = allItems.length;
+      document.getElementById('cntImg').textContent = imgCount;
+      document.getElementById('cntVid').textContent = vidCount;
+      document.getElementById('filterPills').classList.toggle('visible', vidCount > 0);
 
-      const grid = document.getElementById('galleryGrid');
-      const empty = document.getElementById('emptyState');
+      document.getElementById('galSub').textContent = vidCount > 0
+        ? `${imgCount} photo${imgCount === 1 ? '' : 's'} & ${vidCount} video greeting${vidCount === 1 ? '' : 's'} shared by guests`
+        : `${allItems.length} photo${allItems.length === 1 ? '' : 's'} shared by guests`;
 
-      if (!list.length) {
-        grid.innerHTML = '';
-        empty.style.display = 'block';
-        return;
-      }
-
-      empty.style.display = 'none';
-      grid.innerHTML = list.map((p, idx) => `
-        <div class="photo-card" data-idx="${idx}">
-          <img src="${p.image_url}" loading="lazy" alt="Guest photo" />
-          <div class="photo-meta">${esc(p.guest_name || 'Guest Moment')}</div>
-        </div>
-      `).join('');
-
-      grid.querySelectorAll('.photo-card').forEach((card) => {
-        card.onclick = () => {
-          activePhoto = list[parseInt(card.dataset.idx, 10)];
-          document.getElementById('lbImg').src = activePhoto.image_url;
-          document.getElementById('lbCaption').textContent = activePhoto.guest_name || ev.title;
-          document.getElementById('lightbox').classList.add('open');
-        };
-      });
+      renderGrid();
     }
 
-    document.getElementById('lbClose').onclick = () => document.getElementById('lightbox').classList.remove('open');
+    document.getElementById('lbClose').onclick = () => {
+      lbVid.pause();
+      lbVid.removeAttribute('src');
+      document.getElementById('lightbox').classList.remove('open');
+    };
     document.getElementById('refreshBtn').onclick = loadGallery;
     document.getElementById('lbDownload').onclick = async () => {
-      if (!activePhoto) return;
+      if (!activeItem) return;
       logGalleryEvent('gallery_download');
       try {
-        const res = await fetch(activePhoto.image_url);
+        const res = await fetch(activeItem.image_url);
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `${slug}-gallery-${Date.now()}.${getExt(activePhoto.image_url)}`;
+        a.download = `${slug}-gallery-${Date.now()}.${getExt(activeItem.image_url)}`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 8000);
       } catch {
-        window.open(activePhoto.image_url, '_blank');
+        window.open(activeItem.image_url, '_blank');
       }
     };
 
