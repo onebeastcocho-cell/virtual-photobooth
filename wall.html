@@ -78,7 +78,6 @@
       .side-panel { display: none; }
     }
 
-    /* Spotlight Feature Area */
     .spotlight {
       position: relative;
       background: rgba(255, 255, 255, 0.06);
@@ -130,7 +129,6 @@
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     }
 
-    /* Right Side: Recent Grid + QR Join Card */
     .side-panel {
       display: flex;
       flex-direction: column;
@@ -202,6 +200,10 @@
       padding: 18px 34px 26px;
     }
 
+    body.mode-broadcast.has-ticker {
+      padding-bottom: 72px;
+    }
+
     body.mode-broadcast header {
       border-radius: 18px;
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -233,8 +235,33 @@
       color: #e2e8f0;
     }
 
+    body.mode-broadcast.has-ticker .broadcast-footer {
+      display: none;
+    }
+
     body.mode-broadcast .broadcast-footer strong {
       color: var(--accent);
+    }
+
+    /* ===============================
+       16:9 LIVE VIDEO EVENT FRAME
+       =============================== */
+    .live-event-frame {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: fill;
+      z-index: 10;
+      pointer-events: none;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    .live-event-frame.visible {
+      display: block;
+      opacity: 1;
     }
 
     /* ===============================
@@ -262,9 +289,14 @@
       gap: 14px;
       position: fixed;
       right: 36px;
-      bottom: 58px; /* Safe clearance above FB Live reactions/captions */
-      z-index: 999;
+      bottom: 58px;
+      z-index: 50;
       pointer-events: none;
+      transition: bottom 0.35s ease;
+    }
+
+    body.mode-overlay.has-ticker .obs-overlay {
+      bottom: 84px;
     }
 
     body.mode-overlay.pos-left .obs-overlay {
@@ -388,6 +420,146 @@
       color: #94a3b8;
       margin-top: 3px;
     }
+
+    /* ===============================
+       REMOTE LOWER-THIRD NAMEPLATE
+       =============================== */
+    .lower-third {
+      position: fixed;
+      left: 42px;
+      bottom: 58px;
+      z-index: 40;
+      max-width: min(680px, calc(100vw - 440px));
+      min-width: 320px;
+      display: flex;
+      align-items: stretch;
+      background: linear-gradient(135deg, rgba(9, 13, 22, 0.94), rgba(15, 23, 42, 0.88));
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateX(-115%);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, bottom 0.35s ease;
+    }
+
+    body.has-ticker .lower-third {
+      bottom: 84px;
+    }
+
+    body.mode-overlay.pos-left .lower-third {
+      left: auto;
+      right: 42px;
+      transform: translateX(115%);
+    }
+
+    .lower-third.visible {
+      opacity: 1;
+      transform: translateX(0) !important;
+    }
+
+    .lt-bar {
+      width: 10px;
+      background: linear-gradient(180deg, var(--accent), var(--bg-bottom));
+      flex-shrink: 0;
+    }
+
+    .lt-body {
+      padding: 14px 24px 14px 20px;
+    }
+
+    .lt-title {
+      font-size: clamp(1.2rem, 2.2vw, 1.85rem);
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.18;
+      letter-spacing: 0.2px;
+    }
+
+    .lt-sub {
+      margin-top: 4px;
+      font-size: clamp(0.88rem, 1.3vw, 1.1rem);
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.3px;
+    }
+
+    /* ===============================
+       REMOTE SPONSOR / ANNOUNCEMENT TICKER
+       =============================== */
+    .ticker-bar {
+      position: fixed;
+      left: 34px;
+      right: 34px;
+      bottom: 18px;
+      height: 48px;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      background: rgba(9, 13, 22, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(130%);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    .ticker-bar.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .ticker-tag {
+      height: 100%;
+      padding: 0 18px;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 0.84rem;
+      letter-spacing: 0.8px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    .ticker-viewport {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+      mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+    }
+
+    .ticker-track {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      will-change: transform;
+      animation: tickerScroll var(--ticker-duration, 26s) linear infinite;
+    }
+
+    .ticker-item {
+      display: inline-block;
+      padding: 0 36px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.2px;
+    }
+
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
   </style>
 </head>
 <body>
@@ -431,6 +603,26 @@
     <div id="broadcastBrand" style="color:#94a3b8;font-size:0.84rem;"></div>
   </footer>
 
+  <!-- Full-Screen 16:9 Live Video Event Frame (Transparent PNG Overlay for OBS) -->
+  <img id="liveEventFrame" class="live-event-frame" alt="Live Video Event Frame" />
+
+  <!-- Remote Lower-Third Nameplate -->
+  <div class="lower-third" id="lowerThirdBox">
+    <div class="lt-bar"></div>
+    <div class="lt-body">
+      <div class="lt-title" id="ltTitle"></div>
+      <div class="lt-sub" id="ltSub"></div>
+    </div>
+  </div>
+
+  <!-- Remote Sponsor / Announcement Ticker -->
+  <div class="ticker-bar" id="tickerBar">
+    <div class="ticker-tag"><span class="dot" style="background:#0f172a;"></span> LIVE</div>
+    <div class="ticker-viewport">
+      <div class="ticker-track" id="tickerTrack"></div>
+    </div>
+  </div>
+
   <!-- Transparent OBS / Facebook Live PiP Overlay -->
   <div class="obs-overlay" id="obsOverlay">
     <div class="pip-card" id="pipCard">
@@ -461,6 +653,8 @@
     const mode = (params.get('mode') || 'wall').toLowerCase(); // 'wall' | 'broadcast' | 'overlay'
     const pos = (params.get('pos') || 'right').toLowerCase();   // 'right' | 'left' (for overlay mode)
     const showOverlayQr = params.get('qr') !== '0';
+    const allowLiveFrame = params.get('frame') !== '0';
+    const forceLiveFrame = params.get('frame') === '1';
     const loopOverlay = params.get('loop') === '1';
 
     if (mode === 'broadcast') {
@@ -488,10 +682,19 @@
     const broadcastBrand = document.getElementById('broadcastBrand');
     const pipBrand = document.getElementById('pipBrand');
 
+    const liveEventFrame = document.getElementById('liveEventFrame');
+    const lowerThirdBox = document.getElementById('lowerThirdBox');
+    const ltTitle = document.getElementById('ltTitle');
+    const ltSub = document.getElementById('ltSub');
+    const tickerBar = document.getElementById('tickerBar');
+    const tickerTrack = document.getElementById('tickerTrack');
+
     let currentEvent = null;
     let photos = [];
     let currentIndex = 0;
     let cycleTimer = null;
+    let lastLiveFrameUrl = '';
+    let lastTickerText = '';
 
     // Overlay PiP queue state
     let overlayQueue = [];
@@ -512,6 +715,81 @@
       if (!photo) return false;
       if (ev && ev.require_approval) return photo.is_approved === true;
       return photo.is_approved !== false;
+    }
+
+    function applyEventBrandingAndBroadcastUI(ev) {
+      if (!ev) return;
+      currentEvent = ev;
+
+      const showBranding = ev.show_branding !== false;
+      document.documentElement.style.setProperty('--bg-bottom', ev.theme_color || '#1e3a5f');
+      document.documentElement.style.setProperty('--accent', ev.accent_color || '#f5c542');
+
+      wallTitle.textContent = ev.title;
+      wallSub.textContent = ev.caption || 'Scan the QR code to appear on the Live Wall!';
+
+      const brandText = typeof BRAND_NAME !== 'undefined' && BRAND_NAME ? `Powered by ${BRAND_NAME}` : '';
+      poweredBy.style.display = showBranding ? 'block' : 'none';
+      broadcastBrand.style.display = showBranding ? 'block' : 'none';
+      pipBrand.style.display = showBranding ? 'block' : 'none';
+      if (showBranding) {
+        poweredBy.textContent = brandText;
+        broadcastBrand.textContent = brandText;
+        pipBrand.textContent = brandText;
+      }
+
+      // 1. 16:9 Live Video Event Frame (active in overlay mode, or if &frame=1)
+      const shouldShowFrame = Boolean(
+        ev.live_frame_url &&
+        ev.live_frame_enabled !== false &&
+        allowLiveFrame &&
+        (mode === 'overlay' || forceLiveFrame)
+      );
+
+      if (shouldShowFrame) {
+        if (lastLiveFrameUrl !== ev.live_frame_url) {
+          lastLiveFrameUrl = ev.live_frame_url;
+          liveEventFrame.src = ev.live_frame_url;
+        }
+        liveEventFrame.classList.add('visible');
+      } else {
+        liveEventFrame.classList.remove('visible');
+      }
+
+      // 2. Remote Lower-Third Nameplate
+      const hasLtContent = Boolean((ev.lower_third_title || '').trim() || (ev.lower_third_subtitle || '').trim());
+      if (ev.lower_third_visible && hasLtContent) {
+        ltTitle.textContent = (ev.lower_third_title || '').trim();
+        ltSub.textContent = (ev.lower_third_subtitle || '').trim();
+        ltTitle.style.display = ltTitle.textContent ? 'block' : 'none';
+        ltSub.style.display = ltSub.textContent ? 'block' : 'none';
+        lowerThirdBox.classList.add('visible');
+      } else {
+        lowerThirdBox.classList.remove('visible');
+      }
+
+      // 3. Remote Sponsor / Announcement Ticker
+      const cleanTicker = (ev.ticker_text || '').trim();
+      if (ev.ticker_visible && cleanTicker) {
+        if (lastTickerText !== cleanTicker) {
+          lastTickerText = cleanTicker;
+          const unit = `${cleanTicker}   •   `;
+          const repeatCount = cleanTicker.length < 70 ? 4 : 2;
+          const halfHtml = Array(repeatCount).fill(unit).map((t) => {
+            const safe = t.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+            return `<span class="ticker-item">${safe}</span>`;
+          }).join('');
+          // Duplicate track twice so translateX(-50%) loops seamlessly
+          tickerTrack.innerHTML = halfHtml + halfHtml;
+          const durSec = Math.max(16, Math.min(55, Math.round(cleanTicker.length * 0.24) + 12));
+          tickerTrack.style.setProperty('--ticker-duration', `${durSec}s`);
+        }
+        tickerBar.classList.add('visible');
+        document.body.classList.add('has-ticker');
+      } else {
+        tickerBar.classList.remove('visible');
+        document.body.classList.remove('has-ticker');
+      }
     }
 
     function enqueueOverlayPhoto(item, isFresh) {
@@ -566,7 +844,6 @@
       emptyState.style.display = 'none';
       spotImg.style.display = 'block';
 
-      // Retrigger pop-in animation
       spotImg.style.animation = 'none';
       spotImg.offsetHeight;
       spotImg.style.animation = '';
@@ -626,12 +903,6 @@
         return;
       }
 
-      currentEvent = ev;
-      const showBranding = ev.show_branding !== false;
-
-      document.documentElement.style.setProperty('--bg-bottom', ev.theme_color || '#1e3a5f');
-      document.documentElement.style.setProperty('--accent', ev.accent_color || '#f5c542');
-
       if (mode === 'broadcast') {
         document.title = `FB Live Broadcast — ${ev.title}`;
         liveLabel.textContent = 'ON AIR • LIVE STREAM';
@@ -644,19 +915,7 @@
         document.title = `Live Wall — ${ev.title}`;
       }
 
-      wallTitle.textContent = ev.title;
-      wallSub.textContent = ev.caption || 'Scan the QR code to appear on the Live Wall!';
-
-      // White-label branding toggle
-      if (showBranding) {
-        poweredBy.textContent = `Powered by ${BRAND_NAME}`;
-        broadcastBrand.textContent = `Powered by ${BRAND_NAME}`;
-        pipBrand.textContent = `Powered by ${BRAND_NAME}`;
-      } else {
-        poweredBy.style.display = 'none';
-        broadcastBrand.style.display = 'none';
-        pipBrand.style.display = 'none';
-      }
+      applyEventBrandingAndBroadcastUI(ev);
 
       // Render QR codes
       const boothUrl = getBoothUrl(ev.slug);
@@ -676,7 +935,7 @@
         });
       }
 
-      // Load initial photos (respecting approval moderation)
+      // Load initial photos
       let query = db
         .from('wall_photos')
         .select('*')
@@ -692,7 +951,6 @@
       photos = (initialPhotos || []).filter(p => isPhotoVisible(p, ev));
 
       if (mode === 'overlay') {
-        // Show the latest photo once on load so OBS operators can verify position/size immediately
         if (photos.length > 0) {
           enqueueOverlayPhoto(photos[0], false);
         }
@@ -710,8 +968,16 @@
         resetCycle();
       }
 
-      // Realtime subscription for INSERT, UPDATE (approval/hide), and DELETE
+      // Realtime subscription: wall_photos + live broadcast controls on events
       db.channel(`wall-${ev.id}`)
+        .on('postgres_changes', {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'events',
+          filter: `id=eq.${ev.id}`
+        }, (payload) => {
+          applyEventBrandingAndBroadcastUI(payload.new);
+        })
         .on('postgres_changes', {
           event: 'INSERT',
           schema: 'public',
@@ -736,7 +1002,6 @@
 
           if (visible) {
             if (existingIdx === -1) {
-              // Newly approved by admin -> push to front & show immediately
               photos.unshift(updated);
               if (photos.length > 40) photos.pop();
               handleIncomingPhoto(updated, true);
@@ -748,7 +1013,6 @@
               renderGrid();
             }
           } else if (existingIdx !== -1) {
-            // Hidden / unapproved by admin -> remove immediately
             photos.splice(existingIdx, 1);
             if (currentIndex >= photos.length) currentIndex = 0;
             renderSpotlight(currentIndex, false);
