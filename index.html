@@ -129,6 +129,21 @@
     }
     .shutter-flash.flash-on { opacity: 0.9; transition: none; }
 
+    /* AI Generating Shimmer Overlay */
+    .ai-loading-overlay {
+      position: absolute; inset: 0; z-index: 18;
+      background: rgba(9, 13, 22, 0.78); backdrop-filter: blur(6px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 18px; color: #fff;
+    }
+    .ai-spinner {
+      width: 48px; height: 48px; border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #f5c542; border-right-color: #ec4899;
+      animation: spin 0.9s linear infinite; margin-bottom: 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
     #guestbookPlayback {
       position: absolute; inset: 0; width: 100%; height: 100%;
       object-fit: contain; background: #090d16; z-index: 14;
@@ -150,15 +165,8 @@
       font-weight: 700 !important;
       backdrop-filter: blur(6px);
     }
-    .cam-pill-btn.active-pill {
-      border-color: var(--accent) !important;
-      color: var(--accent) !important;
-    }
-    .cam-pill-btn.smile-on {
-      border-color: #10b981 !important;
-      color: #6ee7b7 !important;
-      background: rgba(6, 95, 70, 0.85) !important;
-    }
+    .cam-pill-btn.active-pill { border-color: var(--accent) !important; color: var(--accent) !important; }
+    .cam-pill-btn.smile-on { border-color: #10b981 !important; color: #6ee7b7 !important; background: rgba(6, 95, 70, 0.85) !important; }
 
     canvas { width: 100%; height: 100%; display: block; cursor: grab; }
     canvas:active { cursor: grabbing; }
@@ -189,6 +197,14 @@
       background: rgba(139, 92, 246, 0.22); color: #ddd6fe;
       border: 1px solid rgba(167, 139, 250, 0.5) !important; padding: 9px 8px !important; font-size: 0.8rem !important;
     }
+    .btn-ai-magic {
+      background: linear-gradient(135deg, #7c3aed, #db2777);
+      color: #ffffff;
+      width: 100%;
+      padding: 10px 12px !important;
+      font-size: 0.84rem !important;
+      box-shadow: 0 8px 22px rgba(124, 58, 237, 0.35);
+    }
     .btn-wheel {
       background: linear-gradient(135deg, #f5c542, #ea580c);
       color: #0f172a;
@@ -217,27 +233,39 @@
     .ar-bar {
       background: rgba(15, 23, 42, 0.68);
       border: 1px solid rgba(245, 197, 66, 0.35);
-      border-radius: 12px;
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
     }
     .ar-bar-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.72rem;
-      color: var(--accent);
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.72rem; color: var(--accent); font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;
     }
 
     .sticker-panel, .ai-panel {
-      background: rgba(15, 23, 42, 0.62); border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.68); border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 9px;
     }
+    .ai-magic-panel {
+      border-color: rgba(192, 132, 252, 0.55);
+      background: linear-gradient(180deg, rgba(46, 16, 101, 0.58), rgba(15, 23, 42, 0.8));
+    }
+    .ai-magic-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .ai-credit-pill {
+      font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      background: rgba(245, 197, 66, 0.18); color: var(--accent); border: 1px solid rgba(245, 197, 66, 0.45);
+    }
+    .ai-style-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+    }
+    .ai-style-btn {
+      padding: 9px 8px !important; font-size: 0.76rem !important; border-radius: 10px !important;
+      background: rgba(15, 23, 42, 0.72) !important; color: #f8fafc !important;
+      border: 1px solid rgba(192, 132, 252, 0.35) !important;
+    }
+    .ai-style-btn:hover:not(:disabled) { border-color: var(--accent) !important; }
+    .ai-style-btn.active-ai { background: var(--accent) !important; color: #0f172a !important; border-color: transparent !important; }
+
     .sticker-label { font-size: 0.74rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
     .sticker-tray { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; }
     .sticker-item {
@@ -307,10 +335,10 @@
   <section id="landingView" class="landing-wrap hidden">
     <div class="hero-card">
       <img src="logo.jpg" alt="Virtual Photobooth by John Logo" style="width:120px;height:120px;object-fit:cover;border-radius:50%;margin:0 auto 14px;display:block;border:3px solid #f5c542;box-shadow:0 8px 24px rgba(0,0,0,0.45);" />
-      <div class="hero-pill">✨ Instant Browser Photobooth • Zero App Needed</div>
+      <div class="hero-pill">✨ AI-Powered Browser Photobooth • Zero App Needed</div>
       <h1 id="landingBrandTitle">Virtual Photobooth by John</h1>
       <p>
-        Turn every guest's smartphone into an AR-powered studio photobooth, 15-second Video Guestbook, live Photo Mosaic contributor, and interactive Facebook Live experience—complete with Auto-Smile capture, Spin-to-Win raffles &amp; ROI reports.
+        Turn every guest's smartphone into an AI-powered studio photobooth, Generative AI Magazine Cover creator, 15-second Video Guestbook, live Photo Mosaic contributor, and interactive Facebook Live experience.
       </p>
       <div class="hero-cta-row">
         <a id="heroBookBtn" class="cta-primary" href="#" target="_blank">📅 Book Your Event Now</a>
@@ -320,10 +348,10 @@
 
     <h2 class="section-title">Why Event Hosts &amp; Brands Love It</h2>
     <div class="feature-grid">
-      <div class="feature-card"><div class="feature-icon">👑</div><h3>Live AR Face Props &amp; Auto-Smile</h3><p>Crowns, shades, ribbons &amp; hats lock onto up to 3 faces in real time—plus hands-free Auto-Smile shutter detection.</p></div>
-      <div class="feature-card"><div class="feature-icon">🎬</div><h3>Strips, GIFs &amp; Video Guestbook</h3><p>1:1 &amp; 9:16 frames, 3-pose strips, 4-shot collages, Boomerangs, AI BG Removal &amp; 15-second framed audio video greetings.</p></div>
+      <div class="feature-card"><div class="feature-icon">🤖</div><h3>Generative AI Studio</h3><p>Turn guest selfies into Luxury Magazine Covers, VIP Trading Cards, 3D Avatars &amp; Royal Gala Portraits in seconds.</p></div>
+      <div class="feature-card"><div class="feature-icon">👑</div><h3>AR Props, Auto-Smile &amp; Video</h3><p>Live face-tracked crowns &amp; shades, hands-free Auto-Smile capture, 3-strips, Boomerangs &amp; 15s Video Guestbook.</p></div>
       <div class="feature-card"><div class="feature-icon">🧩</div><h3>Live Photo Mosaic Wall</h3><p>Every guest photo color-matches live to build a giant LGU seal, couple portrait, or brand emblem—printable in HD.</p></div>
-      <div class="feature-card"><div class="feature-icon">🎥</div><h3>FB Live, OBS &amp; Raffles</h3><p>16:9 Live Video frames, remote lower-thirds, Spin-to-Win prize wheel, lead capture CSVs &amp; post-event ROI reports.</p></div>
+      <div class="feature-card"><div class="feature-icon">🎥</div><h3>FB Live, OBS &amp; ROI Reports</h3><p>16:9 Live Video frames, remote lower-thirds, Spin-to-Win prize wheel, lead CSVs &amp; printable post-event ROI reports.</p></div>
     </div>
 
     <h2 class="section-title">Event Packages</h2>
@@ -359,17 +387,17 @@
       </div>
       <div class="price-card">
         <div>
-          <h3>Broadcast + Mosaic + ROI</h3>
+          <h3>VIP AI + Mosaic + Broadcast</h3>
           <div class="price-amount">₱4,999+</div>
           <div class="price-sub">Town Fiestas, Pageants, LGUs &amp; Brand Activations</div>
           <ul class="price-list">
-            <li>Everything in Celebration Pro</li>
+            <li>Generative AI Studio (Magazine Covers, 3D Avatars &amp; Cards)</li>
             <li>Real-Time Digital Photo Mosaic Wall (HD Printable)</li>
             <li>16:9 FB Live Frame, OBS Overlay &amp; Remote Lower-Thirds</li>
             <li>Spin-to-Win Prize Wheel, Lead CSV &amp; Event ROI Report</li>
           </ul>
         </div>
-        <a class="price-btn landing-book-link" href="#" target="_blank">Book Event Suite</a>
+        <a class="price-btn landing-book-link" href="#" target="_blank">Book VIP Event Suite</a>
       </div>
     </div>
 
@@ -406,6 +434,11 @@
       <canvas id="boothCanvas" width="1080" height="1080"></canvas>
       <video id="guestbookPlayback" class="hidden" controls playsinline loop></video>
       <div id="shutterFlash" class="shutter-flash"></div>
+      <div id="aiLoadingOverlay" class="ai-loading-overlay hidden">
+        <div class="ai-spinner"></div>
+        <strong id="aiLoadingTitle" style="font-size:1rem;color:#f5c542;">✨ AI Studio Working...</strong>
+        <small style="color:#cbd5e1;margin-top:4px;">Keeping your likeness sharp (~8–15 sec)</small>
+      </div>
       <div id="camOverlayTools" class="cam-overlay-tools hidden">
         <button id="toggleSoundBtn" class="cam-pill-btn active-pill" type="button">🔊 Sound</button>
         <button id="toggleSmileBtn" class="cam-pill-btn" type="button">😊 Smile Snap: OFF</button>
@@ -416,7 +449,7 @@
     <video id="liveVideo" autoplay playsinline muted></video>
 
     <div class="controls">
-      <!-- Live AR Face-Tracked Props Bar (Shown automatically while Live Camera is active) -->
+      <!-- Live AR Face-Tracked Props Bar -->
       <div id="arPropBar" class="ar-bar hidden">
         <div class="ar-bar-head">
           <span>👑 Live AR Face Props (On-Device)</span>
@@ -475,6 +508,19 @@
       <div class="source-grid" id="toolButtonsRow">
         <button id="toggleStickersBtn" class="btn-tool" type="button" disabled>✨ Stickers &amp; Text</button>
         <button id="toggleAiBgBtn" class="btn-ai" type="button" disabled>🪄 AI Remove BG</button>
+      </div>
+
+      <!-- Generative AI Studio Trigger (Shown when event.ai_enabled is ON) -->
+      <button id="toggleAiMagicBtn" class="btn-ai-magic hidden" type="button" disabled>🤖 AI Magic Portrait (Magazine / 3D / Card)</button>
+
+      <!-- Generative AI Studio Panel (Batch 5) -->
+      <div id="aiMagicPanel" class="ai-panel ai-magic-panel hidden">
+        <div class="ai-magic-head">
+          <div class="sticker-label" style="color:#e9d5ff;">🤖 Generative AI Studio</div>
+          <span id="aiCreditsBadge" class="ai-credit-pill">0 left</span>
+        </div>
+        <div id="aiStyleGrid" class="ai-style-grid"></div>
+        <button id="aiRestoreOrigBtn" class="ghost-btn" style="width:100%;" type="button">↩️ Restore Original Photo</button>
       </div>
 
       <div id="aiBgPanel" class="ai-panel hidden">
@@ -840,12 +886,15 @@
 
     function bootPhotobooth(slug) {
       const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const AI_FUNCTION_NAME = (typeof AI_EDGE_FUNCTION !== 'undefined' && AI_EDGE_FUNCTION) ? AI_EDGE_FUNCTION : 'clever-action';
 
       const canvas = document.getElementById('boothCanvas');
       const canvasWrap = document.getElementById('canvasWrap');
       const ctx = canvas.getContext('2d');
       const guestbookPlayback = document.getElementById('guestbookPlayback');
       const shutterFlash = document.getElementById('shutterFlash');
+      const aiLoadingOverlay = document.getElementById('aiLoadingOverlay');
+      const aiLoadingTitle = document.getElementById('aiLoadingTitle');
       const camOverlayTools = document.getElementById('camOverlayTools');
       const toggleGuideBtn = document.getElementById('toggleGuideBtn');
       const toggleSoundBtn = document.getElementById('toggleSoundBtn');
@@ -884,6 +933,13 @@
       const wallModalSub = document.getElementById('wallModalSub');
       const guestNameInput = document.getElementById('guestNameInput');
       const brandFooter = document.getElementById('brandFooter');
+
+      // Generative AI Studio Elements (Batch 5)
+      const toggleAiMagicBtn = document.getElementById('toggleAiMagicBtn');
+      const aiMagicPanel = document.getElementById('aiMagicPanel');
+      const aiStyleGrid = document.getElementById('aiStyleGrid');
+      const aiCreditsBadge = document.getElementById('aiCreditsBadge');
+      const aiRestoreOrigBtn = document.getElementById('aiRestoreOrigBtn');
 
       // Lead & Wheel Modal Elements
       const leadModal = document.getElementById('leadModal');
@@ -929,6 +985,15 @@
 
       const BUILTIN_STICKERS = ['🎅', '🎄', '❄️', '🦌', '🎁', '⭐', '👑', '🕶️', '❤️', '✨', '🎉', '🥂', '🎀', '🔥'];
 
+      const AI_STYLE_CATALOG = {
+        magazine:     { label: '📰 Magazine Cover', title: 'Luxury Magazine Cover' },
+        trading_card: { label: '🃏 VIP Trading Card', title: 'VIP Collector Card' },
+        avatar_3d:    { label: '🧸 3D Avatar', title: '3D Animated Avatar' },
+        royal_oil:    { label: '👑 Royal Gala Oil', title: 'Royal Gala Portrait' },
+        cyberpunk:    { label: '🌆 Cyberpunk Neon', title: 'Cyberpunk Neon Portrait' },
+        comic:        { label: '💥 Comic Book Hero', title: 'Comic Book Hero' }
+      };
+
       const STUDIO_LOOKS = {
         none:      { filter: 'none', vignette: 0, tint: null },
         glam:      { filter: 'brightness(1.07) contrast(1.06) saturate(1.16) sepia(0.08)', vignette: 0.24, tint: 'rgba(255, 226, 178, 0.06)' },
@@ -953,7 +1018,6 @@
       let backedUpThisShot = false;
       let isRecordingVideo = false;
 
-      // Modes: 'single' | 'strip' | 'collage' | 'boomerang' | 'gif3' | 'guestbook'
       let boothMode = 'single';
       let activeLookKey = 'none';
       let animFrames = [];
@@ -961,25 +1025,22 @@
       let multiShotLabel = '';
       let isRecordingBurst = false;
 
-      // Video Guestbook (15s Framed Audio + Video) state
       let guestbookRec = null;
       let guestbookChunks = [];
       let isRecordingGuestbook = false;
       let guestbookStartTs = 0;
       let guestbookMaxSec = 15;
       let guestbookTimer = null;
-      let guestbookClip = null; // { blob, url, file, fileName, mime, ext }
+      let guestbookClip = null;
 
-      // On-Device AR FaceMesh & Auto-Smile state
       let faceMesh = null;
       let arLoading = false;
       let arBusy = false;
       let arLastRun = 0;
       let activeArProp = 'none';
       let autoSmileEnabled = false;
-      let arFaces = []; // array of landmark arrays from FaceMesh
+      let arFaces = [];
       let smileHoldStart = 0;
-      let smileScoreDisplay = 0;
       let smileCooldownUntil = 0;
 
       let mediaStream = null;
@@ -1000,6 +1061,8 @@
 
       let segmenter = null;
       let isAiBusy = false;
+      let isAiMagicBusy = false;
+      let activeAiStyleKey = '';
 
       let isDraggingPhoto = false;
       let draggingSticker = null;
@@ -1007,7 +1070,6 @@
       let initialPinchDist = null;
       let initialPinchVal = 1;
 
-      // Lead & Wheel State
       let pendingLeadAction = null;
       let wheelPrizes = DEFAULT_WHEEL_PRIZES.slice();
       let wheelAngle = 0;
@@ -1025,6 +1087,155 @@
           look_key: extra.look_key !== undefined ? extra.look_key : activeLookKey
         }).then(() => {}).catch(() => {});
       }
+
+      // ================= GENERATIVE AI STUDIO (BATCH 5) =================
+      function getAiRemaining() {
+        if (!currentEvent || !currentEvent.ai_enabled) return 0;
+        const limit = parseInt(currentEvent.ai_credit_limit ?? 0, 10);
+        const used = parseInt(currentEvent.ai_credits_used ?? 0, 10);
+        return Math.max(0, limit - used);
+      }
+
+      function renderAiMagicControls() {
+        if (!currentEvent || !currentEvent.ai_enabled) {
+          toggleAiMagicBtn.classList.add('hidden');
+          aiMagicPanel.classList.add('hidden');
+          return;
+        }
+
+        const remaining = getAiRemaining();
+        const limit = parseInt(currentEvent.ai_credit_limit ?? 0, 10);
+        aiCreditsBadge.textContent = remaining > 0 ? `${remaining} / ${limit} credits left` : 'Limit reached';
+
+        const styles = Array.isArray(currentEvent.ai_styles) && currentEvent.ai_styles.length
+          ? currentEvent.ai_styles.filter((s) => AI_STYLE_CATALOG[s])
+          : Object.keys(AI_STYLE_CATALOG);
+
+        aiStyleGrid.innerHTML = styles.map((key) => `
+          <button
+            type="button"
+            class="ai-style-btn ${activeAiStyleKey === key ? 'active-ai' : ''}"
+            data-aistyle="${key}"
+            ${isAiMagicBusy || remaining <= 0 ? 'disabled' : ''}
+          >${AI_STYLE_CATALOG[key].label}</button>
+        `).join('');
+
+        aiStyleGrid.querySelectorAll('.ai-style-btn').forEach((btn) => {
+          btn.onclick = () => {
+            const styleKey = btn.dataset.aistyle;
+            if (!rawUserImg || isAiMagicBusy) return;
+            requireLeadThen(() => runAiMagicTransform(styleKey));
+          };
+        });
+      }
+
+      function buildSourcePayloadForAi() {
+        const isStory = loadedFrames[activeFrameIndex]?.aspect_ratio === '9:16';
+        const outW = isStory ? 720 : 1024;
+        const outH = isStory ? 1280 : 1024;
+        const scaleRatio = outW / canvas.width;
+
+        const off = document.createElement('canvas');
+        off.width = outW;
+        off.height = outH;
+        const octx = off.getContext('2d');
+        octx.fillStyle = '#0f172a';
+        octx.fillRect(0, 0, outW, outH);
+
+        octx.save();
+        octx.translate(outW / 2 + posX * scaleRatio, outH / 2 + posY * scaleRatio);
+        octx.rotate((rotation * Math.PI) / 180);
+        const w = rawUserImg.width * scale * scaleRatio;
+        const h = rawUserImg.height * scale * scaleRatio;
+        octx.drawImage(rawUserImg, -w / 2, -h / 2, w, h);
+        octx.restore();
+
+        const dataUrl = off.toDataURL('image/jpeg', 0.88);
+        return {
+          aspectRatio: isStory ? '9:16' : '1:1',
+          mimeType: 'image/jpeg',
+          imageBase64: dataUrl.split(',')[1]
+        };
+      }
+
+      async function runAiMagicTransform(styleKey) {
+        if (!rawUserImg || isAiMagicBusy || !currentEvent) return;
+        if (getAiRemaining() <= 0) {
+          showStatus('This event has used all of its AI Studio credits.');
+          return;
+        }
+
+        const meta = AI_STYLE_CATALOG[styleKey] || { title: 'AI Portrait' };
+        isAiMagicBusy = true;
+        renderAiMagicControls();
+        aiLoadingTitle.textContent = `🤖 Creating ${meta.title}...`;
+        aiLoadingOverlay.classList.remove('hidden');
+        showStatus(`🤖 Generating your ${meta.title} (~8–15 seconds)...`);
+
+        try {
+          const srcPayload = buildSourcePayloadForAi();
+          const res = await fetch(`${SUPABASE_URL}/functions/v1/${encodeURIComponent(AI_FUNCTION_NAME)}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': SUPABASE_ANON_KEY,
+              'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+            },
+            body: JSON.stringify({
+              slug: currentEvent.slug,
+              style: styleKey,
+              aspectRatio: srcPayload.aspectRatio,
+              mimeType: srcPayload.mimeType,
+              imageBase64: srcPayload.imageBase64
+            })
+          });
+
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data?.ok || !data?.imageDataUrl) {
+            throw new Error(data?.error || `AI service error (${res.status}).`);
+          }
+
+          const transformedImg = await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(new Error('Could not load generated AI portrait.'));
+            img.src = data.imageDataUrl;
+          });
+
+          userImg = transformedImg;
+          activeAiStyleKey = styleKey;
+          lastCaptured = null;
+          backedUpThisShot = false;
+          if (typeof data.creditsUsed === 'number') currentEvent.ai_credits_used = data.creditsUsed;
+          if (typeof data.creditLimit === 'number') currentEvent.ai_credit_limit = data.creditLimit;
+
+          resetTransform(1.0);
+          logAnalytics('ai_transform', { frame_name: styleKey });
+          showStatus(`✨ ${meta.title} ready! Save to Gallery, Share, or Post to Live Wall!`);
+        } catch (err) {
+          showStatus('AI Studio: ' + (err.message || 'Could not transform photo. Try again.'));
+        } finally {
+          isAiMagicBusy = false;
+          aiLoadingOverlay.classList.add('hidden');
+          renderAiMagicControls();
+        }
+      }
+
+      toggleAiMagicBtn.addEventListener('click', () => {
+        aiMagicPanel.classList.toggle('hidden');
+        stickerPanel.classList.add('hidden');
+        aiBgPanel.classList.add('hidden');
+      });
+
+      aiRestoreOrigBtn.addEventListener('click', () => {
+        if (!rawUserImg || isAiMagicBusy) return;
+        userImg = rawUserImg;
+        activeAiStyleKey = '';
+        lastCaptured = null;
+        resetTransform(0.78);
+        renderAiMagicControls();
+        showStatus('Original photo restored.');
+      });
 
       // ================= LEAD CAPTURE & WHEEL STORAGE HELPERS =================
       function getLeadSession() {
@@ -1349,7 +1560,7 @@
 
       function pumpFaceMesh(now) {
         if (!needsFaceMesh() || !faceMesh || arBusy || videoEl.readyState < 2) return;
-        if (now - arLastRun < 60) return; // ~16 FPS smooth tracking without draining phone battery
+        if (now - arLastRun < 60) return;
         arLastRun = now;
         arBusy = true;
         faceMesh.send({ image: videoEl }).catch(() => { arBusy = false; });
@@ -1370,13 +1581,11 @@
       function evaluateAutoSmile() {
         if (!autoSmileEnabled || !isCameraOn || isCountingDown || isRecordingBurst || isRecordingGuestbook) {
           smileHoldStart = 0;
-          smileScoreDisplay = 0;
           return;
         }
         const now = performance.now();
         if (now < smileCooldownUntil || !arFaces.length) {
           smileHoldStart = 0;
-          smileScoreDisplay = 0;
           return;
         }
 
@@ -1397,8 +1606,6 @@
           if (score > maxSmile) maxSmile = score;
         }
 
-        smileScoreDisplay = maxSmile;
-        // Neutral face is ~0.35-0.38; a clear smile crosses ~0.435
         if (maxSmile >= 0.435) {
           if (!smileHoldStart) smileHoldStart = now;
           if (now - smileHoldStart >= 650) {
@@ -1427,7 +1634,6 @@
           const cheekA = mapVideoLandmark(lm[234], targetW, targetH);
           const cheekB = mapVideoLandmark(lm[454], targetW, targetH);
 
-          const eyeMidX = (leftEye.x + rightEye.x) / 2;
           const eyeMidY = (leftEye.y + rightEye.y) / 2;
           const eyeDist = Math.hypot(rightEye.x - leftEye.x, rightEye.y - leftEye.y);
           const faceW = Math.hypot(cheekB.x - cheekA.x, cheekB.y - cheekA.y);
@@ -1439,131 +1645,80 @@
           if (activeArProp === 'crown') {
             targetCtx.translate(forehead.x, forehead.y - faceH * 0.12);
             targetCtx.rotate(roll);
-            const cw = faceW * 0.92;
-            const ch = cw * 0.56;
+            const cw = faceW * 0.92, ch = cw * 0.56;
             const grad = targetCtx.createLinearGradient(-cw/2, -ch, cw/2, 0);
-            grad.addColorStop(0, '#fef08a');
-            grad.addColorStop(0.5, '#f5c542');
-            grad.addColorStop(1, '#d97706');
-            targetCtx.fillStyle = grad;
-            targetCtx.strokeStyle = '#78350f';
+            grad.addColorStop(0, '#fef08a'); grad.addColorStop(0.5, '#f5c542'); grad.addColorStop(1, '#d97706');
+            targetCtx.fillStyle = grad; targetCtx.strokeStyle = '#78350f';
             targetCtx.lineWidth = Math.max(3, cw * 0.025);
             targetCtx.beginPath();
-            targetCtx.moveTo(-cw * 0.48, 0);
-            targetCtx.lineTo(-cw * 0.54, -ch * 0.78);
-            targetCtx.lineTo(-cw * 0.24, -ch * 0.36);
-            targetCtx.lineTo(0, -ch);
-            targetCtx.lineTo(cw * 0.24, -ch * 0.36);
-            targetCtx.lineTo(cw * 0.54, -ch * 0.78);
-            targetCtx.lineTo(cw * 0.48, 0);
-            targetCtx.closePath();
-            targetCtx.fill();
-            targetCtx.stroke();
+            targetCtx.moveTo(-cw * 0.48, 0); targetCtx.lineTo(-cw * 0.54, -ch * 0.78);
+            targetCtx.lineTo(-cw * 0.24, -ch * 0.36); targetCtx.lineTo(0, -ch);
+            targetCtx.lineTo(cw * 0.24, -ch * 0.36); targetCtx.lineTo(cw * 0.54, -ch * 0.78);
+            targetCtx.lineTo(cw * 0.48, 0); targetCtx.closePath();
+            targetCtx.fill(); targetCtx.stroke();
 
-            // Crown jewels
-            const gems = [[-cw * 0.28, -ch * 0.2, '#e11d48'], [0, -ch * 0.34, '#3b82f6'], [cw * 0.28, -ch * 0.2, '#e11d48']];
-            gems.forEach(([gx, gy, col]) => {
-              targetCtx.beginPath();
-              targetCtx.arc(gx, gy, cw * 0.055, 0, Math.PI * 2);
-              targetCtx.fillStyle = col;
-              targetCtx.fill();
-              targetCtx.strokeStyle = '#fff';
-              targetCtx.lineWidth = 2;
-              targetCtx.stroke();
+            [[-cw * 0.28, -ch * 0.2, '#e11d48'], [0, -ch * 0.34, '#3b82f6'], [cw * 0.28, -ch * 0.2, '#e11d48']].forEach(([gx, gy, col]) => {
+              targetCtx.beginPath(); targetCtx.arc(gx, gy, cw * 0.055, 0, Math.PI * 2);
+              targetCtx.fillStyle = col; targetCtx.fill();
+              targetCtx.strokeStyle = '#fff'; targetCtx.lineWidth = 2; targetCtx.stroke();
             });
           } else if (activeArProp === 'shades') {
             targetCtx.translate(noseBridge.x, eyeMidY);
             targetCtx.rotate(roll);
-            const lensW = eyeDist * 0.62;
-            const lensH = lensW * 0.62;
-            const gap = eyeDist * 0.14;
+            const lensW = eyeDist * 0.62, lensH = lensW * 0.62, gap = eyeDist * 0.14;
             targetCtx.fillStyle = 'rgba(15, 23, 42, 0.92)';
             targetCtx.strokeStyle = '#f5c542';
             targetCtx.lineWidth = Math.max(4, eyeDist * 0.045);
 
-            // Left & right lenses
             drawRoundedRect(targetCtx, -gap/2 - lensW, -lensH/2, lensW, lensH, lensH * 0.28);
             targetCtx.fill(); targetCtx.stroke();
             drawRoundedRect(targetCtx, gap/2, -lensH/2, lensW, lensH, lensH * 0.28);
             targetCtx.fill(); targetCtx.stroke();
 
-            // Bridge & subtle reflection shine
             targetCtx.beginPath();
-            targetCtx.moveTo(-gap/2, -lensH * 0.18);
-            targetCtx.lineTo(gap/2, -lensH * 0.18);
+            targetCtx.moveTo(-gap/2, -lensH * 0.18); targetCtx.lineTo(gap/2, -lensH * 0.18);
             targetCtx.stroke();
 
             targetCtx.strokeStyle = 'rgba(255,255,255,0.45)';
             targetCtx.lineWidth = Math.max(3, lensW * 0.07);
             targetCtx.beginPath();
-            targetCtx.moveTo(-gap/2 - lensW * 0.72, -lensH * 0.22);
-            targetCtx.lineTo(-gap/2 - lensW * 0.32, lensH * 0.22);
-            targetCtx.moveTo(gap/2 + lensW * 0.24, -lensH * 0.22);
-            targetCtx.lineTo(gap/2 + lensW * 0.64, lensH * 0.22);
+            targetCtx.moveTo(-gap/2 - lensW * 0.72, -lensH * 0.22); targetCtx.lineTo(-gap/2 - lensW * 0.32, lensH * 0.22);
+            targetCtx.moveTo(gap/2 + lensW * 0.24, -lensH * 0.22); targetCtx.lineTo(gap/2 + lensW * 0.64, lensH * 0.22);
             targetCtx.stroke();
           } else if (activeArProp === 'santa') {
             targetCtx.translate(forehead.x, forehead.y - faceH * 0.04);
             targetCtx.rotate(roll);
-            const hw = faceW * 1.18;
-            const hh = hw * 0.78;
-            // Red cone
+            const hw = faceW * 1.18, hh = hw * 0.78;
             targetCtx.fillStyle = '#dc2626';
             targetCtx.beginPath();
             targetCtx.moveTo(-hw * 0.45, 0);
             targetCtx.quadraticCurveTo(-hw * 0.08, -hh * 1.05, hw * 0.48, -hh * 0.55);
-            targetCtx.lineTo(hw * 0.44, 0);
-            targetCtx.closePath();
-            targetCtx.fill();
-            // White fur brim
+            targetCtx.lineTo(hw * 0.44, 0); targetCtx.closePath(); targetCtx.fill();
             targetCtx.fillStyle = '#f8fafc';
             drawRoundedRect(targetCtx, -hw * 0.52, -hh * 0.16, hw * 1.04, hh * 0.24, hh * 0.12);
             targetCtx.fill();
-            // Pom-pom
-            targetCtx.beginPath();
-            targetCtx.arc(hw * 0.5, -hh * 0.52, hw * 0.12, 0, Math.PI * 2);
-            targetCtx.fill();
+            targetCtx.beginPath(); targetCtx.arc(hw * 0.5, -hh * 0.52, hw * 0.12, 0, Math.PI * 2); targetCtx.fill();
           } else if (activeArProp === 'ribbon') {
             targetCtx.translate(forehead.x, forehead.y - faceH * 0.15);
             targetCtx.rotate(roll);
-            const rw = faceW * 0.72;
-            const rh = rw * 0.44;
-            targetCtx.fillStyle = '#e11d48';
-            targetCtx.strokeStyle = '#f5c542';
+            const rw = faceW * 0.72, rh = rw * 0.44;
+            targetCtx.fillStyle = '#e11d48'; targetCtx.strokeStyle = '#f5c542';
             targetCtx.lineWidth = Math.max(3, rw * 0.03);
-            // Left bow loop
-            targetCtx.beginPath();
-            targetCtx.ellipse(-rw * 0.28, 0, rw * 0.3, rh * 0.48, -0.2, 0, Math.PI * 2);
-            targetCtx.fill(); targetCtx.stroke();
-            // Right bow loop
-            targetCtx.beginPath();
-            targetCtx.ellipse(rw * 0.28, 0, rw * 0.3, rh * 0.48, 0.2, 0, Math.PI * 2);
-            targetCtx.fill(); targetCtx.stroke();
-            // Center knot
-            targetCtx.beginPath();
-            targetCtx.arc(0, 0, rw * 0.12, 0, Math.PI * 2);
-            targetCtx.fillStyle = '#f5c542';
-            targetCtx.fill();
+            targetCtx.beginPath(); targetCtx.ellipse(-rw * 0.28, 0, rw * 0.3, rh * 0.48, -0.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.beginPath(); targetCtx.ellipse(rw * 0.28, 0, rw * 0.3, rh * 0.48, 0.2, 0, Math.PI * 2); targetCtx.fill(); targetCtx.stroke();
+            targetCtx.beginPath(); targetCtx.arc(0, 0, rw * 0.12, 0, Math.PI * 2); targetCtx.fillStyle = '#f5c542'; targetCtx.fill();
           } else if (activeArProp === 'halo') {
             targetCtx.translate(forehead.x, forehead.y - faceH * 0.28);
             targetCtx.rotate(roll);
-            const rx = faceW * 0.52;
-            const ry = rx * 0.26;
-            targetCtx.strokeStyle = '#f5c542';
-            targetCtx.lineWidth = Math.max(6, faceW * 0.038);
-            targetCtx.shadowColor = '#f5c542';
-            targetCtx.shadowBlur = 18;
-            targetCtx.beginPath();
-            targetCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-            targetCtx.stroke();
-            // Orbiting stars
+            const rx = faceW * 0.52, ry = rx * 0.26;
+            targetCtx.strokeStyle = '#f5c542'; targetCtx.lineWidth = Math.max(6, faceW * 0.038);
+            targetCtx.shadowColor = '#f5c542'; targetCtx.shadowBlur = 18;
+            targetCtx.beginPath(); targetCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); targetCtx.stroke();
             for (let s = 0; s < 5; s++) {
               const ang = t + (s * Math.PI * 2) / 5;
-              const sx = Math.cos(ang) * rx;
-              const sy = Math.sin(ang) * ry;
               targetCtx.font = `${Math.round(faceW * 0.14)}px system-ui`;
-              targetCtx.textAlign = 'center';
-              targetCtx.textBaseline = 'middle';
-              targetCtx.fillText('✨', sx, sy);
+              targetCtx.textAlign = 'center'; targetCtx.textBaseline = 'middle';
+              targetCtx.fillText('✨', Math.cos(ang) * rx, Math.sin(ang) * ry);
             }
           } else if (activeArProp === 'hearts') {
             const leftCheekPt = mapVideoLandmark(lm[50], targetW, targetH);
@@ -1571,22 +1726,15 @@
             const blushR = faceW * 0.14;
             [leftCheekPt, rightCheekPt].forEach((pt) => {
               const g = targetCtx.createRadialGradient(pt.x, pt.y, 2, pt.x, pt.y, blushR);
-              g.addColorStop(0, 'rgba(244, 63, 94, 0.42)');
-              g.addColorStop(1, 'rgba(244, 63, 94, 0)');
-              targetCtx.fillStyle = g;
-              targetCtx.beginPath();
-              targetCtx.arc(pt.x, pt.y, blushR, 0, Math.PI * 2);
-              targetCtx.fill();
+              g.addColorStop(0, 'rgba(244, 63, 94, 0.42)'); g.addColorStop(1, 'rgba(244, 63, 94, 0)');
+              targetCtx.fillStyle = g; targetCtx.beginPath(); targetCtx.arc(pt.x, pt.y, blushR, 0, Math.PI * 2); targetCtx.fill();
             });
             targetCtx.translate(forehead.x, forehead.y - faceH * 0.22);
             targetCtx.rotate(roll);
-            const hSize = Math.round(faceW * 0.18);
-            targetCtx.font = `${hSize}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`;
-            targetCtx.textAlign = 'center';
-            targetCtx.textBaseline = 'middle';
+            targetCtx.font = `${Math.round(faceW * 0.18)}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`;
+            targetCtx.textAlign = 'center'; targetCtx.textBaseline = 'middle';
             [-0.42, 0, 0.42].forEach((off, idx) => {
-              const bob = Math.sin(t * 1.4 + idx) * (faceH * 0.04);
-              targetCtx.fillText('💖', off * faceW, bob - (idx === 1 ? faceH * 0.08 : 0));
+              targetCtx.fillText('💖', off * faceW, Math.sin(t * 1.4 + idx) * (faceH * 0.04) - (idx === 1 ? faceH * 0.08 : 0));
             });
           }
 
@@ -1599,12 +1747,8 @@
           document.querySelectorAll('#arPropStrip .chip-btn').forEach((b) => b.classList.remove('active'));
           btn.classList.add('active');
           activeArProp = btn.dataset.ar || 'none';
-          if (activeArProp !== 'none') {
-            await ensureFaceMesh();
-          } else if (!autoSmileEnabled) {
-            arFaces = [];
-            arStatusPill.textContent = 'Tap a prop';
-          }
+          if (activeArProp !== 'none') await ensureFaceMesh();
+          else if (!autoSmileEnabled) { arFaces = []; arStatusPill.textContent = 'Tap a prop'; }
         });
       });
 
@@ -1638,16 +1782,12 @@
         const ac = getAudioCtx();
         if (!ac) return;
         try {
-          const osc = ac.createOscillator();
-          const gain = ac.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, ac.currentTime);
+          const osc = ac.createOscillator(), gain = ac.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(freq, ac.currentTime);
           gain.gain.setValueAtTime(vol, ac.currentTime);
           gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + duration);
-          osc.connect(gain);
-          gain.connect(ac.destination);
-          osc.start();
-          osc.stop(ac.currentTime + duration);
+          osc.connect(gain); gain.connect(ac.destination);
+          osc.start(); osc.stop(ac.currentTime + duration);
         } catch {}
       }
 
@@ -1659,29 +1799,18 @@
           const bufferSize = Math.floor(ac.sampleRate * 0.075);
           const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
           const data = buffer.getChannelData(0);
-          for (let i = 0; i < bufferSize; i++) {
-            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.22));
-          }
-          const src = ac.createBufferSource();
-          src.buffer = buffer;
-          const filter = ac.createBiquadFilter();
-          filter.type = 'bandpass';
-          filter.frequency.value = 1800;
-          const gain = ac.createGain();
-          gain.gain.setValueAtTime(0.28, ac.currentTime);
-          src.connect(filter);
-          filter.connect(gain);
-          gain.connect(ac.destination);
-          src.start();
+          for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.22));
+          const src = ac.createBufferSource(); src.buffer = buffer;
+          const filter = ac.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 1800;
+          const gain = ac.createGain(); gain.gain.setValueAtTime(0.28, ac.currentTime);
+          src.connect(filter); filter.connect(gain); gain.connect(ac.destination); src.start();
         } catch {}
       }
 
       function triggerShutterFlash() {
         playShutterClick();
         shutterFlash.classList.add('flash-on');
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => shutterFlash.classList.remove('flash-on'));
-        });
+        requestAnimationFrame(() => requestAnimationFrame(() => shutterFlash.classList.remove('flash-on')));
       }
 
       toggleGuideBtn.addEventListener('click', () => {
@@ -1783,8 +1912,7 @@
         const seq = getPlaybackSequence();
         if (!seq.length) return 0;
         const stepMs = boothMode === 'boomerang' ? 75 : 460;
-        const step = Math.floor((performance.now() - animStartTime) / stepMs) % seq.length;
-        return seq[step];
+        return seq[Math.floor((performance.now() - animStartTime) / stepMs) % seq.length];
       }
 
       function setStudioLook(lookKey) {
@@ -1865,7 +1993,7 @@
       async function applyAiBackground(style) {
         if (!rawUserImg || isAiBusy) return;
         if (style === 'reset') {
-          userImg = rawUserImg; draw(); showStatus('Original background restored.'); return;
+          userImg = rawUserImg; activeAiStyleKey = ''; draw(); showStatus('Original background restored.'); return;
         }
         isAiBusy = true;
         showStatus('🪄 AI is removing your background...');
@@ -1916,7 +2044,11 @@
         }
       }
 
-      toggleAiBgBtn.addEventListener('click', () => { aiBgPanel.classList.toggle('hidden'); stickerPanel.classList.add('hidden'); });
+      toggleAiBgBtn.addEventListener('click', () => {
+        aiBgPanel.classList.toggle('hidden');
+        stickerPanel.classList.add('hidden');
+        aiMagicPanel.classList.add('hidden');
+      });
       document.querySelectorAll('.ai-bg-opt').forEach((btn) => btn.addEventListener('click', () => applyAiBackground(btn.dataset.bg)));
 
       // ================= LOAD EVENT & STICKERS =================
@@ -1982,6 +2114,7 @@
         }
         if (wheelPrizes.length < 2) wheelPrizes = DEFAULT_WHEEL_PRIZES.slice();
         syncWheelButtonLabel();
+        renderAiMagicControls();
 
         if (ev.wall_enabled !== false) {
           wallPostBtn.classList.remove('hidden');
@@ -2017,6 +2150,7 @@
 
         loadEventStickers(ev.id);
         selectFrame(0);
+        setPhotoLoadedUI(false);
         logAnalytics('booth_open');
       }
 
@@ -2170,7 +2304,11 @@
         }
       }
 
-      toggleStickersBtn.addEventListener('click', () => { stickerPanel.classList.toggle('hidden'); aiBgPanel.classList.add('hidden'); });
+      toggleStickersBtn.addEventListener('click', () => {
+        stickerPanel.classList.toggle('hidden');
+        aiBgPanel.classList.add('hidden');
+        aiMagicPanel.classList.add('hidden');
+      });
       stickerSizeSlider.addEventListener('input', (e) => { const s = getSelectedSticker(); if (s) { s.size = parseFloat(e.target.value); lastCaptured = null; if (!renderLoopId) draw(); } });
       stickerRotateSlider.addEventListener('input', (e) => { const s = getSelectedSticker(); if (s) { s.rotation = parseFloat(e.target.value); lastCaptured = null; if (!renderLoopId) draw(); } });
       deleteStickerBtn.addEventListener('click', () => { placedStickers = placedStickers.filter((s) => s.id !== selectedStickerId); lastCaptured = null; selectSticker(null); });
@@ -2216,20 +2354,16 @@
       function drawCenteredTitleBlock(targetCtx, text, centerX, startY, maxWidth, startSize = 32, minSingleSize = 22) {
         const clean = String(text || 'VIRTUAL PHOTOBOOTH').trim();
         targetCtx.save();
-        targetCtx.textAlign = 'center';
-        targetCtx.textBaseline = 'middle';
-
+        targetCtx.textAlign = 'center'; targetCtx.textBaseline = 'middle';
         let size = startSize;
         while (size >= minSingleSize) {
           targetCtx.font = `800 ${size}px system-ui, -apple-system, sans-serif`;
           if (targetCtx.measureText(clean).width <= maxWidth) {
             targetCtx.fillText(clean, centerX, startY + 14);
-            targetCtx.restore();
-            return startY + 52;
+            targetCtx.restore(); return startY + 52;
           }
           size -= 1;
         }
-
         const words = clean.split(/\s+/);
         let line1 = clean, line2 = '';
         if (words.length > 1) {
@@ -2257,8 +2391,7 @@
         let size = startSize;
         const clean = String(text || '').trim();
         targetCtx.save();
-        targetCtx.textAlign = 'center';
-        targetCtx.textBaseline = 'middle';
+        targetCtx.textAlign = 'center'; targetCtx.textBaseline = 'middle';
         while (size > minSize) {
           targetCtx.font = `${weight} ${size}px system-ui, -apple-system, sans-serif`;
           if (targetCtx.measureText(clean).width <= maxWidth) break;
@@ -2473,7 +2606,6 @@
         }
         ctx.restore();
 
-        // Live AR Face-Tracked Props (baked into live preview AND Video Guestbook recordings!)
         if (isCameraOn && activeArProp !== 'none') {
           drawArPropsOnContext(ctx, canvas.width, canvas.height);
         }
@@ -2494,12 +2626,10 @@
         const activeEff = getCurrentEffect();
         if (activeEff !== 'none') drawActiveEffect(activeEff);
 
-        // Live Camera Face Safe-Zone Guide (Never exported)
         if (isCameraOn && showFaceGuide && !hideSelection && !isCountingDown && !isRecordingBurst && !isRecordingGuestbook) {
           drawFaceSafeGuide();
         }
 
-        // Auto-Smile Live Feedback Pill (Never exported)
         if (isCameraOn && autoSmileEnabled && !hideSelection && !isCountingDown && !isRecordingBurst && !isRecordingGuestbook) {
           const isSmiling = smileHoldStart > 0;
           ctx.save();
@@ -2514,7 +2644,6 @@
           ctx.restore();
         }
 
-        // Recording Burst Indicator (Boomerang)
         if (isRecordingBurst && !hideSelection) {
           ctx.save();
           ctx.fillStyle = 'rgba(239, 68, 68, 0.92)';
@@ -2527,7 +2656,6 @@
           ctx.restore();
         }
 
-        // Video Guestbook Live REC Timer Pill (shown on preview only — not burned into video? Wait: hideSelection=true during recording keeps exported video clean!)
         if (isRecordingGuestbook && !hideSelection) {
           const elapsed = Math.min(guestbookMaxSec, Math.floor((performance.now() - guestbookStartTs) / 1000));
           const secStr = String(elapsed).padStart(2, '0');
@@ -2542,7 +2670,6 @@
           ctx.restore();
         }
 
-        // Guided Countdown Overlay
         if (countdownNum > 0 && !hideSelection) {
           ctx.save();
           ctx.fillStyle = 'rgba(0,0,0,0.38)';
@@ -2562,7 +2689,7 @@
         }
       }
 
-      // ================= LIVE CAMERA (ALL 6 MODES + AUDIO FOR GUESTBOOK) =================
+      // ================= LIVE CAMERA (ALL 6 MODES + AUDIO) =================
       async function startCamera(mode) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           showStatus('Live camera blocked in this browser. Tap "From Gallery" or open in Safari/Chrome.');
@@ -2578,7 +2705,6 @@
               audio: wantAudio
             });
           } catch {
-            // Fallback to video-only if mic permission is unavailable
             mediaStream = await navigator.mediaDevices.getUserMedia({
               video: { facingMode: { ideal: facingMode }, width: { ideal: 1080 }, height: { ideal: 1920 } },
               audio: false
@@ -2600,6 +2726,7 @@
           adjustSliders.classList.add('hidden');
           stickerPanel.classList.add('hidden');
           aiBgPanel.classList.add('hidden');
+          aiMagicPanel.classList.add('hidden');
           flipCamBtn.textContent = facingMode === 'user' ? '🔄 Back Cam' : '🔄 Front Cam';
 
           if (isGuestbookMode()) {
@@ -2715,9 +2842,7 @@
         const finalMime = guestbookRec.mimeType || mime || 'video/webm';
         const ext = finalMime.includes('mp4') ? 'mp4' : 'webm';
 
-        guestbookRec.ondataavailable = (e) => {
-          if (e.data && e.data.size > 0) guestbookChunks.push(e.data);
-        };
+        guestbookRec.ondataavailable = (e) => { if (e.data && e.data.size > 0) guestbookChunks.push(e.data); };
 
         guestbookRec.onstop = () => {
           if (guestbookTimer) { clearInterval(guestbookTimer); guestbookTimer = null; }
@@ -2754,21 +2879,13 @@
         guestbookTimer = setInterval(() => {
           const sec = Math.floor((performance.now() - guestbookStartTs) / 1000);
           snapBtn.textContent = `⏹️ Stop (${Math.min(sec, guestbookMaxSec)}/${guestbookMaxSec}s)`;
-          if (sec >= guestbookMaxSec) {
-            stopGuestbookRecording(true);
-          }
+          if (sec >= guestbookMaxSec) stopGuestbookRecording(true);
         }, 250);
       }
 
       snapBtn.addEventListener('click', async () => {
         if (!isCameraOn) return;
-
-        // If already recording Video Guestbook, tapping stops & saves early!
-        if (isGuestbookMode() && isRecordingGuestbook) {
-          stopGuestbookRecording(true);
-          return;
-        }
-
+        if (isGuestbookMode() && isRecordingGuestbook) { stopGuestbookRecording(true); return; }
         if (isCountingDown) return;
         getAudioCtx();
         isCountingDown = true; snapBtn.disabled = true;
@@ -2791,7 +2908,7 @@
             if (i < 2) await sleep(420);
           }
           if (shots.length === 3) {
-            rawUserImg = buildPhotoStripCanvas(shots); userImg = rawUserImg;
+            rawUserImg = buildPhotoStripCanvas(shots); userImg = rawUserImg; activeAiStyleKey = '';
             lastCaptured = null; backedUpThisShot = false;
             stopCamera(); setPhotoLoadedUI(true); draw();
             logAnalytics('photo_capture');
@@ -2809,7 +2926,7 @@
             if (i < 3) await sleep(420);
           }
           if (shots.length === 4) {
-            rawUserImg = buildCollageCanvas(shots); userImg = rawUserImg;
+            rawUserImg = buildCollageCanvas(shots); userImg = rawUserImg; activeAiStyleKey = '';
             lastCaptured = null; backedUpThisShot = false;
             stopCamera(); setPhotoLoadedUI(true); draw();
             logAnalytics('photo_capture');
@@ -2860,12 +2977,14 @@
         } else {
           await runCountdown(3, 'SMILE!');
           if (isCameraOn) {
-            rawUserImg = grabCurrentVideoFrame(canvas.width, canvas.height); userImg = rawUserImg;
+            rawUserImg = grabCurrentVideoFrame(canvas.width, canvas.height); userImg = rawUserImg; activeAiStyleKey = '';
             triggerShutterFlash();
             lastCaptured = null; backedUpThisShot = false;
             stopCamera(); setPhotoLoadedUI(true); resetTransform(1.0);
             logAnalytics('photo_capture');
-            showStatus('Nice shot! Try Studio Looks, AI Remove BG, or stickers!');
+            showStatus(currentEvent?.ai_enabled
+              ? 'Nice shot! Try 🤖 AI Magic Portrait, Studio Looks, or Stickers!'
+              : 'Nice shot! Try Studio Looks, AI Remove BG, or stickers!');
           }
         }
 
@@ -2909,6 +3028,13 @@
         toolButtonsRow.classList.toggle('hidden', isGuestbookMode());
         toggleStickersBtn.disabled = !ready || isGuestbookMode();
         toggleAiBgBtn.disabled = !singleReady;
+
+        const showAiMagic = Boolean(currentEvent?.ai_enabled) && boothMode === 'single';
+        toggleAiMagicBtn.classList.toggle('hidden', !showAiMagic);
+        toggleAiMagicBtn.disabled = !singleReady;
+        if (!showAiMagic || !ready) aiMagicPanel.classList.add('hidden');
+        renderAiMagicControls();
+
         downloadBtn.disabled = shareBtn.disabled = wallPostBtn.disabled = videoBtn.disabled = clearPhotoBtn.disabled = !ready;
         resetBtn.disabled = !singleReady;
         syncVideoBtnVisibility();
@@ -2923,7 +3049,7 @@
         guestbookPlayback.removeAttribute('src');
         guestbookPlayback.classList.add('hidden');
 
-        rawUserImg = null; userImg = null; animFrames = [];
+        rawUserImg = null; userImg = null; animFrames = []; activeAiStyleKey = '';
         lastCaptured = null; backedUpThisShot = false;
         placedStickers = []; selectSticker(null); photoInput.value = '';
         baseScale = 1; scale = 1; rotation = 0; posX = 0; posY = 0;
@@ -2960,7 +3086,7 @@
         if (boothMode === 'strip') {
           const imgs = await Promise.all(files.slice(0, 3).map(readFileAsImage));
           while (imgs.length < 3) imgs.push(imgs[imgs.length - 1]);
-          rawUserImg = buildPhotoStripCanvas(imgs); userImg = rawUserImg;
+          rawUserImg = buildPhotoStripCanvas(imgs); userImg = rawUserImg; activeAiStyleKey = '';
           lastCaptured = null; backedUpThisShot = false;
           setPhotoLoadedUI(true); draw();
           logAnalytics('photo_capture');
@@ -2968,7 +3094,7 @@
         } else if (boothMode === 'collage') {
           const imgs = await Promise.all(files.slice(0, 4).map(readFileAsImage));
           while (imgs.length < 4) imgs.push(imgs[imgs.length % imgs.length]);
-          rawUserImg = buildCollageCanvas(imgs); userImg = rawUserImg;
+          rawUserImg = buildCollageCanvas(imgs); userImg = rawUserImg; activeAiStyleKey = '';
           lastCaptured = null; backedUpThisShot = false;
           setPhotoLoadedUI(true); draw();
           logAnalytics('photo_capture');
@@ -2987,11 +3113,13 @@
           showStatus(boothMode === 'boomerang' ? '🔁 Boomerang ready! Save as Animated GIF or Video.' : '✨ Animated GIF ready! Save as GIF or Looping Video.');
         } else {
           const img = await readFileAsImage(files[0]);
-          rawUserImg = img; userImg = img;
+          rawUserImg = img; userImg = img; activeAiStyleKey = '';
           lastCaptured = null; backedUpThisShot = false;
           setPhotoLoadedUI(true); resetTransform(0.78);
           logAnalytics('photo_capture');
-          showStatus('Drag/pinch to fit, or try Studio Looks, AI Remove BG & Stickers!');
+          showStatus(currentEvent?.ai_enabled
+            ? 'Drag/pinch to fit, or tap 🤖 AI Magic Portrait to transform!'
+            : 'Drag/pinch to fit, or try Studio Looks, AI Remove BG & Stickers!');
         }
         photoInput.value = '';
       });
@@ -3137,7 +3265,7 @@
       }
 
       function backupToGoogleDrive(guestName = '', force = false) {
-        if (isGuestbookMode()) return; // Video guestbook clips live in Supabase wall_photos
+        if (isGuestbookMode()) return;
         if (typeof DRIVE_BACKUP_URL === 'undefined' || !DRIVE_BACKUP_URL || !currentEvent) return;
         if (backedUpThisShot && !force) return;
         backedUpThisShot = true;
