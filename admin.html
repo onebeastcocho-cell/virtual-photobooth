@@ -13,7 +13,7 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; padding: 20px; background: #0f172a; color: #f8fafc; }
-    .container { max-width: 1020px; margin: 0 auto; }
+    .container { max-width: 1040px; margin: 0 auto; }
     .card {
       background: #1e293b; border: 1px solid #334155; border-radius: 14px;
       padding: 18px; margin-bottom: 18px;
@@ -26,6 +26,7 @@
       width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569;
       background: #0f172a; color: #fff; font-size: 0.9rem;
     }
+    textarea { resize: vertical; min-height: 110px; line-height: 1.45; }
     input[type="color"] { height: 42px; padding: 4px; cursor: pointer; }
     button {
       padding: 9px 13px; border: none; border-radius: 8px; font-weight: 700;
@@ -42,6 +43,8 @@
     .btn-amber { background: #d97706; color: #fff; }
     .btn-cyan { background: #0891b2; color: #fff; }
     .btn-fuchsia { background: #c026d3; color: #fff; }
+    .btn-orange { background: #ea580c; color: #fff; }
+    .btn-emerald { background: #059669; color: #fff; }
     .btn-danger { background: #ef4444; color: #fff; }
     .btn-ghost { background: #334155; color: #f8fafc; }
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px; }
@@ -60,6 +63,7 @@
     .badge-live { background: #881337; color: #fda4af; }
     .badge-cyan { background: #164e63; color: #a5f3fc; }
     .badge-fuchsia { background: #701a75; color: #f5d0fe; }
+    .badge-orange { background: #7c2d12; color: #fed7aa; }
     .badge-warn { background: #451a03; color: #fdba74; border: 1px solid #9a3412; }
     .badge-ratio { background: #334155; color: #e2e8f0; margin-top: 4px; font-size: 0.7rem; }
     .badge-effect { background: #1e3a8a; color: #bfdbfe; margin-top: 4px; font-size: 0.68rem; }
@@ -133,7 +137,7 @@
       background: #1e293b; border: 1px solid #475569; border-radius: 14px;
       padding: 18px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
     }
-    .modal-wide { max-width: 820px; }
+    .modal-wide { max-width: 860px; }
     .control-section {
       background: #0f172a; border: 1px solid #334155; border-radius: 12px;
       padding: 14px; margin-top: 12px;
@@ -149,6 +153,33 @@
     .wall-item img { width: 100%; height: 150px; object-fit: contain; border-radius: 6px; background: #1e293b; }
     .wall-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
     .wall-actions button { padding: 5px 6px; font-size: 0.72rem; }
+
+    /* ROI Analytics Styles */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .kpi-card {
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px;
+      padding: 12px; text-align: center;
+    }
+    .kpi-val { font-size: 1.45rem; font-weight: 800; color: #f5c542; }
+    .kpi-label { font-size: 0.74rem; color: #94a3b8; margin-top: 2px; }
+    .bar-row { display: grid; grid-template-columns: 110px 1fr 44px; gap: 8px; align-items: center; margin-bottom: 7px; font-size: 0.8rem; }
+    .bar-track { height: 12px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #f5c542); border-radius: 999px; }
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table.leads-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    table.leads-table th, table.leads-table td {
+      padding: 8px 10px; border-bottom: 1px solid #334155; text-align: left;
+    }
+    table.leads-table th { color: #94a3b8; font-weight: 700; background: #1e293b; position: sticky; top: 0; }
+    .code-chip {
+      display: inline-block; padding: 2px 8px; border-radius: 6px;
+      background: #f5c542; color: #0f172a; font-weight: 800; font-size: 0.74rem;
+    }
   </style>
 </head>
 <body>
@@ -171,7 +202,7 @@
       <div class="top-bar">
         <div>
           <h1 style="margin:0;">Photobooth SaaS Admin</h1>
-          <small style="color:#94a3b8;">Manage events, frames, stickers, 16:9 Live Video Frames, Photo Mosaics &amp; Show Control</small>
+          <small style="color:#94a3b8;">Manage events, frames, 16:9 Live Broadcasts, Photo Mosaics, Spin-to-Win Leads &amp; ROI Reports</small>
         </div>
         <button id="logoutBtn" class="btn-ghost">Sign Out</button>
       </div>
@@ -236,6 +267,126 @@
     </div>
   </div>
 
+  <!-- Leads & Spin-to-Win Prize Wheel Setup Modal -->
+  <div id="engagementModal" class="modal hidden">
+    <div class="modal-card modal-wide" style="max-width:660px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <h3 id="engModalTitle" style="margin:0;">🎡 Leads &amp; Spin-to-Win Setup</h3>
+        <button type="button" class="btn-ghost" onclick="closeEngagementModal()">Close</button>
+      </div>
+      <div id="engStatusMsg" class="msg" style="min-height:18px;"></div>
+
+      <div class="control-section">
+        <div class="control-head">
+          <h4>📋 Lead / Raffle Opt-In Form</h4>
+          <label class="check-label">
+            <input type="checkbox" id="engLeadEnabled" />
+            <strong>Enable Lead Capture</strong>
+          </label>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>Guest Opt-In Prompt Message</label>
+          <input type="text" id="engLeadPrompt" placeholder="Enter your details to unlock your HD photo &amp; join the raffle!" />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Custom Field Label (leave blank to hide)</label>
+            <input type="text" id="engLeadCustomLabel" placeholder="e.g. Barangay / Organization / Company" />
+          </div>
+          <div style="display:flex;align-items:flex-end;padding-bottom:8px;">
+            <label class="check-label">
+              <input type="checkbox" id="engLeadReqContact" />
+              Require Mobile Number or Email
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-section">
+        <div class="control-head">
+          <h4>🎡 Spin-to-Win Prize Wheel</h4>
+          <label class="check-label">
+            <input type="checkbox" id="engWheelEnabled" />
+            <strong>Enable Prize Wheel</strong>
+          </label>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <button type="button" class="btn-ghost" style="font-size:0.75rem;padding:6px 10px;" onclick="applyWheelPreset('lgu')">🏛️ LGU / Fiesta Preset</button>
+          <button type="button" class="btn-ghost" style="font-size:0.75rem;padding:6px 10px;" onclick="applyWheelPreset('party')">💍 Wedding / Party Preset</button>
+          <button type="button" class="btn-ghost" style="font-size:0.75rem;padding:6px 10px;" onclick="applyWheelPreset('brand')">🛍️ Brand Activation Preset</button>
+        </div>
+        <div>
+          <label>Wheel Prizes (one prize per line — 2 to 10 slices; include "Try Again" for non-winning slices)</label>
+          <textarea id="engWheelPrizes" placeholder="🎉 Grand Raffle Entry&#10;🎁 Event Souvenir&#10;📸 VIP Photo Print&#10;✨ Try Again"></textarea>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button type="button" class="btn-ghost" onclick="closeEngagementModal()">Cancel</button>
+        <button type="button" class="btn-green" onclick="saveEngagementSettings()">💾 Save Lead &amp; Wheel Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROI Analytics & Captured Leads Modal -->
+  <div id="analyticsModal" class="modal hidden">
+    <div class="modal-card modal-wide">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <h3 id="anModalTitle" style="margin:0;">📊 Event ROI Analytics &amp; Leads</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-gold" onclick="printClientRoiReport()">🖨️ Print / Save ROI Report (PDF)</button>
+          <button type="button" class="btn-green" onclick="exportEventLeadsCsv()">⬇️ Export Leads CSV</button>
+          <button type="button" class="btn-ghost" onclick="refreshAnalyticsModal()">🔄 Refresh</button>
+          <button type="button" class="btn-ghost" onclick="closeAnalyticsModal()">Close</button>
+        </div>
+      </div>
+
+      <div id="anLoading" class="msg">Loading analytics...</div>
+
+      <div id="anBody" class="hidden">
+        <div id="anKpiGrid" class="kpi-grid"></div>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <div class="control-section" style="margin-top:0;">
+            <div class="control-head"><h4>⏰ Peak Event Hours</h4></div>
+            <div id="anHoursChart"></div>
+          </div>
+          <div class="control-section" style="margin-top:0;">
+            <div class="control-head"><h4>📸 Top Modes &amp; Frames</h4></div>
+            <div id="anModesChart"></div>
+            <div style="margin-top:12px;border-top:1px solid #334155;padding-top:10px;">
+              <div style="font-size:0.78rem;color:#94a3b8;font-weight:700;margin-bottom:6px;">TOP FRAMES</div>
+              <div id="anFramesChart"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <div class="control-head">
+            <h4>📋 Captured Leads &amp; Prize Winners (<span id="anLeadCount">0</span>)</h4>
+            <input type="text" id="anLeadSearch" placeholder="🔍 Search guest name, contact, or WIN-XXXX code..." style="max-width:300px;padding:7px 10px;font-size:0.82rem;" oninput="renderLeadsTable()" />
+          </div>
+          <div class="table-wrap" style="max-height:280px;overflow-y:auto;">
+            <table class="leads-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Contact</th>
+                  <th id="anCustomColHead">Organization</th>
+                  <th>Prize Won</th>
+                  <th>Claim Code</th>
+                  <th>Time</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="anLeadsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Live Show Control & Client Moderator PIN Modal -->
   <div id="showControlModal" class="modal hidden">
     <div class="modal-card modal-wide" style="max-width:680px;">
@@ -248,7 +399,6 @@
       </div>
       <div id="scStatusMsg" class="msg" style="min-height:20px;"></div>
 
-      <!-- 1. Lower-Third Nameplate -->
       <div class="control-section">
         <div class="control-head">
           <h4>🎤 TV-Style Lower-Third Nameplate</h4>
@@ -270,7 +420,6 @@
         </div>
       </div>
 
-      <!-- 2. Scrolling Sponsor / Announcement Ticker -->
       <div class="control-section">
         <div class="control-head">
           <h4>📢 Scrolling Sponsor &amp; Announcement Ticker</h4>
@@ -286,7 +435,6 @@
         </div>
       </div>
 
-      <!-- 3. 16:9 Live Video Frame Remote Toggle -->
       <div class="control-section">
         <div class="control-head">
           <h4>🖼️ 16:9 Live Video Event Frame (OBS Overlay)</h4>
@@ -299,7 +447,6 @@
         </div>
       </div>
 
-      <!-- 4. Client Moderator PIN & Mobile Link -->
       <div class="control-section">
         <div class="control-head">
           <h4>🔑 Client Moderator Access (mod.html)</h4>
@@ -425,6 +572,9 @@
     let stickerLookup = {};
     let wallPhotoLookup = {};
     let currentShowEventId = null;
+    let currentEngEventId = null;
+    let currentAnalyticsEventId = null;
+    let currentAnalyticsData = { ev: null, rows: [], leads: [], wallCount: 0, summary: null };
 
     const EFFECT_LABELS = {
       none: '',
@@ -441,6 +591,33 @@
       vintage: '🎞️ Warm Film'
     };
 
+    const WHEEL_PRESETS = {
+      lgu: [
+        '🎉 Grand Raffle Entry',
+        '🎁 Official Event Souvenir',
+        '🛍️ Sponsor Eco-Bag',
+        '🎟️ Bonus Raffle Ticket',
+        '📸 Free Printed Photo',
+        '✨ Try Again'
+      ],
+      party: [
+        '🥂 VIP Table Shoutout',
+        '🎁 Party Favor Box',
+        '📸 Instant Print Keepsake',
+        '🍬 Sweet Treat Pack',
+        '🎵 Song Request Pass',
+        '✨ Try Again'
+      ],
+      brand: [
+        '🏆 20% OFF Voucher',
+        '🎁 Free Branded Merch',
+        '☕ Free Drink / Treat',
+        '🎟️ Grand Draw Entry',
+        '💳 ₱100 Gift Code',
+        '✨ Try Again'
+      ]
+    };
+
     function getBrandLabel() {
       return typeof BRAND_NAME !== 'undefined' && BRAND_NAME ? BRAND_NAME : 'Virtual Photobooth by John';
     }
@@ -449,6 +626,28 @@
       return String(str || '').replace(/[&<>"']/g, (m) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
+    }
+
+    function csvCell(val) {
+      const s = String(val ?? '').replace(/\r?\n/g, ' ');
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+
+    function buildLeadsCsvString(leads, customLabel) {
+      const headers = ['Name', 'Contact', customLabel || 'Organization', 'Prize Won', 'Claim Code', 'Consent', 'Submitted At'];
+      const lines = [headers.map(csvCell).join(',')];
+      leads.forEach((l) => {
+        lines.push([
+          l.guest_name || '',
+          l.contact_info || '',
+          l.custom_field || '',
+          l.prize_won || '',
+          l.claim_code || '',
+          l.consent_given ? 'Yes' : 'No',
+          l.created_at ? new Date(l.created_at).toLocaleString() : ''
+        ].map(csvCell).join(','));
+      });
+      return '\uFEFF' + lines.join('\n');
     }
 
     function safeFilePart(str, fallback = 'item') {
@@ -635,6 +834,8 @@
                 </div>
               </div>
               <div class="badges-col">
+                ${ev.lead_capture_enabled ? '<span class="badge badge-orange">📋 LEADS ON</span>' : ''}
+                ${ev.wheel_enabled ? '<span class="badge badge-orange">🎡 WHEEL ON</span>' : ''}
                 ${ev.mosaic_target_url ? '<span class="badge badge-fuchsia">🧩 MOSAIC READY</span>' : ''}
                 ${ev.lower_third_visible || ev.ticker_visible ? '<span class="badge badge-live">🔴 GRAPHICS ON AIR</span>' : ''}
                 ${modPin ? '<span class="badge badge-cyan">🔑 MOD PIN SET</span>' : ''}
@@ -659,6 +860,8 @@
               <button class="btn-ghost" onclick="copyEventUrl('${ev.id}', 'fbLiveUrl', 'FB Live / OBS Broadcast link (1920×1080 Browser Source)')">Copy FB Live Link</button>
               <button class="btn-ghost" onclick="copyEventUrl('${ev.id}', 'obsOverlayUrl', 'Transparent OBS PiP + 16:9 Live Frame link (1920×1080 Browser Source)')">🎬 Copy OBS Overlay</button>
               <button class="btn-cyan" onclick="openShowControlModal('${ev.id}')">🎛️ Live Show Control &amp; Mod PIN</button>
+              <button class="btn-orange" onclick="openEngagementModal('${ev.id}')">🎡 Leads &amp; Prize Wheel</button>
+              <button class="btn-emerald" onclick="openAnalyticsModal('${ev.id}')">📊 ROI Report &amp; Leads</button>
               <button class="btn-teal" id="zipBtn-${ev.id}" onclick="exportClientZip('${ev.id}')">📦 Download Client ZIP</button>
               <button class="btn-amber" onclick="openWallModeration('${ev.id}')">🛡️ Manage Wall Photos</button>
               <button class="btn-primary" onclick="openEditEventModal('${ev.id}')">✏️ Edit Event</button>
@@ -823,6 +1026,325 @@
       if (!ev || !ev[key]) return;
       await navigator.clipboard.writeText(ev[key]);
       alert(`${label} copied:\n${ev[key]}`);
+    };
+
+    /* ===============================
+       LEADS & SPIN-TO-WIN WHEEL MODAL
+       =============================== */
+    window.openEngagementModal = (eventId) => {
+      const ev = eventLookup[eventId];
+      if (!ev) return;
+      currentEngEventId = eventId;
+      document.getElementById('engModalTitle').textContent = `🎡 Leads & Spin-to-Win — ${ev.title}`;
+      document.getElementById('engStatusMsg').textContent = '';
+      document.getElementById('engLeadEnabled').checked = Boolean(ev.lead_capture_enabled);
+      document.getElementById('engLeadPrompt').value = ev.lead_prompt || 'Enter your details to unlock your HD photo & join the raffle!';
+      document.getElementById('engLeadCustomLabel').value = ev.lead_custom_label ?? 'Barangay / Organization';
+      document.getElementById('engLeadReqContact').checked = ev.lead_require_contact !== false;
+      document.getElementById('engWheelEnabled').checked = Boolean(ev.wheel_enabled);
+      const prizes = Array.isArray(ev.wheel_prizes) && ev.wheel_prizes.length >= 2 ? ev.wheel_prizes : WHEEL_PRESETS.lgu;
+      document.getElementById('engWheelPrizes').value = prizes.join('\n');
+      document.getElementById('engagementModal').classList.remove('hidden');
+    };
+
+    window.closeEngagementModal = () => document.getElementById('engagementModal').classList.add('hidden');
+
+    window.applyWheelPreset = (key) => {
+      const list = WHEEL_PRESETS[key] || WHEEL_PRESETS.lgu;
+      document.getElementById('engWheelPrizes').value = list.join('\n');
+    };
+
+    window.saveEngagementSettings = async () => {
+      const ev = eventLookup[currentEngEventId];
+      if (!ev) return;
+      const prizes = document.getElementById('engWheelPrizes').value
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 10);
+
+      if (document.getElementById('engWheelEnabled').checked && prizes.length < 2) {
+        document.getElementById('engStatusMsg').textContent = 'Please enter at least 2 prize slices (one per line).';
+        return;
+      }
+
+      const updates = {
+        lead_capture_enabled: document.getElementById('engLeadEnabled').checked,
+        lead_prompt: document.getElementById('engLeadPrompt').value.trim() || 'Enter your details to unlock your HD photo & join the raffle!',
+        lead_custom_label: document.getElementById('engLeadCustomLabel').value.trim(),
+        lead_require_contact: document.getElementById('engLeadReqContact').checked,
+        wheel_enabled: document.getElementById('engWheelEnabled').checked,
+        wheel_prizes: prizes.length >= 2 ? prizes : WHEEL_PRESETS.lgu
+      };
+
+      const { error } = await db.from('events').update(updates).eq('id', currentEngEventId);
+      if (error) {
+        document.getElementById('engStatusMsg').textContent = 'Save failed: ' + error.message;
+        return;
+      }
+      closeEngagementModal();
+      loadEvents();
+    };
+
+    /* ===============================
+       ROI ANALYTICS & LEADS MODAL
+       =============================== */
+    function renderBarList(containerId, entries, emptyText) {
+      const el = document.getElementById(containerId);
+      if (!entries.length) {
+        el.innerHTML = `<small style="color:#64748b;">${emptyText}</small>`;
+        return;
+      }
+      const maxVal = Math.max(1, ...entries.map(([, v]) => v));
+      el.innerHTML = entries.map(([label, val]) => `
+        <div class="bar-row">
+          <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e2e8f0;">${esc(label)}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round((val / maxVal) * 100)}%;"></div></div>
+          <div style="text-align:right;font-weight:700;color:#f5c542;">${val}</div>
+        </div>
+      `).join('');
+    }
+
+    function computeAnalyticsSummary(ev, rows, leads, wallCount) {
+      const counts = {
+        booth_open: 0, photo_capture: 0, photo_export: 0, share_click: 0,
+        wall_post: 0, lead_submit: 0, wheel_spin: 0, gallery_view: 0, gallery_download: 0
+      };
+      const hourCounts = {};
+      const modeCounts = {};
+      const frameCounts = {};
+
+      rows.forEach((r) => {
+        if (counts[r.event_type] !== undefined) counts[r.event_type]++;
+        if (r.created_at) {
+          const hr = new Date(r.created_at).getHours();
+          const hrLabel = `${(hr % 12) || 12}:00 ${hr >= 12 ? 'PM' : 'AM'}`;
+          hourCounts[hrLabel] = (hourCounts[hrLabel] || 0) + 1;
+        }
+        if ((r.event_type === 'photo_capture' || r.event_type === 'photo_export') && r.mode && r.mode !== 'gallery') {
+          const m = r.mode.replace('_video', ' (Video)');
+          modeCounts[m] = (modeCounts[m] || 0) + 1;
+        }
+        if (r.event_type === 'photo_export' && r.frame_name) {
+          frameCounts[r.frame_name] = (frameCounts[r.frame_name] || 0) + 1;
+        }
+      });
+
+      const totalExports = Math.max(ev.download_count || 0, counts.photo_export);
+      const winnersCount = leads.filter((l) => l.claim_code).length;
+      const conversionPct = counts.booth_open > 0
+        ? Math.min(100, Math.round((totalExports / counts.booth_open) * 100))
+        : 0;
+
+      const topHours = Object.entries(hourCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const topModes = Object.entries(modeCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const topFrames = Object.entries(frameCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+      return { counts, totalExports, wallCount, leadsCount: leads.length, winnersCount, conversionPct, topHours, topModes, topFrames };
+    }
+
+    window.openAnalyticsModal = async (eventId) => {
+      const ev = eventLookup[eventId];
+      if (!ev) return;
+      currentAnalyticsEventId = eventId;
+      document.getElementById('anModalTitle').textContent = `📊 ROI Analytics & Leads — ${ev.title}`;
+      document.getElementById('anCustomColHead').textContent = ev.lead_custom_label || 'Organization';
+      document.getElementById('anLeadSearch').value = '';
+      document.getElementById('analyticsModal').classList.remove('hidden');
+      await refreshAnalyticsModal();
+    };
+
+    window.closeAnalyticsModal = () => document.getElementById('analyticsModal').classList.add('hidden');
+
+    window.refreshAnalyticsModal = async () => {
+      const ev = eventLookup[currentAnalyticsEventId];
+      if (!ev) return;
+      const loading = document.getElementById('anLoading');
+      const body = document.getElementById('anBody');
+      loading.textContent = 'Loading ROI analytics & leads...';
+      loading.classList.remove('hidden');
+      body.classList.add('hidden');
+
+      try {
+        const [anRes, leadRes, wallRes] = await Promise.all([
+          db.from('event_analytics').select('*').eq('event_id', String(ev.id)).order('created_at', { ascending: false }).limit(5000),
+          db.from('event_leads').select('*').eq('event_id', String(ev.id)).order('created_at', { ascending: false }).limit(2000),
+          db.from('wall_photos').select('id', { count: 'exact', head: true }).eq('event_id', ev.id)
+        ]);
+
+        const rows = anRes.data || [];
+        const leads = leadRes.data || [];
+        const wallCount = wallRes.count || 0;
+        const summary = computeAnalyticsSummary(ev, rows, leads, wallCount);
+
+        currentAnalyticsData = { ev, rows, leads, wallCount, summary };
+
+        document.getElementById('anKpiGrid').innerHTML = [
+          [summary.counts.booth_open, 'Booth Visits'],
+          [summary.counts.photo_capture, 'Photos Captured'],
+          [summary.totalExports, 'Total Exports'],
+          [summary.counts.share_click, 'Social Shares'],
+          [wallCount, 'Wall / Mosaic Photos'],
+          [summary.counts.gallery_view, 'Gallery Views'],
+          [summary.leadsCount, 'Captured Leads'],
+          [summary.winnersCount, 'Prize Winners']
+        ].map(([v, l]) => `
+          <div class="kpi-card">
+            <div class="kpi-val">${v}</div>
+            <div class="kpi-label">${l}</div>
+          </div>
+        `).join('');
+
+        renderBarList('anHoursChart', summary.topHours, 'No hourly activity recorded yet.');
+        renderBarList('anModesChart', summary.topModes, 'No mode activity recorded yet.');
+        renderBarList('anFramesChart', summary.topFrames, 'No frame exports recorded yet.');
+        renderLeadsTable();
+
+        loading.classList.add('hidden');
+        body.classList.remove('hidden');
+      } catch (err) {
+        loading.textContent = 'Could not load analytics: ' + (err.message || err);
+      }
+    };
+
+    window.renderLeadsTable = () => {
+      const q = (document.getElementById('anLeadSearch')?.value || '').trim().toLowerCase();
+      const all = currentAnalyticsData.leads || [];
+      const filtered = q ? all.filter((l) =>
+        `${l.guest_name} ${l.contact_info} ${l.custom_field} ${l.prize_won} ${l.claim_code}`.toLowerCase().includes(q)
+      ) : all;
+
+      document.getElementById('anLeadCount').textContent = filtered.length;
+      const tbody = document.getElementById('anLeadsBody');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:#64748b;text-align:center;padding:18px;">No leads or prize spins recorded yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((l) => `
+        <tr>
+          <td><strong>${esc(l.guest_name || 'Guest')}</strong></td>
+          <td>${esc(l.contact_info || '—')}</td>
+          <td>${esc(l.custom_field || '—')}</td>
+          <td>${esc(l.prize_won || '—')}</td>
+          <td>${l.claim_code ? `<span class="code-chip">${esc(l.claim_code)}</span>` : '—'}</td>
+          <td style="color:#94a3b8;white-space:nowrap;">${l.created_at ? new Date(l.created_at).toLocaleString() : ''}</td>
+          <td><button class="btn-danger" style="padding:4px 8px;font-size:0.72rem;" onclick="deleteLead('${l.id}')">✕</button></td>
+        </tr>
+      `).join('');
+    };
+
+    window.deleteLead = async (leadId) => {
+      if (!confirm('Delete this lead entry?')) return;
+      await db.from('event_leads').delete().eq('id', leadId);
+      refreshAnalyticsModal();
+    };
+
+    window.exportEventLeadsCsv = () => {
+      const { ev, leads } = currentAnalyticsData;
+      if (!ev) return;
+      if (!leads || !leads.length) return alert('No leads captured for this event yet.');
+      const csv = buildLeadsCsvString(leads, ev.lead_custom_label || 'Organization');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Leads-${ev.slug}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    };
+
+    window.printClientRoiReport = () => {
+      const { ev, summary } = currentAnalyticsData;
+      if (!ev || !summary) return;
+      const theme = ev.theme_color || '#1e3a5f';
+      const accent = ev.accent_color || '#f5c542';
+      const showBrand = ev.show_branding !== false;
+
+      const barsHtml = (entries, empty) => {
+        if (!entries.length) return `<p style="color:#64748b;font-size:13px;">${empty}</p>`;
+        const max = Math.max(1, ...entries.map(([, v]) => v));
+        return entries.map(([label, v]) => `
+          <div style="display:grid;grid-template-columns:130px 1fr 48px;gap:10px;align-items:center;margin-bottom:8px;font-size:13px;">
+            <div>${esc(label)}</div>
+            <div style="height:12px;background:#e2e8f0;border-radius:99px;overflow:hidden;">
+              <div style="height:100%;width:${Math.round((v / max) * 100)}%;background:${theme};"></div>
+            </div>
+            <div style="text-align:right;font-weight:700;">${v}</div>
+          </div>
+        `).join('');
+      };
+
+      const win = window.open('', '_blank', 'width=920,height=780');
+      if (!win) return alert('Please allow pop-ups to print or save the Client ROI Report.');
+
+      win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Event ROI Report — ${esc(ev.title)}</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 32px; color: #0f172a; background: #fff; }
+    .banner { background: ${theme}; color: #fff; padding: 26px 28px; border-radius: 16px; border-bottom: 6px solid ${accent}; }
+    .banner small { color: ${accent}; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; }
+    .banner h1 { margin: 6px 0 4px; font-size: 26px; }
+    .banner p { margin: 0; opacity: 0.9; font-size: 13px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 22px 0; }
+    .kpi { border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; text-align: center; background: #f8fafc; }
+    .kpi strong { display: block; font-size: 26px; color: ${theme}; }
+    .kpi span { font-size: 12px; color: #475569; font-weight: 600; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 16px; }
+    .box { border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; }
+    .box h3 { margin: 0 0 12px; font-size: 15px; color: ${theme}; }
+    .foot { margin-top: 28px; padding-top: 14px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; font-size: 12px; color: #64748b; }
+    @media print { .no-print { display: none; } body { padding: 14px; } }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="text-align:right;margin-bottom:14px;">
+    <button onclick="window.print()" style="padding:10px 18px;background:${theme};color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">🖨️ Print / Save as PDF</button>
+  </div>
+  <div class="banner">
+    <small>Post-Event Performance &amp; Engagement Report</small>
+    <h1>${esc(ev.title)}</h1>
+    <p>Generated on ${new Date().toLocaleString()} &nbsp;•&nbsp; Event Code: ${esc(ev.slug)}</p>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><strong>${summary.counts.booth_open}</strong><span>Booth Sessions</span></div>
+    <div class="kpi"><strong>${summary.totalExports}</strong><span>Total Photo Exports</span></div>
+    <div class="kpi"><strong>${summary.counts.share_click}</strong><span>Social Share Taps</span></div>
+    <div class="kpi"><strong>${summary.wallCount}</strong><span>Live Wall / Mosaic Photos</span></div>
+    <div class="kpi"><strong>${summary.counts.gallery_view}</strong><span>Public Gallery Views</span></div>
+    <div class="kpi"><strong>${summary.counts.gallery_download}</strong><span>Gallery Downloads</span></div>
+    <div class="kpi"><strong>${summary.leadsCount}</strong><span>Captured Guest Leads</span></div>
+    <div class="kpi"><strong>${summary.winnersCount}</strong><span>Spin-to-Win Prizes Claimed</span></div>
+  </div>
+
+  <div class="cols">
+    <div class="box">
+      <h3>⏰ Peak Engagement Hours</h3>
+      ${barsHtml(summary.topHours, 'No hourly breakdown recorded yet.')}
+    </div>
+    <div class="box">
+      <h3>📸 Most Popular Booth Modes</h3>
+      ${barsHtml(summary.topModes, 'No mode breakdown recorded yet.')}
+      <h3 style="margin-top:18px;">🖼️ Most Used Event Frames</h3>
+      ${barsHtml(summary.topFrames, 'No frame breakdown recorded yet.')}
+    </div>
+  </div>
+
+  <div class="foot">
+    <div>Public Gallery: ${esc(ev.galleryUrl)}</div>
+    <div>${showBrand ? `Prepared by ${esc(getBrandLabel())}` : 'Confidential Event Report'}</div>
+  </div>
+</body>
+</html>`);
+      win.document.close();
+      setTimeout(() => win.print(), 350);
     };
 
     /* ===============================
@@ -1375,14 +1897,14 @@
       btn.textContent = '⏳ Gathering files...';
 
       try {
-        const { data: wallPhotos, error: wpErr } = await db
-          .from('wall_photos')
-          .select('*')
-          .eq('event_id', eventId)
-          .order('created_at', { ascending: true });
-        if (wpErr) throw wpErr;
+        const [wpRes, leadRes] = await Promise.all([
+          db.from('wall_photos').select('*').eq('event_id', eventId).order('created_at', { ascending: true }),
+          db.from('event_leads').select('*').eq('event_id', String(eventId)).order('created_at', { ascending: true })
+        ]);
+        if (wpRes.error) throw wpRes.error;
 
-        const photos = wallPhotos || [];
+        const photos = wpRes.data || [];
+        const leads = leadRes.data || [];
         const frames = ev.frames || [];
         const stickers = ev.stickers || [];
         const hasLiveFrame = Boolean(ev.live_frame_url);
@@ -1450,6 +1972,10 @@
           }
         }
 
+        if (leads.length) {
+          root.file('04_Leads_and_Winners.csv', buildLeadsCsvString(leads, ev.lead_custom_label || 'Organization'));
+        }
+
         const summaryLines = [
           `EVENT ARCHIVE — CLIENT COPY`,
           `====================================`,
@@ -1457,6 +1983,7 @@
           `Event Slug: ${ev.slug}`,
           `Total Guest Exports Recorded: ${ev.download_count || 0}`,
           `Archived Guest Photos: ${photos.length}`,
+          `Captured Leads / Prize Entries: ${leads.length}`,
           `Event Frames Included: ${frames.length}${hasLiveFrame ? ' (+ 16:9 Live Video Frame)' : ''}${hasMosaicTarget ? ' (+ Mosaic Target)' : ''}`,
           `Custom Stickers Included: ${stickers.length}`,
           `Exported On: ${new Date().toLocaleString()}`,
@@ -1480,7 +2007,7 @@
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 10000);
 
-        alert(`Client ZIP downloaded (${photos.length} guest photos, ${frames.length} frames, ${stickers.length} stickers).`);
+        alert(`Client ZIP downloaded (${photos.length} guest photos, ${frames.length} frames, ${stickers.length} stickers, ${leads.length} leads).`);
       } catch (err) {
         alert('Could not create Client ZIP: ' + (err.message || err));
       } finally {
@@ -1498,7 +2025,7 @@
 
       if (!confirm(
         `PERMANENTLY DELETE "${ev.title}"?\n\n` +
-        `This deletes the event AND wipes all its Frames, 16:9 Live Frame, Mosaic Target, Stickers, and Live Wall photos from Supabase Storage.\n\n` +
+        `This deletes the event AND wipes all its Frames, 16:9 Live Frame, Mosaic Target, Stickers, Leads, Analytics, and Live Wall photos.\n\n` +
         `Tip: Click "📦 Download Client ZIP" first if you need a USB or Google Drive backup!`
       )) return;
 
@@ -1515,7 +2042,11 @@
         ];
         await removeStorageFiles('frames', frameUrls);
         await removeStorageFiles('wall_photos', (wallPhotos || []).map(p => p.image_url));
-        await db.from('event_mod_pins').delete().eq('event_id', String(eventId));
+        await Promise.all([
+          db.from('event_mod_pins').delete().eq('event_id', String(eventId)),
+          db.from('event_leads').delete().eq('event_id', String(eventId)),
+          db.from('event_analytics').delete().eq('event_id', String(eventId))
+        ]);
         const { error } = await db.from('events').delete().eq('id', eventId);
         if (error) throw error;
         loadEvents();
