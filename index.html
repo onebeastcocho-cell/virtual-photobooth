@@ -129,25 +129,35 @@
     }
     .shutter-flash.flash-on { opacity: 0.9; transition: none; }
 
+    #guestbookPlayback {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: contain; background: #090d16; z-index: 14;
+    }
+
     .cam-overlay-tools {
-      position: absolute; bottom: 10px; left: 10px; right: 10px;
-      display: flex; justify-content: space-between; gap: 6px;
+      position: absolute; bottom: 8px; left: 8px; right: 8px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px;
       z-index: 12; pointer-events: none;
     }
     .cam-pill-btn {
       pointer-events: auto;
-      background: rgba(15, 23, 42, 0.78) !important;
+      background: rgba(15, 23, 42, 0.8) !important;
       color: #f8fafc !important;
       border: 1px solid rgba(255, 255, 255, 0.28) !important;
-      padding: 5px 10px !important;
+      padding: 5px 9px !important;
       border-radius: 999px !important;
-      font-size: 0.72rem !important;
+      font-size: 0.7rem !important;
       font-weight: 700 !important;
       backdrop-filter: blur(6px);
     }
     .cam-pill-btn.active-pill {
       border-color: var(--accent) !important;
       color: var(--accent) !important;
+    }
+    .cam-pill-btn.smile-on {
+      border-color: #10b981 !important;
+      color: #6ee7b7 !important;
+      background: rgba(6, 95, 70, 0.85) !important;
     }
 
     canvas { width: 100%; height: 100%; display: block; cursor: grab; }
@@ -156,7 +166,7 @@
     .controls { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
     .source-grid, .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .secondary-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .cam-controls { display: grid; grid-template-columns: 1fr 1.5fr 0.8fr; gap: 10px; }
+    .cam-controls { display: grid; grid-template-columns: 1fr 1.55fr 0.8fr; gap: 10px; }
 
     .booth-card button, .upload-btn, .ghost-link {
       padding: 12px 10px; border: none; border-radius: 10px; font-weight: 700;
@@ -168,6 +178,8 @@
     .btn-cam { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
     .upload-btn { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; }
     .btn-snap { background: #ef4444; color: #fff; font-size: 0.9rem; }
+    .btn-snap.stop-rec { background: #b91c1c; animation: recPulse 1s infinite; }
+    @keyframes recPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.6); } 50% { box-shadow: 0 0 0 8px rgba(239,68,68,0); } }
     .btn-flip { background: #334155; color: #fff; }
     .btn-tool {
       background: rgba(245, 197, 66, 0.16); color: var(--accent);
@@ -201,6 +213,26 @@
       border: 1px solid rgba(255,255,255,0.18) !important;
     }
     .chip-btn.active { background: var(--accent); color: #0f172a; border-color: transparent !important; }
+
+    .ar-bar {
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(245, 197, 66, 0.35);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ar-bar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--accent);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
 
     .sticker-panel, .ai-panel {
       background: rgba(15, 23, 42, 0.62); border: 1px solid rgba(255, 255, 255, 0.16);
@@ -251,51 +283,21 @@
     .style-pill { padding: 9px !important; font-size: 0.8rem !important; border: 2px solid transparent !important; border-radius: 10px !important; }
     .style-pill.active { border-color: #fff !important; box-shadow: 0 0 0 2px rgba(245,197,66,0.5); }
 
-    /* Spin-to-Win Wheel Styles */
-    .wheel-stage {
-      position: relative;
-      width: 280px;
-      height: 280px;
-      margin: 14px auto;
-    }
+    .wheel-stage { position: relative; width: 280px; height: 280px; margin: 14px auto; }
     .wheel-pointer {
-      position: absolute;
-      top: -10px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 0;
-      height: 0;
-      border-left: 14px solid transparent;
-      border-right: 14px solid transparent;
-      border-top: 26px solid #f5c542;
-      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.7));
-      z-index: 5;
+      position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+      width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent;
+      border-top: 26px solid #f5c542; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.7)); z-index: 5;
     }
-    #wheelCanvas {
-      width: 280px;
-      height: 280px;
-      border-radius: 50%;
-      cursor: default;
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
-    }
+    #wheelCanvas { width: 280px; height: 280px; border-radius: 50%; cursor: default; box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55); }
     .prize-ticket {
       background: linear-gradient(135deg, rgba(245, 197, 66, 0.18), rgba(16, 185, 129, 0.16));
-      border: 2px dashed var(--accent);
-      border-radius: 14px;
-      padding: 14px;
-      margin: 12px 0;
+      border: 2px dashed var(--accent); border-radius: 14px; padding: 14px; margin: 12px 0;
     }
     .prize-ticket h4 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
     .prize-code {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--accent);
-      color: #0f172a;
-      font-weight: 900;
-      letter-spacing: 1px;
-      font-size: 0.95rem;
+      display: inline-block; margin-top: 6px; padding: 6px 14px; border-radius: 999px;
+      background: var(--accent); color: #0f172a; font-weight: 900; letter-spacing: 1px; font-size: 0.95rem;
     }
   </style>
 </head>
@@ -308,7 +310,7 @@
       <div class="hero-pill">✨ Instant Browser Photobooth • Zero App Needed</div>
       <h1 id="landingBrandTitle">Virtual Photobooth by John</h1>
       <p>
-        Turn every guest's smartphone into a branded studio photobooth, live Photo Mosaic contributor, and interactive Facebook Live experience—complete with 3-shot strips, Boomerangs, AI background removal, Spin-to-Win raffles &amp; ROI analytics.
+        Turn every guest's smartphone into an AR-powered studio photobooth, 15-second Video Guestbook, live Photo Mosaic contributor, and interactive Facebook Live experience—complete with Auto-Smile capture, Spin-to-Win raffles &amp; ROI reports.
       </p>
       <div class="hero-cta-row">
         <a id="heroBookBtn" class="cta-primary" href="#" target="_blank">📅 Book Your Event Now</a>
@@ -318,8 +320,8 @@
 
     <h2 class="section-title">Why Event Hosts &amp; Brands Love It</h2>
     <div class="feature-grid">
-      <div class="feature-card"><div class="feature-icon">📱</div><h3>No App Download</h3><p>Works directly in Chrome &amp; Safari on iPhone and Android—guests just scan your Printable QR Standee and snap.</p></div>
-      <div class="feature-card"><div class="feature-icon">🎞️</div><h3>Studio Strips &amp; GIFs</h3><p>1:1 Feed, 9:16 Story frames, guided 3-pose strips, 4-shot collages, Boomerangs, Studio Looks &amp; AI background removal.</p></div>
+      <div class="feature-card"><div class="feature-icon">👑</div><h3>Live AR Face Props &amp; Auto-Smile</h3><p>Crowns, shades, ribbons &amp; hats lock onto up to 3 faces in real time—plus hands-free Auto-Smile shutter detection.</p></div>
+      <div class="feature-card"><div class="feature-icon">🎬</div><h3>Strips, GIFs &amp; Video Guestbook</h3><p>1:1 &amp; 9:16 frames, 3-pose strips, 4-shot collages, Boomerangs, AI BG Removal &amp; 15-second framed audio video greetings.</p></div>
       <div class="feature-card"><div class="feature-icon">🧩</div><h3>Live Photo Mosaic Wall</h3><p>Every guest photo color-matches live to build a giant LGU seal, couple portrait, or brand emblem—printable in HD.</p></div>
       <div class="feature-card"><div class="feature-icon">🎥</div><h3>FB Live, OBS &amp; Raffles</h3><p>16:9 Live Video frames, remote lower-thirds, Spin-to-Win prize wheel, lead capture CSVs &amp; post-event ROI reports.</p></div>
     </div>
@@ -333,9 +335,9 @@
           <div class="price-sub">Birthdays, Baptisms &amp; Intimate Gatherings</div>
           <ul class="price-list">
             <li>1 custom event frame (1:1 or 9:16)</li>
-            <li>3-Shot Strip, 4-Shot Collage, Studio Looks &amp; Stickers</li>
-            <li>Boomerang &amp; 3-Frame GIF Mode</li>
-            <li>Unlimited guest photos (7 days active) + Printable QR Standee</li>
+            <li>AR Face Props, Auto-Smile, 3-Strip &amp; 4-Collage</li>
+            <li>Boomerang, 3-Frame GIF &amp; 15s Video Guestbook</li>
+            <li>Unlimited guest exports (7 days) + Printable QR Standee</li>
           </ul>
         </div>
         <a class="price-btn landing-book-link" href="#" target="_blank">Inquire Starter</a>
@@ -388,29 +390,49 @@
   </header>
 
   <main id="boothMain" class="booth-card hidden">
-    <!-- 5-Mode Bar -->
+    <!-- 6-Mode Bar -->
     <div class="mode-switch">
       <button id="modeSingleBtn" class="mode-btn active" data-mode="single" type="button">📸 Single</button>
       <button id="modeStripBtn" class="mode-btn" data-mode="strip" type="button">🎞️ 3-Strip</button>
       <button id="modeCollageBtn" class="mode-btn" data-mode="collage" type="button">🖼️ Collage</button>
       <button id="modeBoomerangBtn" class="mode-btn" data-mode="boomerang" type="button">🔁 Boomerang</button>
       <button id="modeGif3Btn" class="mode-btn" data-mode="gif3" type="button">✨ 3-Frame GIF</button>
+      <button id="modeGuestbookBtn" class="mode-btn" data-mode="guestbook" type="button">🎥 Guestbook (15s)</button>
     </div>
 
     <div id="frameTabs" class="frame-tabs hidden"></div>
 
     <div id="canvasWrap" class="canvas-wrap">
       <canvas id="boothCanvas" width="1080" height="1080"></canvas>
+      <video id="guestbookPlayback" class="hidden" controls playsinline loop></video>
       <div id="shutterFlash" class="shutter-flash"></div>
       <div id="camOverlayTools" class="cam-overlay-tools hidden">
-        <button id="toggleSoundBtn" class="cam-pill-btn active-pill" type="button">🔊 Sound: ON</button>
-        <button id="toggleGuideBtn" class="cam-pill-btn active-pill" type="button">🎯 Face Guide: ON</button>
+        <button id="toggleSoundBtn" class="cam-pill-btn active-pill" type="button">🔊 Sound</button>
+        <button id="toggleSmileBtn" class="cam-pill-btn" type="button">😊 Smile Snap: OFF</button>
+        <button id="toggleGuideBtn" class="cam-pill-btn active-pill" type="button">🎯 Guide</button>
       </div>
     </div>
 
     <video id="liveVideo" autoplay playsinline muted></video>
 
     <div class="controls">
+      <!-- Live AR Face-Tracked Props Bar (Shown automatically while Live Camera is active) -->
+      <div id="arPropBar" class="ar-bar hidden">
+        <div class="ar-bar-head">
+          <span>👑 Live AR Face Props (On-Device)</span>
+          <span id="arStatusPill" style="color:#94a3b8;font-weight:600;text-transform:none;">Tap a prop</span>
+        </div>
+        <div class="chip-strip" id="arPropStrip">
+          <button class="chip-btn active" data-ar="none" type="button">None</button>
+          <button class="chip-btn" data-ar="crown" type="button">👑 Crown</button>
+          <button class="chip-btn" data-ar="shades" type="button">🕶️ Shades</button>
+          <button class="chip-btn" data-ar="santa" type="button">🎅 Santa Hat</button>
+          <button class="chip-btn" data-ar="ribbon" type="button">🎀 Ribbon</button>
+          <button class="chip-btn" data-ar="halo" type="button">✨ Star Halo</button>
+          <button class="chip-btn" data-ar="hearts" type="button">💖 Hearts</button>
+        </div>
+      </div>
+
       <div id="selectedStickerBar" class="selected-sticker-bar hidden">
         <div class="selected-sticker-head">
           <span>✨ Editing Sticker (drag to move)</span>
@@ -450,7 +472,7 @@
         <div class="slider-row"><span>Rotate</span><input type="range" id="rotateSlider" min="-180" max="180" step="1" value="0" disabled /></div>
       </div>
 
-      <div class="source-grid">
+      <div class="source-grid" id="toolButtonsRow">
         <button id="toggleStickersBtn" class="btn-tool" type="button" disabled>✨ Stickers &amp; Text</button>
         <button id="toggleAiBgBtn" class="btn-ai" type="button" disabled>🪄 AI Remove BG</button>
       </div>
@@ -488,7 +510,7 @@
 
       <button id="wallPostBtn" class="hidden" type="button" disabled>📺 Post to Live Wall / Stream</button>
 
-      <!-- Spin-to-Win Prize Wheel Trigger (Shown when wheel_enabled is ON) -->
+      <!-- Spin-to-Win Prize Wheel Trigger -->
       <button id="openWheelBtn" class="btn-wheel hidden" type="button">🎡 Spin-to-Win Event Prize!</button>
 
       <div class="secondary-row">
@@ -496,7 +518,7 @@
         <a id="eventGalleryLink" class="ghost-link" href="#">🖼️ Event Gallery</a>
         <a id="eventMosaicLink" class="ghost-link hidden" href="#">🧩 Photo Mosaic</a>
         <button id="resetBtn" class="ghost-btn" type="button" disabled>Reset Fit</button>
-        <button id="clearPhotoBtn" class="ghost-btn" type="button" disabled>Clear Photo</button>
+        <button id="clearPhotoBtn" class="ghost-btn" type="button" disabled>Clear</button>
       </div>
 
       <div id="statusMsg" class="status"></div>
@@ -822,10 +844,15 @@
       const canvas = document.getElementById('boothCanvas');
       const canvasWrap = document.getElementById('canvasWrap');
       const ctx = canvas.getContext('2d');
+      const guestbookPlayback = document.getElementById('guestbookPlayback');
       const shutterFlash = document.getElementById('shutterFlash');
       const camOverlayTools = document.getElementById('camOverlayTools');
       const toggleGuideBtn = document.getElementById('toggleGuideBtn');
       const toggleSoundBtn = document.getElementById('toggleSoundBtn');
+      const toggleSmileBtn = document.getElementById('toggleSmileBtn');
+      const arPropBar = document.getElementById('arPropBar');
+      const arStatusPill = document.getElementById('arStatusPill');
+      const modeGuestbookBtn = document.getElementById('modeGuestbookBtn');
 
       const videoEl = document.getElementById('liveVideo');
       const photoInput = document.getElementById('photoInput');
@@ -833,6 +860,7 @@
       const sourceControls = document.getElementById('sourceControls');
       const camControls = document.getElementById('camControls');
       const adjustSliders = document.getElementById('adjustSliders');
+      const toolButtonsRow = document.getElementById('toolButtonsRow');
       const openCamBtn = document.getElementById('openCamBtn');
       const flipCamBtn = document.getElementById('flipCamBtn');
       const snapBtn = document.getElementById('snapBtn');
@@ -910,21 +938,11 @@
         vivid:     { filter: 'contrast(1.14) saturate(1.26) brightness(1.04)', vignette: 0.14, tint: null }
       };
 
-      const EFFECT_ICONS = {
-        none: '',
-        snow: '❄️ ',
-        sparkles: '✨ ',
-        confetti: '🎉 ',
-        ribbons: '🎀 '
-      };
+      const EFFECT_ICONS = { none: '', snow: '❄️ ', sparkles: '✨ ', confetti: '🎉 ', ribbons: '🎀 ' };
 
       const DEFAULT_WHEEL_PRIZES = [
-        '🎉 Grand Raffle Entry',
-        '🎁 Event Souvenir',
-        '📸 VIP Photo Print',
-        '🎟️ Bonus Raffle Ticket',
-        '🍬 Sweet Treat',
-        '✨ Try Again'
+        '🎉 Grand Raffle Entry', '🎁 Event Souvenir', '📸 VIP Photo Print',
+        '🎟️ Bonus Raffle Ticket', '🍬 Sweet Treat', '✨ Try Again'
       ];
 
       let currentEvent = null;
@@ -935,12 +953,34 @@
       let backedUpThisShot = false;
       let isRecordingVideo = false;
 
+      // Modes: 'single' | 'strip' | 'collage' | 'boomerang' | 'gif3' | 'guestbook'
       let boothMode = 'single';
       let activeLookKey = 'none';
       let animFrames = [];
       let animStartTime = 0;
       let multiShotLabel = '';
       let isRecordingBurst = false;
+
+      // Video Guestbook (15s Framed Audio + Video) state
+      let guestbookRec = null;
+      let guestbookChunks = [];
+      let isRecordingGuestbook = false;
+      let guestbookStartTs = 0;
+      let guestbookMaxSec = 15;
+      let guestbookTimer = null;
+      let guestbookClip = null; // { blob, url, file, fileName, mime, ext }
+
+      // On-Device AR FaceMesh & Auto-Smile state
+      let faceMesh = null;
+      let arLoading = false;
+      let arBusy = false;
+      let arLastRun = 0;
+      let activeArProp = 'none';
+      let autoSmileEnabled = false;
+      let arFaces = []; // array of landmark arrays from FaceMesh
+      let smileHoldStart = 0;
+      let smileScoreDisplay = 0;
+      let smileCooldownUntil = 0;
 
       let mediaStream = null;
       let isCameraOn = false;
@@ -988,23 +1028,16 @@
 
       // ================= LEAD CAPTURE & WHEEL STORAGE HELPERS =================
       function getLeadSession() {
-        try {
-          const raw = sessionStorage.getItem(`vp_lead_${slug}`);
-          return raw ? JSON.parse(raw) : null;
-        } catch { return null; }
+        try { const raw = sessionStorage.getItem(`vp_lead_${slug}`); return raw ? JSON.parse(raw) : null; }
+        catch { return null; }
       }
-
       function saveLeadSession(obj) {
         try { sessionStorage.setItem(`vp_lead_${slug}`, JSON.stringify(obj)); } catch {}
       }
-
       function getSavedWheelWin() {
-        try {
-          const raw = localStorage.getItem(`vp_wheel_${slug}`);
-          return raw ? JSON.parse(raw) : null;
-        } catch { return null; }
+        try { const raw = localStorage.getItem(`vp_wheel_${slug}`); return raw ? JSON.parse(raw) : null; }
+        catch { return null; }
       }
-
       function saveWheelWin(obj) {
         try { localStorage.setItem(`vp_wheel_${slug}`, JSON.stringify(obj)); } catch {}
       }
@@ -1075,7 +1108,6 @@
           pendingLeadAction = null;
           if (fn) fn();
 
-          // Nudge guest to spin the wheel if enabled and not yet spun
           if (currentEvent.wheel_enabled && !getSavedWheelWin()) {
             showStatus('🎉 Details saved! Tap "🎡 Spin-to-Win Event Prize!" below to spin!');
           }
@@ -1097,8 +1129,6 @@
         const arc = (Math.PI * 2) / count;
 
         wheelCtx.clearRect(0, 0, w, h);
-
-        // Outer metallic ring
         wheelCtx.beginPath();
         wheelCtx.arc(cx, cy, r + 10, 0, Math.PI * 2);
         wheelCtx.fillStyle = '#0f172a';
@@ -1110,7 +1140,6 @@
         for (let i = 0; i < count; i++) {
           const start = angleRad + i * arc;
           const end = start + arc;
-
           wheelCtx.beginPath();
           wheelCtx.moveTo(cx, cy);
           wheelCtx.arc(cx, cy, r, start, end);
@@ -1121,7 +1150,6 @@
           wheelCtx.strokeStyle = '#0f172a';
           wheelCtx.stroke();
 
-          // Label inside slice
           wheelCtx.save();
           wheelCtx.translate(cx, cy);
           wheelCtx.rotate(start + arc / 2);
@@ -1129,13 +1157,11 @@
           wheelCtx.textBaseline = 'middle';
           wheelCtx.fillStyle = i % WHEEL_PALETTE.length === 0 ? '#0f172a' : '#ffffff';
           const label = String(wheelPrizes[i] || '').slice(0, 22);
-          const fontSize = count > 8 ? 20 : 24;
-          wheelCtx.font = `800 ${fontSize}px system-ui, sans-serif`;
+          wheelCtx.font = `800 ${count > 8 ? 20 : 24}px system-ui, sans-serif`;
           wheelCtx.fillText(label, r - 22, 0);
           wheelCtx.restore();
         }
 
-        // Center cap
         wheelCtx.beginPath();
         wheelCtx.arc(cx, cy, 42, 0, Math.PI * 2);
         wheelCtx.fillStyle = '#0f172a';
@@ -1184,18 +1210,14 @@
           prizeTicketBox.classList.add('hidden');
           spinNowBtn.disabled = false;
           spinNowBtn.textContent = '🎯 SPIN NOW!';
-          const hasLead = Boolean(getLeadSession());
-          wheelGuestNameWrap.classList.toggle('hidden', hasLead);
+          wheelGuestNameWrap.classList.toggle('hidden', Boolean(getLeadSession()));
         }
         wheelModal.classList.add('open');
       }
 
       openWheelBtn.addEventListener('click', () => {
-        if (currentEvent?.lead_capture_enabled && !getLeadSession()) {
-          requireLeadThen(() => openWheelModal());
-        } else {
-          openWheelModal();
-        }
+        if (currentEvent?.lead_capture_enabled && !getLeadSession()) requireLeadThen(() => openWheelModal());
+        else openWheelModal();
       });
 
       document.getElementById('closeWheelBtn').addEventListener('click', () => {
@@ -1221,8 +1243,6 @@
         const count = Math.max(2, wheelPrizes.length);
         const arc = (Math.PI * 2) / count;
         const winIndex = Math.floor(Math.random() * count);
-
-        // Pointer sits at top (-PI/2). Solve final angle so winIndex lands under top pointer.
         const targetSliceCenter = -Math.PI / 2 - (winIndex + 0.5) * arc;
         const jitter = (Math.random() - 0.5) * arc * 0.65;
         const extraSpins = (5 + Math.floor(Math.random() * 3)) * Math.PI * 2;
@@ -1264,25 +1284,341 @@
 
             if (leadSession?.token) {
               db.rpc('record_lead_prize', {
-                p_client_token: leadSession.token,
-                p_prize: prize,
-                p_claim_code: claimCode
+                p_client_token: leadSession.token, p_prize: prize, p_claim_code: claimCode
               }).then(() => {}).catch(() => {});
             } else {
               db.from('event_leads').insert({
                 event_id: String(currentEvent.id),
                 client_token: `whl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
                 guest_name: manualName || 'Wheel Guest',
-                contact_info: '',
-                custom_field: 'Spin-to-Win Player',
-                consent_given: true,
-                prize_won: prize,
-                claim_code: claimCode
+                contact_info: '', custom_field: 'Spin-to-Win Player',
+                consent_given: true, prize_won: prize, claim_code: claimCode
               }).then(() => {}).catch(() => {});
             }
           }
         }
         requestAnimationFrame(animateSpin);
+      });
+
+      // ================= ON-DEVICE AR FACEMESH & AUTO-SMILE ENGINE =================
+      function loadScriptOnce(src) {
+        return new Promise((resolve, reject) => {
+          if (document.querySelector(`script[src="${src}"]`)) return resolve();
+          const s = document.createElement('script');
+          s.src = src; s.crossOrigin = 'anonymous';
+          s.onload = resolve; s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+
+      async function ensureFaceMesh() {
+        if (faceMesh) return faceMesh;
+        if (arLoading) return null;
+        arLoading = true;
+        arStatusPill.textContent = 'Loading AR AI...';
+        try {
+          await loadScriptOnce('https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js');
+          faceMesh = new FaceMesh({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+          });
+          faceMesh.setOptions({
+            maxNumFaces: 3,
+            refineLandmarks: false,
+            minDetectionConfidence: 0.55,
+            minTrackingConfidence: 0.55
+          });
+          faceMesh.onResults((results) => {
+            arFaces = results.multiFaceLandmarks || [];
+            arBusy = false;
+            evaluateAutoSmile();
+          });
+          arStatusPill.textContent = 'AR Active ✓';
+          return faceMesh;
+        } catch {
+          arStatusPill.textContent = 'AR unavailable';
+          showStatus('AR Face Tracking is not supported on this browser.');
+          return null;
+        } finally {
+          arLoading = false;
+        }
+      }
+
+      function needsFaceMesh() {
+        return isCameraOn && (activeArProp !== 'none' || autoSmileEnabled);
+      }
+
+      function pumpFaceMesh(now) {
+        if (!needsFaceMesh() || !faceMesh || arBusy || videoEl.readyState < 2) return;
+        if (now - arLastRun < 60) return; // ~16 FPS smooth tracking without draining phone battery
+        arLastRun = now;
+        arBusy = true;
+        faceMesh.send({ image: videoEl }).catch(() => { arBusy = false; });
+      }
+
+      function mapVideoLandmark(lm, targetW, targetH) {
+        const vw = videoEl.videoWidth || 1, vh = videoEl.videoHeight || 1;
+        const vr = vw / vh, tr = targetW / targetH;
+        let sx = 0, sy = 0, sw = vw, sh = vh;
+        if (vr > tr) { sw = vh * tr; sx = (vw - sw) / 2; }
+        else { sh = vw / tr; sy = (vh - sh) / 2; }
+        let x = ((lm.x * vw - sx) / sw) * targetW;
+        const y = ((lm.y * vh - sy) / sh) * targetH;
+        if (facingMode === 'user') x = targetW - x;
+        return { x, y };
+      }
+
+      function evaluateAutoSmile() {
+        if (!autoSmileEnabled || !isCameraOn || isCountingDown || isRecordingBurst || isRecordingGuestbook) {
+          smileHoldStart = 0;
+          smileScoreDisplay = 0;
+          return;
+        }
+        const now = performance.now();
+        if (now < smileCooldownUntil || !arFaces.length) {
+          smileHoldStart = 0;
+          smileScoreDisplay = 0;
+          return;
+        }
+
+        let maxSmile = 0;
+        for (const lm of arFaces) {
+          const leftCheek = lm[234], rightCheek = lm[454];
+          const mouthL = lm[61], mouthR = lm[291];
+          const upperLip = lm[13], lowerLip = lm[14];
+          if (!leftCheek || !rightCheek || !mouthL || !mouthR || !upperLip || !lowerLip) continue;
+
+          const faceW = Math.hypot(rightCheek.x - leftCheek.x, rightCheek.y - leftCheek.y) || 0.001;
+          const mouthW = Math.hypot(mouthR.x - mouthL.x, mouthR.y - mouthL.y);
+          const mouthRatio = mouthW / faceW;
+          const cornerAvgY = (mouthL.y + mouthR.y) / 2;
+          const lipCenterY = (upperLip.y + lowerLip.y) / 2;
+          const liftBonus = Math.max(0, (lipCenterY - cornerAvgY) / faceW) * 1.4;
+          const score = mouthRatio + liftBonus;
+          if (score > maxSmile) maxSmile = score;
+        }
+
+        smileScoreDisplay = maxSmile;
+        // Neutral face is ~0.35-0.38; a clear smile crosses ~0.435
+        if (maxSmile >= 0.435) {
+          if (!smileHoldStart) smileHoldStart = now;
+          if (now - smileHoldStart >= 650) {
+            smileHoldStart = 0;
+            smileCooldownUntil = now + 4500;
+            snapBtn.click();
+          }
+        } else {
+          smileHoldStart = 0;
+        }
+      }
+
+      function drawArPropsOnContext(targetCtx, targetW, targetH) {
+        if (activeArProp === 'none' || !arFaces.length || videoEl.readyState < 2) return;
+        const t = performance.now() * 0.004;
+
+        for (const lm of arFaces) {
+          const eyeA = mapVideoLandmark(lm[33], targetW, targetH);
+          const eyeB = mapVideoLandmark(lm[263], targetW, targetH);
+          const leftEye = eyeA.x <= eyeB.x ? eyeA : eyeB;
+          const rightEye = eyeA.x <= eyeB.x ? eyeB : eyeA;
+
+          const forehead = mapVideoLandmark(lm[10], targetW, targetH);
+          const chin = mapVideoLandmark(lm[152], targetW, targetH);
+          const noseBridge = mapVideoLandmark(lm[168], targetW, targetH);
+          const cheekA = mapVideoLandmark(lm[234], targetW, targetH);
+          const cheekB = mapVideoLandmark(lm[454], targetW, targetH);
+
+          const eyeMidX = (leftEye.x + rightEye.x) / 2;
+          const eyeMidY = (leftEye.y + rightEye.y) / 2;
+          const eyeDist = Math.hypot(rightEye.x - leftEye.x, rightEye.y - leftEye.y);
+          const faceW = Math.hypot(cheekB.x - cheekA.x, cheekB.y - cheekA.y);
+          const faceH = Math.hypot(chin.x - forehead.x, chin.y - forehead.y);
+          const roll = Math.atan2(rightEye.y - leftEye.y, rightEye.x - leftEye.x);
+
+          targetCtx.save();
+
+          if (activeArProp === 'crown') {
+            targetCtx.translate(forehead.x, forehead.y - faceH * 0.12);
+            targetCtx.rotate(roll);
+            const cw = faceW * 0.92;
+            const ch = cw * 0.56;
+            const grad = targetCtx.createLinearGradient(-cw/2, -ch, cw/2, 0);
+            grad.addColorStop(0, '#fef08a');
+            grad.addColorStop(0.5, '#f5c542');
+            grad.addColorStop(1, '#d97706');
+            targetCtx.fillStyle = grad;
+            targetCtx.strokeStyle = '#78350f';
+            targetCtx.lineWidth = Math.max(3, cw * 0.025);
+            targetCtx.beginPath();
+            targetCtx.moveTo(-cw * 0.48, 0);
+            targetCtx.lineTo(-cw * 0.54, -ch * 0.78);
+            targetCtx.lineTo(-cw * 0.24, -ch * 0.36);
+            targetCtx.lineTo(0, -ch);
+            targetCtx.lineTo(cw * 0.24, -ch * 0.36);
+            targetCtx.lineTo(cw * 0.54, -ch * 0.78);
+            targetCtx.lineTo(cw * 0.48, 0);
+            targetCtx.closePath();
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            // Crown jewels
+            const gems = [[-cw * 0.28, -ch * 0.2, '#e11d48'], [0, -ch * 0.34, '#3b82f6'], [cw * 0.28, -ch * 0.2, '#e11d48']];
+            gems.forEach(([gx, gy, col]) => {
+              targetCtx.beginPath();
+              targetCtx.arc(gx, gy, cw * 0.055, 0, Math.PI * 2);
+              targetCtx.fillStyle = col;
+              targetCtx.fill();
+              targetCtx.strokeStyle = '#fff';
+              targetCtx.lineWidth = 2;
+              targetCtx.stroke();
+            });
+          } else if (activeArProp === 'shades') {
+            targetCtx.translate(noseBridge.x, eyeMidY);
+            targetCtx.rotate(roll);
+            const lensW = eyeDist * 0.62;
+            const lensH = lensW * 0.62;
+            const gap = eyeDist * 0.14;
+            targetCtx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+            targetCtx.strokeStyle = '#f5c542';
+            targetCtx.lineWidth = Math.max(4, eyeDist * 0.045);
+
+            // Left & right lenses
+            drawRoundedRect(targetCtx, -gap/2 - lensW, -lensH/2, lensW, lensH, lensH * 0.28);
+            targetCtx.fill(); targetCtx.stroke();
+            drawRoundedRect(targetCtx, gap/2, -lensH/2, lensW, lensH, lensH * 0.28);
+            targetCtx.fill(); targetCtx.stroke();
+
+            // Bridge & subtle reflection shine
+            targetCtx.beginPath();
+            targetCtx.moveTo(-gap/2, -lensH * 0.18);
+            targetCtx.lineTo(gap/2, -lensH * 0.18);
+            targetCtx.stroke();
+
+            targetCtx.strokeStyle = 'rgba(255,255,255,0.45)';
+            targetCtx.lineWidth = Math.max(3, lensW * 0.07);
+            targetCtx.beginPath();
+            targetCtx.moveTo(-gap/2 - lensW * 0.72, -lensH * 0.22);
+            targetCtx.lineTo(-gap/2 - lensW * 0.32, lensH * 0.22);
+            targetCtx.moveTo(gap/2 + lensW * 0.24, -lensH * 0.22);
+            targetCtx.lineTo(gap/2 + lensW * 0.64, lensH * 0.22);
+            targetCtx.stroke();
+          } else if (activeArProp === 'santa') {
+            targetCtx.translate(forehead.x, forehead.y - faceH * 0.04);
+            targetCtx.rotate(roll);
+            const hw = faceW * 1.18;
+            const hh = hw * 0.78;
+            // Red cone
+            targetCtx.fillStyle = '#dc2626';
+            targetCtx.beginPath();
+            targetCtx.moveTo(-hw * 0.45, 0);
+            targetCtx.quadraticCurveTo(-hw * 0.08, -hh * 1.05, hw * 0.48, -hh * 0.55);
+            targetCtx.lineTo(hw * 0.44, 0);
+            targetCtx.closePath();
+            targetCtx.fill();
+            // White fur brim
+            targetCtx.fillStyle = '#f8fafc';
+            drawRoundedRect(targetCtx, -hw * 0.52, -hh * 0.16, hw * 1.04, hh * 0.24, hh * 0.12);
+            targetCtx.fill();
+            // Pom-pom
+            targetCtx.beginPath();
+            targetCtx.arc(hw * 0.5, -hh * 0.52, hw * 0.12, 0, Math.PI * 2);
+            targetCtx.fill();
+          } else if (activeArProp === 'ribbon') {
+            targetCtx.translate(forehead.x, forehead.y - faceH * 0.15);
+            targetCtx.rotate(roll);
+            const rw = faceW * 0.72;
+            const rh = rw * 0.44;
+            targetCtx.fillStyle = '#e11d48';
+            targetCtx.strokeStyle = '#f5c542';
+            targetCtx.lineWidth = Math.max(3, rw * 0.03);
+            // Left bow loop
+            targetCtx.beginPath();
+            targetCtx.ellipse(-rw * 0.28, 0, rw * 0.3, rh * 0.48, -0.2, 0, Math.PI * 2);
+            targetCtx.fill(); targetCtx.stroke();
+            // Right bow loop
+            targetCtx.beginPath();
+            targetCtx.ellipse(rw * 0.28, 0, rw * 0.3, rh * 0.48, 0.2, 0, Math.PI * 2);
+            targetCtx.fill(); targetCtx.stroke();
+            // Center knot
+            targetCtx.beginPath();
+            targetCtx.arc(0, 0, rw * 0.12, 0, Math.PI * 2);
+            targetCtx.fillStyle = '#f5c542';
+            targetCtx.fill();
+          } else if (activeArProp === 'halo') {
+            targetCtx.translate(forehead.x, forehead.y - faceH * 0.28);
+            targetCtx.rotate(roll);
+            const rx = faceW * 0.52;
+            const ry = rx * 0.26;
+            targetCtx.strokeStyle = '#f5c542';
+            targetCtx.lineWidth = Math.max(6, faceW * 0.038);
+            targetCtx.shadowColor = '#f5c542';
+            targetCtx.shadowBlur = 18;
+            targetCtx.beginPath();
+            targetCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+            targetCtx.stroke();
+            // Orbiting stars
+            for (let s = 0; s < 5; s++) {
+              const ang = t + (s * Math.PI * 2) / 5;
+              const sx = Math.cos(ang) * rx;
+              const sy = Math.sin(ang) * ry;
+              targetCtx.font = `${Math.round(faceW * 0.14)}px system-ui`;
+              targetCtx.textAlign = 'center';
+              targetCtx.textBaseline = 'middle';
+              targetCtx.fillText('✨', sx, sy);
+            }
+          } else if (activeArProp === 'hearts') {
+            const leftCheekPt = mapVideoLandmark(lm[50], targetW, targetH);
+            const rightCheekPt = mapVideoLandmark(lm[280], targetW, targetH);
+            const blushR = faceW * 0.14;
+            [leftCheekPt, rightCheekPt].forEach((pt) => {
+              const g = targetCtx.createRadialGradient(pt.x, pt.y, 2, pt.x, pt.y, blushR);
+              g.addColorStop(0, 'rgba(244, 63, 94, 0.42)');
+              g.addColorStop(1, 'rgba(244, 63, 94, 0)');
+              targetCtx.fillStyle = g;
+              targetCtx.beginPath();
+              targetCtx.arc(pt.x, pt.y, blushR, 0, Math.PI * 2);
+              targetCtx.fill();
+            });
+            targetCtx.translate(forehead.x, forehead.y - faceH * 0.22);
+            targetCtx.rotate(roll);
+            const hSize = Math.round(faceW * 0.18);
+            targetCtx.font = `${hSize}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`;
+            targetCtx.textAlign = 'center';
+            targetCtx.textBaseline = 'middle';
+            [-0.42, 0, 0.42].forEach((off, idx) => {
+              const bob = Math.sin(t * 1.4 + idx) * (faceH * 0.04);
+              targetCtx.fillText('💖', off * faceW, bob - (idx === 1 ? faceH * 0.08 : 0));
+            });
+          }
+
+          targetCtx.restore();
+        }
+      }
+
+      document.querySelectorAll('#arPropStrip .chip-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          document.querySelectorAll('#arPropStrip .chip-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeArProp = btn.dataset.ar || 'none';
+          if (activeArProp !== 'none') {
+            await ensureFaceMesh();
+          } else if (!autoSmileEnabled) {
+            arFaces = [];
+            arStatusPill.textContent = 'Tap a prop';
+          }
+        });
+      });
+
+      toggleSmileBtn.addEventListener('click', async () => {
+        autoSmileEnabled = !autoSmileEnabled;
+        toggleSmileBtn.textContent = autoSmileEnabled ? '😊 Smile Snap: ON' : '😊 Smile Snap: OFF';
+        toggleSmileBtn.classList.toggle('smile-on', autoSmileEnabled);
+        smileHoldStart = 0;
+        if (autoSmileEnabled) {
+          showStatus('😊 Auto-Smile ON! Hold a big smile to snap hands-free.');
+          await ensureFaceMesh();
+        } else if (activeArProp === 'none') {
+          arFaces = [];
+        }
       });
 
       // ================= WEB AUDIO SHUTTER & COUNTDOWN SYNTH =================
@@ -1294,9 +1630,7 @@
           if (!audioCtx) audioCtx = new AC();
           if (audioCtx.state === 'suspended') audioCtx.resume();
           return audioCtx;
-        } catch {
-          return null;
-        }
+        } catch { return null; }
       }
 
       function playBeep(freq = 760, duration = 0.09, vol = 0.12) {
@@ -1346,21 +1680,19 @@
         playShutterClick();
         shutterFlash.classList.add('flash-on');
         requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            shutterFlash.classList.remove('flash-on');
-          });
+          requestAnimationFrame(() => shutterFlash.classList.remove('flash-on'));
         });
       }
 
       toggleGuideBtn.addEventListener('click', () => {
         showFaceGuide = !showFaceGuide;
-        toggleGuideBtn.textContent = showFaceGuide ? '🎯 Face Guide: ON' : '🎯 Face Guide: OFF';
+        toggleGuideBtn.textContent = showFaceGuide ? '🎯 Guide' : '🎯 Guide: OFF';
         toggleGuideBtn.classList.toggle('active-pill', showFaceGuide);
       });
 
       toggleSoundBtn.addEventListener('click', () => {
         soundEnabled = !soundEnabled;
-        toggleSoundBtn.textContent = soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+        toggleSoundBtn.textContent = soundEnabled ? '🔊 Sound' : '🔇 Muted';
         toggleSoundBtn.classList.toggle('active-pill', soundEnabled);
         if (soundEnabled) playBeep(880, 0.07, 0.08);
       });
@@ -1370,39 +1702,30 @@
         nx: Math.random(), ny: Math.random(), r: Math.random() * 4.5 + 2,
         speedY: Math.random() * 0.002 + 0.001, drift: (Math.random() - 0.5) * 0.001, alpha: Math.random() * 0.6 + 0.35
       }));
-
       const goldSparkles = Array.from({ length: 42 }, () => ({
         nx: Math.random(), ny: Math.random(), size: Math.random() * 11 + 5,
         speedY: -(Math.random() * 0.0012 + 0.0004),
         phase: Math.random() * Math.PI * 2, speed: Math.random() * 0.07 + 0.03,
         isBokeh: Math.random() < 0.35
       }));
-
       const CONFETTI_COLORS = ['#f5c542', '#ec4899', '#3b82f6', '#10b981', '#f97316', '#ffffff', '#a855f7'];
       const confettiPieces = Array.from({ length: 75 }, () => ({
-        nx: Math.random(), ny: Math.random(),
-        w: Math.random() * 12 + 7, h: Math.random() * 7 + 4,
-        speedY: Math.random() * 0.0032 + 0.0016,
-        drift: (Math.random() - 0.5) * 0.0016,
-        rot: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.14,
+        nx: Math.random(), ny: Math.random(), w: Math.random() * 12 + 7, h: Math.random() * 7 + 4,
+        speedY: Math.random() * 0.0032 + 0.0016, drift: (Math.random() - 0.5) * 0.0016,
+        rot: Math.random() * Math.PI * 2, rotSpeed: (Math.random() - 0.5) * 0.14,
         color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)]
       }));
-
       const RIBBON_COLORS = ['rgba(225, 29, 72, 0.72)', 'rgba(244, 63, 94, 0.68)', 'rgba(245, 197, 66, 0.72)', 'rgba(255, 255, 255, 0.55)'];
       const ribbonParticles = Array.from({ length: 34 }, () => ({
-        nx: Math.random(), ny: Math.random(),
-        size: Math.random() * 14 + 12,
-        speedY: -(Math.random() * 0.0016 + 0.0007),
-        phase: Math.random() * Math.PI * 2,
-        sway: Math.random() * 0.0012 + 0.0005,
-        rot: (Math.random() - 0.5) * 0.5,
+        nx: Math.random(), ny: Math.random(), size: Math.random() * 14 + 12,
+        speedY: -(Math.random() * 0.0016 + 0.0007), phase: Math.random() * Math.PI * 2,
+        sway: Math.random() * 0.0012 + 0.0005, rot: (Math.random() - 0.5) * 0.5,
         color: RIBBON_COLORS[Math.floor(Math.random() * RIBBON_COLORS.length)]
       }));
 
       function showStatus(msg, allowManualSave = false) {
         statusMsg.textContent = msg;
-        if (allowManualSave) {
+        if (allowManualSave && boothMode !== 'guestbook') {
           const br = document.createElement('br');
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -1435,14 +1758,14 @@
         if (frame.effect_type && frame.effect_type !== 'none') return frame.effect_type;
         return frame.is_animated ? 'snow' : 'none';
       }
-
-      function getCurrentEffect() {
-        return usesEventOverlay() ? getFrameEffect(loadedFrames[activeFrameIndex]) : 'none';
-      }
-
+      function getCurrentEffect() { return usesEventOverlay() ? getFrameEffect(loadedFrames[activeFrameIndex]) : 'none'; }
       function isAnimMode() { return boothMode === 'boomerang' || boothMode === 'gif3'; }
-      function usesEventOverlay() { return boothMode === 'single' || isAnimMode(); }
-      function hasCapture() { return isAnimMode() ? animFrames.length > 0 : Boolean(userImg); }
+      function isGuestbookMode() { return boothMode === 'guestbook'; }
+      function usesEventOverlay() { return boothMode === 'single' || isAnimMode() || isGuestbookMode(); }
+      function hasCapture() {
+        if (isGuestbookMode()) return Boolean(guestbookClip);
+        return isAnimMode() ? animFrames.length > 0 : Boolean(userImg);
+      }
 
       function getPlaybackSequence() {
         const n = animFrames.length;
@@ -1485,7 +1808,6 @@
         photoInput.multiple = (mode !== 'single');
         placedStickers = [];
         selectSticker(null);
-
         canvasWrap.classList.remove('story-mode', 'strip-mode');
 
         if (mode === 'strip') {
@@ -1509,6 +1831,11 @@
           snapBtn.textContent = '✨ Snap 3-Pose GIF';
           selectFrame(activeFrameIndex);
           showStatus('3-Frame GIF Mode! Snap 3 poses or pick 3 photos to animate.');
+        } else if (mode === 'guestbook') {
+          if (loadedFrames.length > 1) frameTabs.classList.remove('hidden');
+          snapBtn.textContent = '🎥 Record (15s)';
+          selectFrame(activeFrameIndex);
+          showStatus('🎥 Video Guestbook! Record a 15-second framed greeting with audio.');
         } else {
           if (loadedFrames.length > 1) frameTabs.classList.remove('hidden');
           snapBtn.textContent = '📸 Snap (3s)';
@@ -1524,16 +1851,6 @@
       });
 
       // ================= AI BACKGROUND REMOVAL =================
-      function loadScriptOnce(src) {
-        return new Promise((resolve, reject) => {
-          if (document.querySelector(`script[src="${src}"]`)) return resolve();
-          const s = document.createElement('script');
-          s.src = src; s.crossOrigin = 'anonymous';
-          s.onload = resolve; s.onerror = reject;
-          document.head.appendChild(s);
-        });
-      }
-
       async function ensureSegmenter() {
         if (segmenter) return segmenter;
         showStatus('Loading on-device AI model (first time takes ~3s)...');
@@ -1641,17 +1958,14 @@
 
         if (ev.show_branding === false) brandFooter.classList.add('hidden');
         if (ev.mosaic_target_url) document.getElementById('eventMosaicLink').classList.remove('hidden');
+        if (ev.video_guestbook_enabled === false) modeGuestbookBtn.classList.add('hidden');
 
-        if (ev.default_look && STUDIO_LOOKS[ev.default_look]) {
-          setStudioLook(ev.default_look);
-        }
+        if (ev.default_look && STUDIO_LOOKS[ev.default_look]) setStudioLook(ev.default_look);
 
-        // Configure Lead Capture & Spin-to-Win Wheel
         if (ev.lead_capture_enabled) {
           document.getElementById('leadPromptText').textContent = ev.lead_prompt || 'Enter your details to unlock your HD photo & join the raffle!';
           document.getElementById('leadContactLabel').textContent = ev.lead_require_contact !== false
-            ? 'Mobile Number or Email *'
-            : 'Mobile Number or Email (Optional)';
+            ? 'Mobile Number or Email *' : 'Mobile Number or Email (Optional)';
           const customLabel = (ev.lead_custom_label || '').trim();
           if (customLabel) {
             document.getElementById('leadCustomLabel').textContent = customLabel;
@@ -1672,7 +1986,7 @@
         if (ev.wall_enabled !== false) {
           wallPostBtn.classList.remove('hidden');
           wallModalSub.textContent = ev.require_approval
-            ? 'Add a shoutout (optional). Photos appear on the Live Wall / FB Live right after host approval:'
+            ? 'Add a shoutout (optional). Posts appear on the Live Wall / FB Live right after host approval:'
             : 'Add your name or a short shoutout (optional):';
         }
 
@@ -1711,11 +2025,12 @@
       function syncRenderLoop() {
         const needsLoop = isCameraOn || isCurrentAnimated() || (isAnimMode() && animFrames.length > 0);
         if (needsLoop && !renderLoopId) {
-          const tick = () => {
+          const tick = (now) => {
             if (!isCameraOn && !isCurrentAnimated() && !(isAnimMode() && animFrames.length > 0)) {
               renderLoopId = null; return;
             }
-            draw(isRecordingVideo);
+            if (isCameraOn) pumpFaceMesh(now);
+            draw(isRecordingVideo || isRecordingGuestbook);
             renderLoopId = requestAnimationFrame(tick);
           };
           renderLoopId = requestAnimationFrame(tick);
@@ -1727,7 +2042,7 @@
       }
 
       function syncVideoBtnVisibility() {
-        const showVid = isCurrentAnimated() || (isAnimMode() && animFrames.length > 0);
+        const showVid = !isGuestbookMode() && (isCurrentAnimated() || (isAnimMode() && animFrames.length > 0));
         videoBtn.classList.toggle('visible', showVid);
         videoBtn.textContent = isAnimMode() ? '🎬 Save Looping Video (Story/Reel)' : '🎬 Save Animated Video (4 sec)';
       }
@@ -1963,24 +2278,16 @@
         const showBrand = currentEvent?.show_branding !== false;
 
         const bg = sctx.createLinearGradient(0, 0, 0, 1800);
-        bg.addColorStop(0, theme);
-        bg.addColorStop(1, '#090d16');
-        sctx.fillStyle = bg;
-        sctx.fillRect(0, 0, 600, 1800);
-
-        sctx.strokeStyle = accent;
-        sctx.lineWidth = 5;
-        sctx.strokeRect(12, 12, 576, 1776);
+        bg.addColorStop(0, theme); bg.addColorStop(1, '#090d16');
+        sctx.fillStyle = bg; sctx.fillRect(0, 0, 600, 1800);
+        sctx.strokeStyle = accent; sctx.lineWidth = 5; sctx.strokeRect(12, 12, 576, 1776);
 
         const pad = 32, boxW = 600 - pad * 2, boxH = 486, gap = 24;
         shots.slice(0, 3).forEach((shot, i) => {
           const y = 32 + i * (boxH + gap);
           sctx.save();
-          sctx.shadowColor = 'rgba(0,0,0,0.45)';
-          sctx.shadowBlur = 16;
-          sctx.shadowOffsetY = 6;
-          sctx.fillStyle = '#ffffff';
-          sctx.fillRect(pad - 7, y - 7, boxW + 14, boxH + 14);
+          sctx.shadowColor = 'rgba(0,0,0,0.45)'; sctx.shadowBlur = 16; sctx.shadowOffsetY = 6;
+          sctx.fillStyle = '#ffffff'; sctx.fillRect(pad - 7, y - 7, boxW + 14, boxH + 14);
           sctx.restore();
           drawCoverImage(sctx, shot, pad, y, boxW, boxH);
         });
@@ -2006,29 +2313,16 @@
         const showBrand = currentEvent?.show_branding !== false;
 
         const bg = cctx.createLinearGradient(0, 0, 1080, 1080);
-        bg.addColorStop(0, theme);
-        bg.addColorStop(1, '#090d16');
-        cctx.fillStyle = bg;
-        cctx.fillRect(0, 0, 1080, 1080);
-
-        cctx.strokeStyle = accent;
-        cctx.lineWidth = 6;
-        cctx.strokeRect(14, 14, 1052, 1052);
+        bg.addColorStop(0, theme); bg.addColorStop(1, '#090d16');
+        cctx.fillStyle = bg; cctx.fillRect(0, 0, 1080, 1080);
+        cctx.strokeStyle = accent; cctx.lineWidth = 6; cctx.strokeRect(14, 14, 1052, 1052);
 
         const pad = 34, gap = 24, cellW = 494, cellH = 406;
-        const coords = [
-          [pad, pad],
-          [pad + cellW + gap, pad],
-          [pad, pad + cellH + gap],
-          [pad + cellW + gap, pad + cellH + gap]
-        ];
+        const coords = [[pad, pad], [pad + cellW + gap, pad], [pad, pad + cellH + gap], [pad + cellW + gap, pad + cellH + gap]];
         coords.forEach(([x, y], i) => {
           cctx.save();
-          cctx.shadowColor = 'rgba(0,0,0,0.4)';
-          cctx.shadowBlur = 14;
-          cctx.shadowOffsetY = 5;
-          cctx.fillStyle = '#ffffff';
-          cctx.fillRect(x - 6, y - 6, cellW + 12, cellH + 12);
+          cctx.shadowColor = 'rgba(0,0,0,0.4)'; cctx.shadowBlur = 14; cctx.shadowOffsetY = 5;
+          cctx.fillStyle = '#ffffff'; cctx.fillRect(x - 6, y - 6, cellW + 12, cellH + 12);
           cctx.restore();
           drawCoverImage(cctx, shots[i % shots.length], x, y, cellW, cellH);
         });
@@ -2037,63 +2331,41 @@
         const nextY = drawCenteredTitleBlock(cctx, currentEvent?.title || 'VIRTUAL PHOTOBOOTH', 540, 926, 980, 42, 26);
         cctx.fillStyle = '#e2e8f0';
         const dateStr = new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
-        const footerLine = showBrand ? `${dateStr}  •  ${BRAND_NAME}` : dateStr;
-        drawCenteredFittedLine(cctx, footerLine, 540, Math.min(nextY + 12, 1034), 980, 22, 14, '600');
+        drawCenteredFittedLine(cctx, showBrand ? `${dateStr}  •  ${BRAND_NAME}` : dateStr, 540, Math.min(nextY + 12, 1034), 980, 22, 14, '600');
         return cc;
       }
 
       function drawStudioVignette(look) {
         if (!look) return;
         const w = canvas.width, h = canvas.height;
-        if (look.tint) {
-          ctx.save();
-          ctx.fillStyle = look.tint;
-          ctx.fillRect(0, 0, w, h);
-          ctx.restore();
-        }
+        if (look.tint) { ctx.save(); ctx.fillStyle = look.tint; ctx.fillRect(0, 0, w, h); ctx.restore(); }
         if (look.vignette > 0) {
           ctx.save();
           const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, Math.min(w, h) * 0.28, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
           grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
           grad.addColorStop(1, `rgba(0, 0, 0, ${look.vignette})`);
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, w, h);
-          ctx.restore();
+          ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h); ctx.restore();
         }
       }
 
       function drawFaceSafeGuide() {
         const w = canvas.width, h = canvas.height;
-        const cx = w * 0.5;
-        const headY = h > w ? h * 0.39 : h * 0.42;
-        const rx = w * 0.21;
-        const ry = w * 0.27;
-
+        const cx = w * 0.5, headY = h > w ? h * 0.39 : h * 0.42;
+        const rx = w * 0.21, ry = w * 0.27;
         ctx.save();
         ctx.strokeStyle = 'rgba(245, 197, 66, 0.72)';
         ctx.lineWidth = Math.max(4, w * 0.005);
         ctx.setLineDash([18, 14]);
-
-        ctx.beginPath();
-        ctx.ellipse(cx, headY, rx, ry, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.ellipse(cx, headY + ry * 1.48, rx * 1.65, ry * 0.75, 0, Math.PI * 1.15, Math.PI * 1.85);
-        ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(cx, headY, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(cx, headY + ry * 1.48, rx * 1.65, ry * 0.75, 0, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
         ctx.setLineDash([]);
-
         const label = 'ALIGN FACE INSIDE GUIDE';
         ctx.font = `700 ${Math.round(w * 0.028)}px system-ui, sans-serif`;
         const tw = ctx.measureText(label).width;
-        const pw = tw + 44, ph = Math.round(w * 0.058);
-        const py = Math.max(26, headY - ry - ph - 20);
+        const pw = tw + 44, ph = Math.round(w * 0.058), py = Math.max(26, headY - ry - ph - 20);
         ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
-        drawRoundedRect(ctx, cx - pw / 2, py, pw, ph, ph / 2);
-        ctx.fill();
-        ctx.fillStyle = '#f5c542';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+        drawRoundedRect(ctx, cx - pw / 2, py, pw, ph, ph / 2); ctx.fill();
+        ctx.fillStyle = '#f5c542'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(label, cx, py + ph / 2);
         ctx.restore();
       }
@@ -2109,8 +2381,7 @@
             ctx.fillStyle = `rgba(255,255,255,${s.alpha})`; ctx.fill();
           }
           for (let i = 0; i < 20; i++) {
-            const sp = goldSparkles[i];
-            sp.phase += sp.speed; const glow = (Math.sin(sp.phase) + 1) / 2;
+            const sp = goldSparkles[i]; sp.phase += sp.speed; const glow = (Math.sin(sp.phase) + 1) / 2;
             ctx.save(); ctx.translate(sp.nx * w, sp.ny * h);
             ctx.fillStyle = `rgba(255,232,140,${glow * 0.85})`;
             ctx.beginPath(); ctx.ellipse(0, 0, sp.size * glow, 1.8, 0, 0, Math.PI * 2);
@@ -2120,21 +2391,15 @@
           for (const sp of goldSparkles) {
             sp.ny += sp.speedY;
             if (sp.ny < -0.04) { sp.ny = 1.04; sp.nx = Math.random(); }
-            sp.phase += sp.speed;
-            const glow = (Math.sin(sp.phase) + 1) / 2;
-            ctx.save();
-            ctx.translate(sp.nx * w, sp.ny * h);
+            sp.phase += sp.speed; const glow = (Math.sin(sp.phase) + 1) / 2;
+            ctx.save(); ctx.translate(sp.nx * w, sp.ny * h);
             if (sp.isBokeh) {
-              ctx.beginPath();
-              ctx.arc(0, 0, sp.size * (0.7 + glow * 0.6), 0, Math.PI * 2);
-              ctx.fillStyle = `rgba(245, 197, 66, ${0.15 + glow * 0.35})`;
-              ctx.fill();
+              ctx.beginPath(); ctx.arc(0, 0, sp.size * (0.7 + glow * 0.6), 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(245, 197, 66, ${0.15 + glow * 0.35})`; ctx.fill();
             } else {
               ctx.fillStyle = `rgba(255, 240, 168, ${0.25 + glow * 0.75})`;
-              ctx.beginPath();
-              ctx.ellipse(0, 0, sp.size * (0.5 + glow), 2.2, 0, 0, Math.PI * 2);
-              ctx.ellipse(0, 0, 2.2, sp.size * (0.5 + glow), 0, 0, Math.PI * 2);
-              ctx.fill();
+              ctx.beginPath(); ctx.ellipse(0, 0, sp.size * (0.5 + glow), 2.2, 0, 0, Math.PI * 2);
+              ctx.ellipse(0, 0, 2.2, sp.size * (0.5 + glow), 0, 0, Math.PI * 2); ctx.fill();
             }
             ctx.restore();
           }
@@ -2143,33 +2408,25 @@
             c.ny += c.speedY; c.nx += c.drift; c.rot += c.rotSpeed;
             if (c.ny > 1.04) { c.ny = -0.04; c.nx = Math.random(); }
             if (c.nx > 1.04) c.nx = -0.04; if (c.nx < -0.04) c.nx = 1.04;
-            ctx.save();
-            ctx.translate(c.nx * w, c.ny * h);
-            ctx.rotate(c.rot);
+            ctx.save(); ctx.translate(c.nx * w, c.ny * h); ctx.rotate(c.rot);
             ctx.fillStyle = c.color;
             ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h * Math.max(0.35, Math.abs(Math.cos(c.rot))));
             ctx.restore();
           }
         } else if (effectType === 'ribbons') {
           for (const rb of ribbonParticles) {
-            rb.ny += rb.speedY;
-            rb.phase += 0.04;
-            rb.nx += Math.sin(rb.phase) * rb.sway;
+            rb.ny += rb.speedY; rb.phase += 0.04; rb.nx += Math.sin(rb.phase) * rb.sway;
             if (rb.ny < -0.05) { rb.ny = 1.05; rb.nx = Math.random(); }
-            ctx.save();
-            ctx.translate(rb.nx * w, rb.ny * h);
+            ctx.save(); ctx.translate(rb.nx * w, rb.ny * h);
             ctx.rotate(rb.rot + Math.sin(rb.phase) * 0.18);
-            ctx.strokeStyle = rb.color;
-            ctx.lineWidth = Math.max(3.5, rb.size * 0.22);
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
+            ctx.strokeStyle = rb.color; ctx.lineWidth = Math.max(3.5, rb.size * 0.22);
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
             const s = rb.size;
             ctx.beginPath();
             ctx.moveTo(-s * 0.45, s * 0.65);
             ctx.quadraticCurveTo(s * 0.65, -s * 0.25, 0, -s * 0.65);
             ctx.quadraticCurveTo(-s * 0.65, -s * 0.25, s * 0.45, s * 0.65);
-            ctx.stroke();
-            ctx.restore();
+            ctx.stroke(); ctx.restore();
           }
         }
       }
@@ -2202,18 +2459,24 @@
         } else {
           ctx.filter = 'none';
           ctx.fillStyle = '#94a3b8';
-          ctx.font = boothMode === 'strip' ? 'bold 28px system-ui' : 'bold 36px system-ui';
+          ctx.font = boothMode === 'strip' ? 'bold 28px system-ui' : 'bold 34px system-ui';
           ctx.textAlign = 'center';
           const prompts = {
             single: 'Tap "Live Camera" or "From Gallery"',
             strip: 'Snap 3 Shots or Pick 3 Photos',
             collage: 'Snap 4 Shots or Pick 4 Photos',
             boomerang: 'Open Camera to Record Boomerang',
-            gif3: 'Snap 3 Poses or Pick 3 Photos'
+            gif3: 'Snap 3 Poses or Pick 3 Photos',
+            guestbook: 'Tap "Record Greeting" (Up to 15s + Audio)'
           };
           ctx.fillText(prompts[boothMode] || prompts.single, canvas.width / 2, canvas.height / 2);
         }
         ctx.restore();
+
+        // Live AR Face-Tracked Props (baked into live preview AND Video Guestbook recordings!)
+        if (isCameraOn && activeArProp !== 'none') {
+          drawArPropsOnContext(ctx, canvas.width, canvas.height);
+        }
 
         if ((isCameraOn || hasCapture()) && usesEventOverlay()) {
           drawStudioVignette(look);
@@ -2231,10 +2494,27 @@
         const activeEff = getCurrentEffect();
         if (activeEff !== 'none') drawActiveEffect(activeEff);
 
-        if (isCameraOn && showFaceGuide && !hideSelection && !isCountingDown && !isRecordingBurst) {
+        // Live Camera Face Safe-Zone Guide (Never exported)
+        if (isCameraOn && showFaceGuide && !hideSelection && !isCountingDown && !isRecordingBurst && !isRecordingGuestbook) {
           drawFaceSafeGuide();
         }
 
+        // Auto-Smile Live Feedback Pill (Never exported)
+        if (isCameraOn && autoSmileEnabled && !hideSelection && !isCountingDown && !isRecordingBurst && !isRecordingGuestbook) {
+          const isSmiling = smileHoldStart > 0;
+          ctx.save();
+          ctx.fillStyle = isSmiling ? 'rgba(16, 185, 129, 0.92)' : 'rgba(15, 23, 42, 0.78)';
+          const pw = 340, ph = 54;
+          drawRoundedRect(ctx, canvas.width / 2 - pw / 2, 26, pw, ph, ph / 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 24px system-ui';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(isSmiling ? '😊 SMILE DETECTED! HOLD...' : '😊 SMILE TO AUTO-SNAP', canvas.width / 2, 26 + ph / 2);
+          ctx.restore();
+        }
+
+        // Recording Burst Indicator (Boomerang)
         if (isRecordingBurst && !hideSelection) {
           ctx.save();
           ctx.fillStyle = 'rgba(239, 68, 68, 0.92)';
@@ -2247,6 +2527,22 @@
           ctx.restore();
         }
 
+        // Video Guestbook Live REC Timer Pill (shown on preview only — not burned into video? Wait: hideSelection=true during recording keeps exported video clean!)
+        if (isRecordingGuestbook && !hideSelection) {
+          const elapsed = Math.min(guestbookMaxSec, Math.floor((performance.now() - guestbookStartTs) / 1000));
+          const secStr = String(elapsed).padStart(2, '0');
+          ctx.save();
+          ctx.fillStyle = 'rgba(220, 38, 38, 0.92)';
+          drawRoundedRect(ctx, canvas.width / 2 - 170, 32, 340, 64, 32);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 30px system-ui';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(`● REC  00:${secStr} / 00:${guestbookMaxSec}`, canvas.width / 2, 64);
+          ctx.restore();
+        }
+
+        // Guided Countdown Overlay
         if (countdownNum > 0 && !hideSelection) {
           ctx.save();
           ctx.fillStyle = 'rgba(0,0,0,0.38)';
@@ -2266,7 +2562,7 @@
         }
       }
 
-      // ================= LIVE CAMERA (ALL 5 MODES) =================
+      // ================= LIVE CAMERA (ALL 6 MODES + AUDIO FOR GUESTBOOK) =================
       async function startCamera(mode) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           showStatus('Live camera blocked in this browser. Tap "From Gallery" or open in Safari/Chrome.');
@@ -2274,32 +2570,72 @@
         }
         if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
         facingMode = mode || facingMode;
+        const wantAudio = isGuestbookMode();
         try {
-          mediaStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: facingMode }, width: { ideal: 1080 }, height: { ideal: 1920 } },
-            audio: false
-          });
-          videoEl.srcObject = mediaStream; await videoEl.play();
+          try {
+            mediaStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: facingMode }, width: { ideal: 1080 }, height: { ideal: 1920 } },
+              audio: wantAudio
+            });
+          } catch {
+            // Fallback to video-only if mic permission is unavailable
+            mediaStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: facingMode }, width: { ideal: 1080 }, height: { ideal: 1920 } },
+              audio: false
+            });
+            if (wantAudio) showStatus('Microphone unavailable — recording video-only greeting.');
+          }
+
+          guestbookPlayback.classList.add('hidden');
+          guestbookPlayback.pause();
+
+          videoEl.srcObject = mediaStream;
+          await videoEl.play();
           isCameraOn = true; selectSticker(null);
           sourceControls.classList.add('hidden');
           camControls.classList.remove('hidden');
           camOverlayTools.classList.remove('hidden');
+          toggleSmileBtn.classList.toggle('hidden', isGuestbookMode());
+          if (currentEvent?.ar_enabled !== false) arPropBar.classList.remove('hidden');
           adjustSliders.classList.add('hidden');
           stickerPanel.classList.add('hidden');
           aiBgPanel.classList.add('hidden');
           flipCamBtn.textContent = facingMode === 'user' ? '🔄 Back Cam' : '🔄 Front Cam';
-          showStatus(boothMode === 'boomerang' ? 'Ready! Move around when recording starts.' : 'Align inside the guide & tap Snap!');
+
+          if (isGuestbookMode()) {
+            snapBtn.textContent = '🎥 Record (15s)';
+            showStatus('Ready! Pick an AR prop or Studio Look, then tap Record (15s).');
+          } else if (boothMode === 'boomerang') {
+            showStatus('Ready! Move around when recording starts.');
+          } else {
+            showStatus('Align inside the guide, try AR Face Props, or turn on Smile Snap!');
+          }
+          if (needsFaceMesh()) ensureFaceMesh();
           syncRenderLoop();
         } catch {
           showStatus('Camera permission denied or unavailable. Use "From Gallery" instead.');
         }
       }
 
+      function stopGuestbookRecording(saveResult = true) {
+        if (guestbookTimer) { clearInterval(guestbookTimer); guestbookTimer = null; }
+        if (guestbookRec && guestbookRec.state !== 'inactive') {
+          if (!saveResult) guestbookRec.onstop = null;
+          guestbookRec.stop();
+        }
+        isRecordingGuestbook = false;
+        snapBtn.classList.remove('stop-rec');
+        snapBtn.textContent = '🎥 Record (15s)';
+      }
+
       function stopCamera() {
+        if (isRecordingGuestbook) stopGuestbookRecording(false);
         if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
         isCameraOn = false; countdownNum = 0; multiShotLabel = ''; isCountingDown = false; isRecordingBurst = false;
+        arFaces = []; smileHoldStart = 0;
         camControls.classList.add('hidden');
         camOverlayTools.classList.add('hidden');
+        arPropBar.classList.add('hidden');
         sourceControls.classList.remove('hidden');
         adjustSliders.classList.toggle('hidden', boothMode !== 'single');
         syncRenderLoop();
@@ -2308,7 +2644,11 @@
       function grabCurrentVideoFrame(w, h) {
         const c = document.createElement('canvas');
         c.width = w; c.height = h;
-        drawCoverVideo(c.getContext('2d'), videoEl, w, h, facingMode === 'user');
+        const cctx = c.getContext('2d');
+        drawCoverVideo(cctx, videoEl, w, h, facingMode === 'user');
+        if (activeArProp !== 'none' && arFaces.length) {
+          drawArPropsOnContext(cctx, w, h);
+        }
         return c;
       }
 
@@ -2332,10 +2672,112 @@
         });
       }
 
+      function pickGuestbookMimeType() {
+        if (typeof MediaRecorder === 'undefined') return '';
+        const candidates = [
+          'video/mp4;codecs=avc1,mp4a.40.2',
+          'video/mp4',
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
+          'video/webm'
+        ];
+        for (const m of candidates) {
+          try { if (MediaRecorder.isTypeSupported(m)) return m; } catch {}
+        }
+        return '';
+      }
+
+      async function startGuestbookCapture() {
+        if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+          showStatus('Video Guestbook recording is not supported in this browser.');
+          return;
+        }
+        await runCountdown(3, 'SPEAK AFTER BEEP!');
+        if (!isCameraOn) return;
+
+        playBeep(1120, 0.12, 0.14);
+        await sleep(160);
+
+        const canvasStream = canvas.captureStream(30);
+        const audioTracks = mediaStream ? mediaStream.getAudioTracks() : [];
+        const combined = new MediaStream([...canvasStream.getVideoTracks(), ...audioTracks]);
+
+        const mime = pickGuestbookMimeType();
+        guestbookChunks = [];
+        try {
+          guestbookRec = mime
+            ? new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 2600000 })
+            : new MediaRecorder(combined);
+        } catch {
+          guestbookRec = new MediaRecorder(combined);
+        }
+
+        const finalMime = guestbookRec.mimeType || mime || 'video/webm';
+        const ext = finalMime.includes('mp4') ? 'mp4' : 'webm';
+
+        guestbookRec.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) guestbookChunks.push(e.data);
+        };
+
+        guestbookRec.onstop = () => {
+          if (guestbookTimer) { clearInterval(guestbookTimer); guestbookTimer = null; }
+          isRecordingGuestbook = false;
+          snapBtn.classList.remove('stop-rec');
+          snapBtn.disabled = false;
+          snapBtn.textContent = '🎥 Record (15s)';
+
+          if (!guestbookChunks.length) return;
+          if (guestbookClip?.url) URL.revokeObjectURL(guestbookClip.url);
+          const blob = new Blob(guestbookChunks, { type: finalMime });
+          const url = URL.createObjectURL(blob);
+          const fileName = `${currentEvent.slug}-guestbook-${Date.now()}.${ext}`;
+          const file = new File([blob], fileName, { type: finalMime });
+          guestbookClip = { blob, url, file, fileName, mime: finalMime, ext };
+
+          stopCamera();
+          guestbookPlayback.src = url;
+          guestbookPlayback.classList.remove('hidden');
+          guestbookPlayback.play().catch(() => {});
+          setPhotoLoadedUI(true);
+          logAnalytics('photo_capture', { mode: 'guestbook' });
+          showStatus('🎥 Framed Video Greeting ready! Watch below, Save, or Post to Live Wall!');
+        };
+
+        isRecordingGuestbook = true;
+        guestbookStartTs = performance.now();
+        snapBtn.disabled = false;
+        snapBtn.classList.add('stop-rec');
+        snapBtn.textContent = `⏹️ Stop (0/${guestbookMaxSec}s)`;
+        showStatus('🔴 Recording live greeting with frame & audio... Tap Stop when done!');
+        guestbookRec.start(250);
+
+        guestbookTimer = setInterval(() => {
+          const sec = Math.floor((performance.now() - guestbookStartTs) / 1000);
+          snapBtn.textContent = `⏹️ Stop (${Math.min(sec, guestbookMaxSec)}/${guestbookMaxSec}s)`;
+          if (sec >= guestbookMaxSec) {
+            stopGuestbookRecording(true);
+          }
+        }, 250);
+      }
+
       snapBtn.addEventListener('click', async () => {
-        if (!isCameraOn || isCountingDown) return;
+        if (!isCameraOn) return;
+
+        // If already recording Video Guestbook, tapping stops & saves early!
+        if (isGuestbookMode() && isRecordingGuestbook) {
+          stopGuestbookRecording(true);
+          return;
+        }
+
+        if (isCountingDown) return;
         getAudioCtx();
         isCountingDown = true; snapBtn.disabled = true;
+
+        if (isGuestbookMode()) {
+          await startGuestbookCapture();
+          isCountingDown = false;
+          return;
+        }
 
         if (boothMode === 'strip') {
           const prompts = ['POSE 1/3 • CLASSIC SMILE!', 'POSE 2/3 • FUN / PEACE!', 'POSE 3/3 • BEST FINALE!'];
@@ -2431,7 +2873,7 @@
       });
 
       openCamBtn.addEventListener('click', () => startCamera('user'));
-      flipCamBtn.addEventListener('click', () => { if (!isCountingDown) startCamera(facingMode === 'user' ? 'environment' : 'user'); });
+      flipCamBtn.addEventListener('click', () => { if (!isCountingDown && !isRecordingGuestbook) startCamera(facingMode === 'user' ? 'environment' : 'user'); });
       closeCamBtn.addEventListener('click', stopCamera);
 
       // ================= PHOTO STATE & GALLERY UPLOAD =================
@@ -2441,23 +2883,31 @@
           strip: ready ? '🎞️ Retake Strip' : '📷 Live Camera',
           collage: ready ? '🖼️ Retake Collage' : '📷 Live Camera',
           boomerang: ready ? '🔁 Redo Boomerang' : '📷 Record Boomerang',
-          gif3: ready ? '✨ Redo 3-Frame GIF' : '📷 Snap 3-Frame GIF'
+          gif3: ready ? '✨ Redo 3-Frame GIF' : '📷 Snap 3-Frame GIF',
+          guestbook: ready ? '🎥 Retake Greeting' : '🎥 Record Greeting (15s)'
         };
         const upLabels = {
           single: ready ? '🔄 Change Photo' : '🖼️ From Gallery',
           strip: ready ? '🔄 Pick 3 New' : '🖼️ Pick 3 Photos',
           collage: ready ? '🔄 Pick 4 New' : '🖼️ Pick 4 Photos',
           boomerang: ready ? '🔄 Pick New Photos' : '🖼️ From Gallery',
-          gif3: ready ? '🔄 Pick 3 New' : '🖼️ Pick 3 Photos'
+          gif3: ready ? '🔄 Pick 3 New' : '🖼️ Pick 3 Photos',
+          guestbook: '🖼️ From Gallery'
         };
+
         openCamBtn.textContent = camLabels[boothMode];
         uploadLabel.textContent = upLabels[boothMode];
-        downloadBtn.textContent = isAnimMode() ? '🎞️ Save Animated GIF' : 'Save to Gallery';
+        uploadLabel.classList.toggle('hidden', isGuestbookMode());
+        sourceControls.style.gridTemplateColumns = isGuestbookMode() ? '1fr' : '1fr 1fr';
+
+        if (isGuestbookMode()) downloadBtn.textContent = '🎥 Save Video Greeting';
+        else downloadBtn.textContent = isAnimMode() ? '🎞️ Save Animated GIF' : 'Save to Gallery';
 
         const singleReady = ready && boothMode === 'single';
         zoomSlider.disabled = rotateSlider.disabled = !singleReady;
         adjustSliders.classList.toggle('hidden', boothMode !== 'single');
-        toggleStickersBtn.disabled = !ready;
+        toolButtonsRow.classList.toggle('hidden', isGuestbookMode());
+        toggleStickersBtn.disabled = !ready || isGuestbookMode();
         toggleAiBgBtn.disabled = !singleReady;
         downloadBtn.disabled = shareBtn.disabled = wallPostBtn.disabled = videoBtn.disabled = clearPhotoBtn.disabled = !ready;
         resetBtn.disabled = !singleReady;
@@ -2467,6 +2917,12 @@
 
       function clearPhoto(silent = false) {
         stopCamera();
+        if (guestbookClip?.url) URL.revokeObjectURL(guestbookClip.url);
+        guestbookClip = null;
+        guestbookPlayback.pause();
+        guestbookPlayback.removeAttribute('src');
+        guestbookPlayback.classList.add('hidden');
+
         rawUserImg = null; userImg = null; animFrames = [];
         lastCaptured = null; backedUpThisShot = false;
         placedStickers = []; selectSticker(null); photoInput.value = '';
@@ -2559,7 +3015,7 @@
       function getDist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
 
       function beginSinglePointer(cx, cy) {
-        if (isCameraOn) return;
+        if (isCameraOn || isGuestbookMode()) return;
         const p = getPt(cx, cy);
         const hit = hitTestSticker(p.x, p.y);
         if (hit) {
@@ -2586,7 +3042,7 @@
       window.addEventListener('mouseup', () => { draggingSticker = null; isDraggingPhoto = false; });
 
       canvas.addEventListener('touchstart', (e) => {
-        if (isCameraOn) return;
+        if (isCameraOn || isGuestbookMode()) return;
         if (e.touches.length === 1) beginSinglePointer(e.touches[0].clientX, e.touches[0].clientY);
         else if (e.touches.length === 2) {
           draggingSticker = null; isDraggingPhoto = false;
@@ -2597,7 +3053,7 @@
       }, { passive: false });
 
       canvas.addEventListener('touchmove', (e) => {
-        if (isCameraOn || (!draggingSticker && !isDraggingPhoto && !initialPinchDist)) return;
+        if (isCameraOn || isGuestbookMode() || (!draggingSticker && !isDraggingPhoto && !initialPinchDist)) return;
         e.preventDefault();
         if (e.touches.length === 1) moveSinglePointer(e.touches[0].clientX, e.touches[0].clientY);
         else if (e.touches.length === 2 && initialPinchDist) {
@@ -2615,7 +3071,7 @@
       }, { passive: false });
       canvas.addEventListener('touchend', () => { draggingSticker = null; isDraggingPhoto = false; initialPinchDist = null; });
 
-      // ================= EXPORT (JPEG + ANIMATED GIF + LOOPING VIDEO) =================
+      // ================= EXPORT (JPEG + GIF + LOOPING VIDEO + GUESTBOOK) =================
       function captureJpegSync() {
         try {
           draw(true);
@@ -2628,7 +3084,7 @@
           const blob = new Blob([arr], { type: 'image/jpeg' });
           const fileName = `${currentEvent.slug}-${boothMode}-${Date.now()}.jpg`;
           const file = new File([blob], fileName, { type: 'image/jpeg' });
-          lastCaptured = { dataUrl, blob, file, fileName, isGif: false };
+          lastCaptured = { dataUrl, blob, file, fileName, isGif: false, isVideo: false };
           return lastCaptured;
         } catch {
           if (!renderLoopId) draw(false);
@@ -2644,7 +3100,6 @@
           const gifW = canvas.height > canvas.width ? 340 : 440;
           const gifH = Math.round(gifW * (canvas.height / canvas.width));
           const rendered = [];
-
           for (const frameIdx of seq) {
             draw(true, frameIdx);
             const tmp = document.createElement('canvas');
@@ -2652,13 +3107,12 @@
             tmp.getContext('2d').drawImage(canvas, 0, 0, gifW, gifH);
             rendered.push(tmp);
           }
-
           const delayMs = boothMode === 'boomerang' ? 75 : 460;
           const blob = encodeGifFromCanvases(rendered, delayMs);
           const fileName = `${currentEvent.slug}-${boothMode}-${Date.now()}.gif`;
           const file = new File([blob], fileName, { type: 'image/gif' });
           const dataUrl = URL.createObjectURL(blob);
-          lastCaptured = { dataUrl, blob, file, fileName, isGif: true };
+          lastCaptured = { dataUrl, blob, file, fileName, isGif: true, isVideo: false };
           return lastCaptured;
         } catch (err) {
           showStatus('GIF export error: ' + (err.message || 'Try Save Looping Video instead.'));
@@ -2667,6 +3121,11 @@
       }
 
       function captureCurrentOutput() {
+        if (isGuestbookMode()) {
+          return guestbookClip
+            ? { dataUrl: guestbookClip.url, blob: guestbookClip.blob, file: guestbookClip.file, fileName: guestbookClip.fileName, isGif: false, isVideo: true }
+            : null;
+        }
         return isAnimMode() ? captureAnimatedGifSync() : captureJpegSync();
       }
 
@@ -2678,6 +3137,7 @@
       }
 
       function backupToGoogleDrive(guestName = '', force = false) {
+        if (isGuestbookMode()) return; // Video guestbook clips live in Supabase wall_photos
         if (typeof DRIVE_BACKUP_URL === 'undefined' || !DRIVE_BACKUP_URL || !currentEvent) return;
         if (backedUpThisShot && !force) return;
         backedUpThisShot = true;
@@ -2705,7 +3165,7 @@
 
       function openManualSaveModal(cap) {
         const c = cap || lastCaptured || captureCurrentOutput();
-        if (!c) return;
+        if (!c || c.isVideo) return;
         previewImg.src = c.dataUrl; saveModal.classList.add('open');
       }
 
@@ -2718,6 +3178,18 @@
         if (isAnimMode()) showStatus('Creating Animated GIF...');
         const cap = captureCurrentOutput(); if (!cap) return;
         logExportInBackground(); logAnalytics('photo_export'); backupToGoogleDrive();
+
+        if (cap.isVideo) {
+          if (isIOS && navigator.canShare && navigator.canShare({ files: [cap.file] })) {
+            navigator.share({ files: [cap.file], title: currentEvent.title })
+              .then(() => showStatus('🎥 Video Greeting saved/shared!'))
+              .catch(() => triggerBlobDownload(cap));
+            return;
+          }
+          triggerBlobDownload(cap);
+          showStatus('🎥 Framed Video Greeting saved to Downloads!');
+          return;
+        }
 
         if (isInAppBrowser) { openManualSaveModal(cap); return; }
         if (isIOS) {
@@ -2741,10 +3213,10 @@
         if (navigator.canShare && navigator.canShare({ files: [cap.file] })) {
           navigator.share({ files: [cap.file], title: currentEvent.title, text: currentEvent.caption || '' })
             .then(() => showStatus('Shared! Hashtags copied if you want to paste them.'))
-            .catch((err) => { if (err && err.name !== 'AbortError') openManualSaveModal(cap); });
+            .catch((err) => { if (err && err.name !== 'AbortError' && !cap.isVideo) openManualSaveModal(cap); });
           return;
         }
-        if (isInAppBrowser || isIOS) openManualSaveModal(cap);
+        if ((isInAppBrowser || isIOS) && !cap.isVideo) openManualSaveModal(cap);
         else { triggerBlobDownload(cap); showStatus('Saved & hashtags copied! Opening Facebook...', true); setTimeout(() => window.open('https://www.facebook.com/', '_blank'), 900); }
       }
 
@@ -2799,12 +3271,17 @@
       document.getElementById('cancelWallSendBtn').addEventListener('click', () => wallSendModal.classList.remove('open'));
       document.getElementById('confirmWallSendBtn').addEventListener('click', async () => {
         const confirmBtn = document.getElementById('confirmWallSendBtn');
-        confirmBtn.disabled = true; confirmBtn.textContent = 'Sending...';
+        confirmBtn.disabled = true; confirmBtn.textContent = 'Uploading...';
         try {
           logExportInBackground();
-          let uploadBlob, ext = 'jpg', mime = 'image/jpeg';
+          let uploadBlob, ext = 'jpg', mime = 'image/jpeg', mediaType = 'image';
 
-          if (isAnimMode()) {
+          if (isGuestbookMode() && guestbookClip) {
+            uploadBlob = guestbookClip.blob;
+            ext = guestbookClip.ext;
+            mime = guestbookClip.mime;
+            mediaType = 'video';
+          } else if (isAnimMode()) {
             const gifCap = captureAnimatedGifSync();
             if (gifCap) { uploadBlob = gifCap.blob; ext = 'gif'; mime = 'image/gif'; }
           }
@@ -2829,7 +3306,8 @@
             event_id: currentEvent.id,
             image_url: publicUrl,
             guest_name: guestName,
-            is_approved: autoApprove
+            is_approved: autoApprove,
+            media_type: mediaType
           });
           if (insErr) throw insErr;
 
@@ -2837,8 +3315,8 @@
           guestNameInput.value = ''; wallSendModal.classList.remove('open');
           showStatus(
             autoApprove
-              ? '🎉 Sent to the Live Wall, Mosaic & Event Gallery!'
-              : '✅ Submitted! Your photo will appear on the Live Wall & Stream once approved by the host.'
+              ? (mediaType === 'video' ? '🎥 Video Greeting sent to the Live Wall & Event Gallery!' : '🎉 Sent to the Live Wall, Mosaic & Event Gallery!')
+              : '✅ Submitted! It will appear on the Live Wall & Stream once approved by the host.'
           );
 
           if (currentEvent.wheel_enabled && !getSavedWheelWin()) {
