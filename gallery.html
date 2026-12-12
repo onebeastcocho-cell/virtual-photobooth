@@ -91,7 +91,7 @@
       No photos in the gallery yet. Be the first to snap and post from the photobooth!
     </div>
 
-    <footer>
+    <footer id="brandFooter">
       <a id="brandLink" href="#" target="_blank"></a>
     </footer>
   </div>
@@ -119,6 +119,20 @@
     let currentEvent = null;
     let activePhoto = null;
 
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function getExt(url) {
+      const clean = String(url || '').split('?')[0].toLowerCase();
+      if (clean.endsWith('.gif')) return 'gif';
+      if (clean.endsWith('.png')) return 'png';
+      if (clean.endsWith('.webp')) return 'webp';
+      return 'jpg';
+    }
+
     async function loadGallery() {
       const { data: ev, error } = await db.from('events').select('*').eq('slug', slug).single();
       if (error || !ev) {
@@ -133,13 +147,23 @@
       document.documentElement.style.setProperty('--accent', ev.accent_color || '#f5c542');
       document.getElementById('galTitle').textContent = `${ev.title} — Gallery`;
 
-      const { data: photos } = await db
+      if (ev.show_branding === false) {
+        document.getElementById('brandFooter').style.display = 'none';
+      }
+
+      let query = db
         .from('wall_photos')
         .select('*')
         .eq('event_id', ev.id)
         .order('created_at', { ascending: false });
 
-      const list = photos || [];
+      if (ev.require_approval) {
+        query = query.eq('is_approved', true);
+      }
+
+      const { data: photos } = await query;
+      const list = (photos || []).filter((p) => ev.require_approval ? p.is_approved === true : p.is_approved !== false);
+
       document.getElementById('galSub').textContent = `${list.length} photo${list.length === 1 ? '' : 's'} shared by guests`;
 
       const grid = document.getElementById('galleryGrid');
@@ -155,7 +179,7 @@
       grid.innerHTML = list.map((p, idx) => `
         <div class="photo-card" data-idx="${idx}">
           <img src="${p.image_url}" loading="lazy" alt="Guest photo" />
-          <div class="photo-meta">${(p.guest_name || 'Guest Moment').replace(/[<>&"]/g, '')}</div>
+          <div class="photo-meta">${esc(p.guest_name || 'Guest Moment')}</div>
         </div>
       `).join('');
 
@@ -179,7 +203,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `${slug}-gallery-${Date.now()}.jpg`;
+        a.download = `${slug}-gallery-${Date.now()}.${getExt(activePhoto.image_url)}`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
