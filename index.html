@@ -123,6 +123,34 @@
     .canvas-wrap.story-mode { aspect-ratio: 9 / 16; max-width: 280px; }
     .canvas-wrap.strip-mode { aspect-ratio: 600 / 1800; max-width: 215px; }
 
+    /* Non-exported Shutter Flash & Camera Overlay Pills */
+    .shutter-flash {
+      position: absolute; inset: 0; background: #ffffff; opacity: 0;
+      pointer-events: none; z-index: 15; transition: opacity 0.28s ease-out;
+    }
+    .shutter-flash.flash-on { opacity: 0.9; transition: none; }
+
+    .cam-overlay-tools {
+      position: absolute; bottom: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; gap: 6px;
+      z-index: 12; pointer-events: none;
+    }
+    .cam-pill-btn {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.78) !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      padding: 5px 10px !important;
+      border-radius: 999px !important;
+      font-size: 0.72rem !important;
+      font-weight: 700 !important;
+      backdrop-filter: blur(6px);
+    }
+    .cam-pill-btn.active-pill {
+      border-color: var(--accent) !important;
+      color: var(--accent) !important;
+    }
+
     canvas { width: 100%; height: 100%; display: block; cursor: grab; }
     canvas:active { cursor: grabbing; }
 
@@ -226,7 +254,7 @@
       <div class="hero-pill">✨ Instant Browser Photobooth • Zero App Needed</div>
       <h1 id="landingBrandTitle">Virtual Photobooth by John</h1>
       <p>
-        Turn every guest's smartphone into a branded event photobooth. Scan a QR code to snap single frames, 3-shot photo strips, 4-shot collages, Boomerangs, and 3-frame GIFs with glam filters, AI background removal &amp; custom stickers.
+        Turn every guest's smartphone into a branded studio photobooth. Scan a QR code to snap single frames, 3-shot photo strips, 4-shot collages, Boomerangs, and 3-frame GIFs with studio looks, AI background removal, custom stickers &amp; Facebook Live streaming.
       </p>
       <div class="hero-cta-row">
         <a id="heroBookBtn" class="cta-primary" href="#" target="_blank">📅 Book Your Event Now</a>
@@ -237,9 +265,9 @@
     <h2 class="section-title">Why Event Hosts Love It</h2>
     <div class="feature-grid">
       <div class="feature-card"><div class="feature-icon">📱</div><h3>No App Download</h3><p>Works directly in Chrome &amp; Safari on iPhone and Android—guests just scan your event QR code and snap.</p></div>
-      <div class="feature-card"><div class="feature-icon">🎞️</div><h3>Strips &amp; 4-Shot Collages</h3><p>1:1 Feed, 9:16 FB Story frames, classic 3-pose photo strips, 2×2 collages, glam filters, and AI background removal.</p></div>
-      <div class="feature-card"><div class="feature-icon">🔁</div><h3>Boomerang &amp; 3-Frame GIF</h3><p>Capture looping Boomerangs and 3-pose burst GIFs wrapped in your event frame—ready for FB Stories &amp; Reels.</p></div>
-      <div class="feature-card"><div class="feature-icon">📺</div><h3>Live Wall &amp; Gallery</h3><p>Guest photos and animated GIFs appear live on your venue's projector and stay browsable in a branded public gallery.</p></div>
+      <div class="feature-card"><div class="feature-icon">🎞️</div><h3>Studio Strips &amp; Collages</h3><p>1:1 Feed, 9:16 FB Story frames, guided 3-pose strips, 2×2 collages, Studio Looks, and AI background removal.</p></div>
+      <div class="feature-card"><div class="feature-icon">🔁</div><h3>Boomerang &amp; 3-Frame GIF</h3><p>Capture looping Boomerangs and 3-pose burst GIFs with animated sparkles, confetti, snow, or ribbons.</p></div>
+      <div class="feature-card"><div class="feature-icon">🎥</div><h3>FB Live, OBS &amp; Live Wall</h3><p>Stream guest photos live to Facebook Pages (or as a transparent OBS overlay) without taking over your venue LED backdrop.</p></div>
     </div>
 
     <h2 class="section-title">Event Packages</h2>
@@ -251,9 +279,9 @@
           <div class="price-sub">Birthdays, Baptisms &amp; Intimate Gatherings</div>
           <ul class="price-list">
             <li>1 custom event frame (1:1 or 9:16)</li>
-            <li>3-Shot Strip, 4-Shot Collage, Filters &amp; Stickers</li>
+            <li>3-Shot Strip, 4-Shot Collage, Studio Looks &amp; Stickers</li>
             <li>Boomerang &amp; 3-Frame GIF Mode</li>
-            <li>Unlimited guest photos (7 days active) + QR code</li>
+            <li>Unlimited guest photos (7 days active) + Printable QR Standee</li>
           </ul>
         </div>
         <a class="price-btn landing-book-link" href="#" target="_blank">Inquire Starter</a>
@@ -267,25 +295,25 @@
           <ul class="price-list">
             <li>Up to 3 custom frames (Square + FB Story)</li>
             <li>Custom PNG sticker pack + AI BG Removal</li>
-            <li>1 Animated snow/sparkle frame included</li>
-            <li>Active booth link &amp; gallery for 30 days</li>
+            <li>Animated sparkles, confetti, snow or ribbons included</li>
+            <li>Active booth link &amp; public gallery for 30 days</li>
           </ul>
         </div>
         <a class="price-btn landing-book-link" href="#" target="_blank">Book Celebration Pro</a>
       </div>
       <div class="price-card">
         <div>
-          <h3>Event + Live Wall</h3>
+          <h3>Event + FB Live / Wall</h3>
           <div class="price-amount">₱4,999+</div>
-          <div class="price-sub">Town Fiestas, LGU &amp; Corporate Events</div>
+          <div class="price-sub">Town Fiestas, Pageants, LGU &amp; Corporate Events</div>
           <ul class="price-list">
             <li>Everything in Celebration Pro</li>
-            <li>Real-time Live Projector Photo Wall</li>
-            <li>Branded Public Event Gallery &amp; Drive Backup</li>
-            <li>Sponsor branding &amp; export analytics</li>
+            <li>Facebook Live Broadcast &amp; Transparent OBS Overlay</li>
+            <li>Admin Photo Approval Moderation + Projector Wall</li>
+            <li>Branded Public Gallery, Client ZIP &amp; Drive Backup</li>
           </ul>
         </div>
-        <a class="price-btn landing-book-link" href="#" target="_blank">Book Event + Wall</a>
+        <a class="price-btn landing-book-link" href="#" target="_blank">Book Event + Live</a>
       </div>
     </div>
 
@@ -319,6 +347,11 @@
 
     <div id="canvasWrap" class="canvas-wrap">
       <canvas id="boothCanvas" width="1080" height="1080"></canvas>
+      <div id="shutterFlash" class="shutter-flash"></div>
+      <div id="camOverlayTools" class="cam-overlay-tools hidden">
+        <button id="toggleSoundBtn" class="cam-pill-btn active-pill" type="button">🔊 Sound: ON</button>
+        <button id="toggleGuideBtn" class="cam-pill-btn active-pill" type="button">🎯 Face Guide: ON</button>
+      </div>
     </div>
 
     <video id="liveVideo" autoplay playsinline muted></video>
@@ -348,12 +381,14 @@
         <button id="closeCamBtn" class="ghost-btn" type="button">Cancel</button>
       </div>
 
+      <!-- Studio Looks Strip -->
       <div class="chip-strip" id="filterStrip">
-        <button class="chip-btn active" data-filter="none" type="button">Original</button>
-        <button class="chip-btn" data-filter="grayscale(100%) contrast(1.18) brightness(1.06)" type="button">🖤 Glam B&amp;W</button>
-        <button class="chip-btn" data-filter="sepia(0.24) saturate(1.25) brightness(1.06)" type="button">✨ Warm Glow</button>
-        <button class="chip-btn" data-filter="sepia(0.45) contrast(1.08) saturate(0.85)" type="button">🎞️ Vintage</button>
-        <button class="chip-btn" data-filter="contrast(1.12) saturate(1.2) brightness(1.04)" type="button">💎 Vivid</button>
+        <button class="chip-btn active" data-look="none" type="button">Original</button>
+        <button class="chip-btn" data-look="glam" type="button">✨ Glam Glow</button>
+        <button class="chip-btn" data-look="corporate" type="button">💼 Crisp Corporate</button>
+        <button class="chip-btn" data-look="vintage" type="button">🎞️ Warm Film</button>
+        <button class="chip-btn" data-look="bw" type="button">🖤 Glam B&amp;W</button>
+        <button class="chip-btn" data-look="vivid" type="button">💎 Vivid Pop</button>
       </div>
 
       <div id="adjustSliders" class="sliders">
@@ -397,7 +432,7 @@
         <button id="shareBtn" type="button" disabled>Share to FB / Story</button>
       </div>
 
-      <button id="wallPostBtn" class="hidden" type="button" disabled>📺 Post to Live Projector Wall</button>
+      <button id="wallPostBtn" class="hidden" type="button" disabled>📺 Post to Live Wall / Stream</button>
 
       <div class="secondary-row">
         <button id="copyCaptionBtn" class="ghost-btn" type="button">Copy Hashtags</button>
@@ -416,7 +451,7 @@
     <a id="bookCta" href="#" target="_blank">Book a Virtual Photobooth for Your Event</a>
   </section>
 
-  <footer>
+  <footer id="brandFooter">
     <a id="brandFooterLink" href="#" target="_blank">Virtual Photobooth by John</a>
   </footer>
 
@@ -453,12 +488,12 @@
     </div>
   </div>
 
-  <!-- Post to Live Wall Modal -->
+  <!-- Post to Live Wall / FB Live Modal -->
   <div id="wallSendModal" class="modal">
     <div class="modal-box">
-      <h3 style="margin:0 0 6px;">Show on the Big Screen!</h3>
-      <p style="font-size:0.84rem;color:#cbd5e1;margin:0;">Add your name or a short shoutout (optional):</p>
-      <input id="guestNameInput" class="modal-input" type="text" maxlength="45" placeholder="e.g. Merry Christmas from Team Juan!" />
+      <h3 style="margin:0 0 6px;">Appear on the Live Wall &amp; Stream!</h3>
+      <p id="wallModalSub" style="font-size:0.84rem;color:#cbd5e1;margin:0;">Add your name or a short shoutout (optional):</p>
+      <input id="guestNameInput" class="modal-input" type="text" maxlength="45" placeholder="e.g. Go for the Crown! - Team Juan" />
       <div class="action-grid">
         <button id="cancelWallSendBtn" style="background:#334155;color:#fff;" type="button">Cancel</button>
         <button id="confirmWallSendBtn" style="background:#ec4899;color:#fff;" type="button">Send Now 📺</button>
@@ -473,7 +508,6 @@
       const h = frameCanvases[0].height;
       const frameImages = frameCanvases.map((c) => c.getContext('2d').getImageData(0, 0, w, h).data);
 
-      // 1. Sample pixels across all frames for a smooth 256-color Median-Cut palette
       const samples = [];
       const stride = Math.max(4, Math.floor((w * h * frameImages.length) / 24000)) * 4;
       for (const data of frameImages) {
@@ -519,7 +553,6 @@
         palette[i * 3 + 2] = Math.round(bl / b.length);
       }
 
-      // Fast 15-bit RGB nearest-color cache (32x32x32)
       const colorCache = new Int16Array(32768).fill(-1);
       const palCount = Math.max(1, buckets.length);
       function nearestColor(r, g, b) {
@@ -538,17 +571,15 @@
         return best;
       }
 
-      // 2. Write GIF89a binary stream
       const out = [];
       const pushStr = (s) => { for (let i = 0; i < s.length; i++) out.push(s.charCodeAt(i)); };
       const pushU16 = (v) => { out.push(v & 0xff, (v >> 8) & 0xff); };
 
       pushStr('GIF89a');
       pushU16(w); pushU16(h);
-      out.push(0xF7, 0x00, 0x00); // Global 256-color table
+      out.push(0xF7, 0x00, 0x00);
       for (let i = 0; i < 768; i++) out.push(palette[i]);
 
-      // NETSCAPE2.0 Infinite Loop Extension
       out.push(0x21, 0xFF, 0x0B);
       pushStr('NETSCAPE2.0');
       out.push(0x03, 0x01, 0x00, 0x00, 0x00);
@@ -564,14 +595,11 @@
           indices[p] = nearestColor(rgba[i], rgba[i + 1], rgba[i + 2]);
         }
 
-        // Graphic Control Extension
         out.push(0x21, 0xF9, 0x04, 0x04, delayCs & 0xff, (delayCs >> 8) & 0xff, 0x00, 0x00);
-        // Image Descriptor
         out.push(0x2C, 0x00, 0x00, 0x00, 0x00);
         pushU16(w); pushU16(h);
         out.push(0x00);
 
-        // LZW Compression (minCodeSize = 8)
         out.push(0x08);
         const clearCode = 256, eoiCode = 257;
         let codeSize = 9, nextCode = 258;
@@ -635,10 +663,10 @@
           if (subBlock.length === 255) flushSubBlock();
         }
         flushSubBlock();
-        out.push(0x00); // Block terminator
+        out.push(0x00);
       }
 
-      out.push(0x3B); // GIF Trailer
+      out.push(0x3B);
       return new Blob([new Uint8Array(out)], { type: 'image/gif' });
     }
 
@@ -677,6 +705,11 @@
       const canvas = document.getElementById('boothCanvas');
       const canvasWrap = document.getElementById('canvasWrap');
       const ctx = canvas.getContext('2d');
+      const shutterFlash = document.getElementById('shutterFlash');
+      const camOverlayTools = document.getElementById('camOverlayTools');
+      const toggleGuideBtn = document.getElementById('toggleGuideBtn');
+      const toggleSoundBtn = document.getElementById('toggleSoundBtn');
+
       const videoEl = document.getElementById('liveVideo');
       const photoInput = document.getElementById('photoInput');
       const uploadLabel = document.getElementById('uploadLabel');
@@ -702,7 +735,9 @@
       const previewImg = document.getElementById('previewImg');
       const modalDownloadBtn = document.getElementById('modalDownloadBtn');
       const wallSendModal = document.getElementById('wallSendModal');
+      const wallModalSub = document.getElementById('wallModalSub');
       const guestNameInput = document.getElementById('guestNameInput');
+      const brandFooter = document.getElementById('brandFooter');
 
       const toggleStickersBtn = document.getElementById('toggleStickersBtn');
       const stickerPanel = document.getElementById('stickerPanel');
@@ -727,6 +762,24 @@
 
       const BUILTIN_STICKERS = ['🎅', '🎄', '❄️', '🦌', '🎁', '⭐', '👑', '🕶️', '❤️', '✨', '🎉', '🥂', '🎀', '🔥'];
 
+      // Curated Studio Look Presets
+      const STUDIO_LOOKS = {
+        none:      { filter: 'none', vignette: 0, tint: null },
+        glam:      { filter: 'brightness(1.07) contrast(1.06) saturate(1.16) sepia(0.08)', vignette: 0.24, tint: 'rgba(255, 226, 178, 0.06)' },
+        corporate: { filter: 'brightness(1.04) contrast(1.12) saturate(1.05)', vignette: 0.16, tint: null },
+        vintage:   { filter: 'sepia(0.32) contrast(1.08) brightness(1.03) saturate(0.88)', vignette: 0.30, tint: 'rgba(245, 197, 66, 0.06)' },
+        bw:        { filter: 'grayscale(100%) contrast(1.22) brightness(1.06)', vignette: 0.34, tint: null },
+        vivid:     { filter: 'contrast(1.14) saturate(1.26) brightness(1.04)', vignette: 0.14, tint: null }
+      };
+
+      const EFFECT_ICONS = {
+        none: '',
+        snow: '❄️ ',
+        sparkles: '✨ ',
+        confetti: '🎉 ',
+        ribbons: '🎀 '
+      };
+
       let currentEvent = null;
       let loadedFrames = [];
       let activeFrameIndex = 0;
@@ -737,8 +790,8 @@
 
       // Modes: 'single' | 'strip' | 'collage' | 'boomerang' | 'gif3'
       let boothMode = 'single';
-      let activeFilter = 'none';
-      let animFrames = [];      // Captured canvases/images for boomerang or gif3
+      let activeLookKey = 'none';
+      let animFrames = [];
       let animStartTime = 0;
       let multiShotLabel = '';
       let isRecordingBurst = false;
@@ -748,6 +801,8 @@
       let facingMode = 'user';
       let countdownNum = 0;
       let isCountingDown = false;
+      let showFaceGuide = true;
+      let soundEnabled = true;
 
       let rawUserImg = null;
       let userImg = null;
@@ -766,13 +821,119 @@
       let initialPinchDist = null;
       let initialPinchVal = 1;
 
+      // ================= WEB AUDIO SHUTTER & COUNTDOWN SYNTH =================
+      let audioCtx = null;
+      function getAudioCtx() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch {
+          return null;
+        }
+      }
+
+      function playBeep(freq = 760, duration = 0.09, vol = 0.12) {
+        if (!soundEnabled) return;
+        const ac = getAudioCtx();
+        if (!ac) return;
+        try {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ac.currentTime);
+          gain.gain.setValueAtTime(vol, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start();
+          osc.stop(ac.currentTime + duration);
+        } catch {}
+      }
+
+      function playShutterClick() {
+        if (!soundEnabled) return;
+        const ac = getAudioCtx();
+        if (!ac) return;
+        try {
+          const bufferSize = Math.floor(ac.sampleRate * 0.075);
+          const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.22));
+          }
+          const src = ac.createBufferSource();
+          src.buffer = buffer;
+          const filter = ac.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 1800;
+          const gain = ac.createGain();
+          gain.gain.setValueAtTime(0.28, ac.currentTime);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ac.destination);
+          src.start();
+        } catch {}
+      }
+
+      function triggerShutterFlash() {
+        playShutterClick();
+        shutterFlash.classList.add('flash-on');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            shutterFlash.classList.remove('flash-on');
+          });
+        });
+      }
+
+      toggleGuideBtn.addEventListener('click', () => {
+        showFaceGuide = !showFaceGuide;
+        toggleGuideBtn.textContent = showFaceGuide ? '🎯 Face Guide: ON' : '🎯 Face Guide: OFF';
+        toggleGuideBtn.classList.toggle('active-pill', showFaceGuide);
+      });
+
+      toggleSoundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        toggleSoundBtn.textContent = soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+        toggleSoundBtn.classList.toggle('active-pill', soundEnabled);
+        if (soundEnabled) playBeep(880, 0.07, 0.08);
+      });
+
+      // ================= MULTI-EVENT PARTICLE POOLS =================
       const snowflakes = Array.from({ length: 85 }, () => ({
         nx: Math.random(), ny: Math.random(), r: Math.random() * 4.5 + 2,
         speedY: Math.random() * 0.002 + 0.001, drift: (Math.random() - 0.5) * 0.001, alpha: Math.random() * 0.6 + 0.35
       }));
-      const sparkles = Array.from({ length: 28 }, () => ({
-        nx: Math.random(), ny: Math.random(), size: Math.random() * 7 + 4,
-        phase: Math.random() * Math.PI * 2, speed: Math.random() * 0.06 + 0.03
+
+      const goldSparkles = Array.from({ length: 42 }, () => ({
+        nx: Math.random(), ny: Math.random(), size: Math.random() * 11 + 5,
+        speedY: -(Math.random() * 0.0012 + 0.0004),
+        phase: Math.random() * Math.PI * 2, speed: Math.random() * 0.07 + 0.03,
+        isBokeh: Math.random() < 0.35
+      }));
+
+      const CONFETTI_COLORS = ['#f5c542', '#ec4899', '#3b82f6', '#10b981', '#f97316', '#ffffff', '#a855f7'];
+      const confettiPieces = Array.from({ length: 75 }, () => ({
+        nx: Math.random(), ny: Math.random(),
+        w: Math.random() * 12 + 7, h: Math.random() * 7 + 4,
+        speedY: Math.random() * 0.0032 + 0.0016,
+        drift: (Math.random() - 0.5) * 0.0016,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.14,
+        color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)]
+      }));
+
+      const RIBBON_COLORS = ['rgba(225, 29, 72, 0.72)', 'rgba(244, 63, 94, 0.68)', 'rgba(245, 197, 66, 0.72)', 'rgba(255, 255, 255, 0.55)'];
+      const ribbonParticles = Array.from({ length: 34 }, () => ({
+        nx: Math.random(), ny: Math.random(),
+        size: Math.random() * 14 + 12,
+        speedY: -(Math.random() * 0.0016 + 0.0007),
+        phase: Math.random() * Math.PI * 2,
+        sway: Math.random() * 0.0012 + 0.0005,
+        rot: (Math.random() - 0.5) * 0.5,
+        color: RIBBON_COLORS[Math.floor(Math.random() * RIBBON_COLORS.length)]
       }));
 
       function showStatus(msg, allowManualSave = false) {
@@ -805,6 +966,16 @@
         builtinStickerTray.appendChild(btn);
       });
 
+      function getFrameEffect(frame) {
+        if (!frame) return 'none';
+        if (frame.effect_type && frame.effect_type !== 'none') return frame.effect_type;
+        return frame.is_animated ? 'snow' : 'none';
+      }
+
+      function getCurrentEffect() {
+        return usesEventOverlay() ? getFrameEffect(loadedFrames[activeFrameIndex]) : 'none';
+      }
+
       function isAnimMode() { return boothMode === 'boomerang' || boothMode === 'gif3'; }
       function usesEventOverlay() { return boothMode === 'single' || isAnimMode(); }
       function hasCapture() { return isAnimMode() ? animFrames.length > 0 : Boolean(userImg); }
@@ -829,6 +1000,20 @@
         return seq[step];
       }
 
+      // ================= STUDIO LOOK SELECTOR =================
+      function setStudioLook(lookKey) {
+        activeLookKey = STUDIO_LOOKS[lookKey] ? lookKey : 'none';
+        document.querySelectorAll('#filterStrip .chip-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.look === activeLookKey);
+        });
+        lastCaptured = null;
+        if (!renderLoopId) draw();
+      }
+
+      document.querySelectorAll('#filterStrip .chip-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setStudioLook(btn.dataset.look));
+      });
+
       // ================= MODE SWITCHER =================
       function setBoothMode(mode) {
         if (boothMode === mode) return;
@@ -846,12 +1031,12 @@
           canvasWrap.classList.add('strip-mode');
           canvas.width = 600; canvas.height = 1800;
           snapBtn.textContent = '🎞️ Snap 3 Shots';
-          showStatus('3-Shot Strip Mode! Snap 3 poses or pick 3 photos from your gallery.');
+          showStatus('3-Shot Strip Mode! Snap 3 guided poses or pick 3 photos from your gallery.');
         } else if (mode === 'collage') {
           frameTabs.classList.add('hidden');
           canvas.width = 1080; canvas.height = 1080;
           snapBtn.textContent = '🖼️ Snap 4 Shots';
-          showStatus('4-Shot Collage Mode! Snap 4 poses or pick 4 photos from your gallery.');
+          showStatus('4-Shot Collage Mode! Snap 4 guided poses or pick 4 photos from your gallery.');
         } else if (mode === 'boomerang') {
           if (loadedFrames.length > 1) frameTabs.classList.remove('hidden');
           snapBtn.textContent = '🔁 Record Boomerang';
@@ -874,17 +1059,6 @@
 
       document.querySelectorAll('.mode-btn').forEach((btn) => {
         btn.addEventListener('click', () => setBoothMode(btn.dataset.mode));
-      });
-
-      // ================= FILTERS =================
-      document.querySelectorAll('#filterStrip .chip-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('#filterStrip .chip-btn').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          activeFilter = btn.dataset.filter;
-          lastCaptured = null;
-          if (!renderLoopId) draw();
-        });
       });
 
       // ================= AI BACKGROUND REMOVAL =================
@@ -1002,9 +1176,23 @@
         document.getElementById('eventTitle').textContent = ev.title;
         document.getElementById('eventSubtitle').textContent = ev.subtitle || '';
         document.getElementById('boothMain').classList.remove('hidden');
-        if (ev.wall_enabled !== false) wallPostBtn.classList.remove('hidden');
 
-        const frames = (ev.event_frames || []).sort((a, b) => (a.sort_order - b.sort_order) || a.created_at.localeCompare(b.created_at));
+        // White-label toggle
+        if (ev.show_branding === false) brandFooter.classList.add('hidden');
+
+        // Apply Admin Default Studio Look
+        if (ev.default_look && STUDIO_LOOKS[ev.default_look]) {
+          setStudioLook(ev.default_look);
+        }
+
+        if (ev.wall_enabled !== false) {
+          wallPostBtn.classList.remove('hidden');
+          wallModalSub.textContent = ev.require_approval
+            ? 'Add a shoutout (optional). Photos appear on the Live Wall / FB Live right after host approval:'
+            : 'Add your name or a short shoutout (optional):';
+        }
+
+        const frames = (ev.event_frames || []).sort((a, b) => (a.sort_order - b.sort_order) || (a.created_at || '').localeCompare(b.created_at || ''));
         loadedFrames = frames.map((f) => {
           const img = new Image();
           img.crossOrigin = 'anonymous';
@@ -1015,11 +1203,15 @@
 
         if (loadedFrames.length > 1) {
           frameTabs.classList.remove('hidden');
-          frameTabs.innerHTML = loadedFrames.map((f, i) => `
-            <button class="tab-btn ${i === 0 ? 'active' : ''}" data-idx="${i}" type="button">
-              ${f.is_animated ? '❄️ ' : ''}${f.name}${f.aspect_ratio === '9:16' ? ' (Story)' : ''}
-            </button>
-          `).join('');
+          frameTabs.innerHTML = loadedFrames.map((f, i) => {
+            const eff = getFrameEffect(f);
+            const icon = EFFECT_ICONS[eff] || '';
+            return `
+              <button class="tab-btn ${i === 0 ? 'active' : ''}" data-idx="${i}" type="button">
+                ${icon}${f.name}${f.aspect_ratio === '9:16' ? ' (Story)' : ''}
+              </button>
+            `;
+          }).join('');
           frameTabs.querySelectorAll('.tab-btn').forEach(btn => {
             btn.addEventListener('click', () => selectFrame(parseInt(btn.dataset.idx, 10)));
           });
@@ -1030,7 +1222,7 @@
       }
 
       function isCurrentAnimated() {
-        return usesEventOverlay() && Boolean(loadedFrames[activeFrameIndex]?.is_animated);
+        return getCurrentEffect() !== 'none';
       }
 
       function syncRenderLoop() {
@@ -1199,7 +1391,7 @@
         textStickerModal.classList.remove('open'); addTextSticker(txt, chosenTextStyle);
       });
 
-      // ================= RENDERING HELPERS (STRIP, COLLAGE & ANIMATION) =================
+      // ================= RENDERING HELPERS (STRIP, COLLAGE & EFFECTS) =================
       function drawCoverImage(targetCtx, img, x, y, w, h) {
         const iw = img.width || img.videoWidth, ih = img.height || img.videoHeight;
         if (!iw || !ih) return;
@@ -1283,24 +1475,44 @@
         const sc = document.createElement('canvas');
         sc.width = 600; sc.height = 1800;
         const sctx = sc.getContext('2d');
-        sctx.fillStyle = currentEvent?.theme_color || '#0f172a';
+        const theme = currentEvent?.theme_color || '#0f172a';
+        const accent = currentEvent?.accent_color || '#f5c542';
+        const showBrand = currentEvent?.show_branding !== false;
+
+        // Subtle gradient strip paper
+        const bg = sctx.createLinearGradient(0, 0, 0, 1800);
+        bg.addColorStop(0, theme);
+        bg.addColorStop(1, '#090d16');
+        sctx.fillStyle = bg;
         sctx.fillRect(0, 0, 600, 1800);
 
-        const pad = 28, boxW = 600 - pad * 2, boxH = 490, gap = 24;
+        // Sleek accent trim border
+        sctx.strokeStyle = accent;
+        sctx.lineWidth = 5;
+        sctx.strokeRect(12, 12, 576, 1776);
+
+        const pad = 32, boxW = 600 - pad * 2, boxH = 486, gap = 24;
         shots.slice(0, 3).forEach((shot, i) => {
-          const y = pad + i * (boxH + gap);
+          const y = 32 + i * (boxH + gap);
+          sctx.save();
+          sctx.shadowColor = 'rgba(0,0,0,0.45)';
+          sctx.shadowBlur = 16;
+          sctx.shadowOffsetY = 6;
           sctx.fillStyle = '#ffffff';
-          sctx.fillRect(pad - 6, y - 6, boxW + 12, boxH + 12);
+          sctx.fillRect(pad - 7, y - 7, boxW + 14, boxH + 14);
+          sctx.restore();
           drawCoverImage(sctx, shot, pad, y, boxW, boxH);
         });
 
-        sctx.fillStyle = currentEvent?.accent_color || '#f5c542';
-        const nextY = drawCenteredTitleBlock(sctx, currentEvent?.title || 'VIRTUAL PHOTOBOOTH', 300, 1618, 544, 32, 22);
+        sctx.fillStyle = accent;
+        const nextY = drawCenteredTitleBlock(sctx, currentEvent?.title || 'VIRTUAL PHOTOBOOTH', 300, 1618, 536, 32, 22);
         sctx.fillStyle = '#e2e8f0';
         const dateStr = new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
-        drawCenteredFittedLine(sctx, dateStr, 300, Math.min(nextY, 1712), 544, 20, 14, '600');
-        sctx.fillStyle = 'rgba(255,255,255,0.7)';
-        drawCenteredFittedLine(sctx, BRAND_NAME, 300, Math.min(nextY + 34, 1750), 544, 16, 12, '600');
+        drawCenteredFittedLine(sctx, dateStr, 300, Math.min(nextY, 1712), 536, 20, 14, '600');
+        if (showBrand) {
+          sctx.fillStyle = 'rgba(255,255,255,0.72)';
+          drawCenteredFittedLine(sctx, BRAND_NAME, 300, Math.min(nextY + 34, 1750), 536, 16, 12, '600');
+        }
         return sc;
       }
 
@@ -1308,10 +1520,21 @@
         const cc = document.createElement('canvas');
         cc.width = 1080; cc.height = 1080;
         const cctx = cc.getContext('2d');
-        cctx.fillStyle = currentEvent?.theme_color || '#0f172a';
+        const theme = currentEvent?.theme_color || '#0f172a';
+        const accent = currentEvent?.accent_color || '#f5c542';
+        const showBrand = currentEvent?.show_branding !== false;
+
+        const bg = cctx.createLinearGradient(0, 0, 1080, 1080);
+        bg.addColorStop(0, theme);
+        bg.addColorStop(1, '#090d16');
+        cctx.fillStyle = bg;
         cctx.fillRect(0, 0, 1080, 1080);
 
-        const pad = 32, gap = 24, cellW = 496, cellH = 408;
+        cctx.strokeStyle = accent;
+        cctx.lineWidth = 6;
+        cctx.strokeRect(14, 14, 1052, 1052);
+
+        const pad = 34, gap = 24, cellW = 494, cellH = 406;
         const coords = [
           [pad, pad],
           [pad + cellW + gap, pad],
@@ -1319,45 +1542,172 @@
           [pad + cellW + gap, pad + cellH + gap]
         ];
         coords.forEach(([x, y], i) => {
+          cctx.save();
+          cctx.shadowColor = 'rgba(0,0,0,0.4)';
+          cctx.shadowBlur = 14;
+          cctx.shadowOffsetY = 5;
           cctx.fillStyle = '#ffffff';
           cctx.fillRect(x - 6, y - 6, cellW + 12, cellH + 12);
+          cctx.restore();
           drawCoverImage(cctx, shots[i % shots.length], x, y, cellW, cellH);
         });
 
-        // Centered Collage Footer
-        cctx.fillStyle = currentEvent?.accent_color || '#f5c542';
+        cctx.fillStyle = accent;
         const nextY = drawCenteredTitleBlock(cctx, currentEvent?.title || 'VIRTUAL PHOTOBOOTH', 540, 926, 980, 42, 26);
         cctx.fillStyle = '#e2e8f0';
         const dateStr = new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
-        drawCenteredFittedLine(cctx, `${dateStr}  •  ${BRAND_NAME}`, 540, Math.min(nextY + 12, 1036), 980, 22, 14, '600');
+        const footerLine = showBrand ? `${dateStr}  •  ${BRAND_NAME}` : dateStr;
+        drawCenteredFittedLine(cctx, footerLine, 540, Math.min(nextY + 12, 1034), 980, 22, 14, '600');
         return cc;
       }
 
-      function drawSnowAndSparkles() {
+      function drawStudioVignette(look) {
+        if (!look) return;
         const w = canvas.width, h = canvas.height;
-        for (const s of snowflakes) {
-          s.ny += s.speedY; s.nx += s.drift;
-          if (s.ny > 1.02) { s.ny = -0.02; s.nx = Math.random(); }
-          if (s.nx > 1.02) s.nx = -0.02; if (s.nx < -0.02) s.nx = 1.02;
-          ctx.beginPath(); ctx.arc(s.nx * w, s.ny * h, s.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255,255,255,${s.alpha})`; ctx.fill();
+        if (look.tint) {
+          ctx.save();
+          ctx.fillStyle = look.tint;
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
         }
-        for (const sp of sparkles) {
-          sp.phase += sp.speed; const glow = (Math.sin(sp.phase) + 1) / 2;
-          ctx.save(); ctx.translate(sp.nx * w, sp.ny * h);
-          ctx.fillStyle = `rgba(255,232,140,${glow * 0.85})`;
-          ctx.beginPath(); ctx.ellipse(0, 0, sp.size * glow, 1.8, 0, 0, Math.PI * 2);
-          ctx.ellipse(0, 0, 1.8, sp.size * glow, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        if (look.vignette > 0) {
+          ctx.save();
+          const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, Math.min(w, h) * 0.28, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+          grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+          grad.addColorStop(1, `rgba(0, 0, 0, ${look.vignette})`);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+        }
+      }
+
+      function drawFaceSafeGuide() {
+        const w = canvas.width, h = canvas.height;
+        const cx = w * 0.5;
+        const headY = h > w ? h * 0.39 : h * 0.42;
+        const rx = w * 0.21;
+        const ry = w * 0.27;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(245, 197, 66, 0.72)';
+        ctx.lineWidth = Math.max(4, w * 0.005);
+        ctx.setLineDash([18, 14]);
+
+        // Head oval
+        ctx.beginPath();
+        ctx.ellipse(cx, headY, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Subtle shoulders arc
+        ctx.beginPath();
+        ctx.ellipse(cx, headY + ry * 1.48, rx * 1.65, ry * 0.75, 0, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Floating alignment label
+        const label = 'ALIGN FACE INSIDE GUIDE';
+        ctx.font = `700 ${Math.round(w * 0.028)}px system-ui, sans-serif`;
+        const tw = ctx.measureText(label).width;
+        const pw = tw + 44, ph = Math.round(w * 0.058);
+        const py = Math.max(26, headY - ry - ph - 20);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        drawRoundedRect(ctx, cx - pw / 2, py, pw, ph, ph / 2);
+        ctx.fill();
+        ctx.fillStyle = '#f5c542';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, cx, py + ph / 2);
+        ctx.restore();
+      }
+
+      function drawActiveEffect(effectType) {
+        const w = canvas.width, h = canvas.height;
+        if (effectType === 'snow') {
+          for (const s of snowflakes) {
+            s.ny += s.speedY; s.nx += s.drift;
+            if (s.ny > 1.02) { s.ny = -0.02; s.nx = Math.random(); }
+            if (s.nx > 1.02) s.nx = -0.02; if (s.nx < -0.02) s.nx = 1.02;
+            ctx.beginPath(); ctx.arc(s.nx * w, s.ny * h, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255,255,255,${s.alpha})`; ctx.fill();
+          }
+          for (let i = 0; i < 20; i++) {
+            const sp = goldSparkles[i];
+            sp.phase += sp.speed; const glow = (Math.sin(sp.phase) + 1) / 2;
+            ctx.save(); ctx.translate(sp.nx * w, sp.ny * h);
+            ctx.fillStyle = `rgba(255,232,140,${glow * 0.85})`;
+            ctx.beginPath(); ctx.ellipse(0, 0, sp.size * glow, 1.8, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, 0, 1.8, sp.size * glow, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+          }
+        } else if (effectType === 'sparkles') {
+          for (const sp of goldSparkles) {
+            sp.ny += sp.speedY;
+            if (sp.ny < -0.04) { sp.ny = 1.04; sp.nx = Math.random(); }
+            sp.phase += sp.speed;
+            const glow = (Math.sin(sp.phase) + 1) / 2;
+            ctx.save();
+            ctx.translate(sp.nx * w, sp.ny * h);
+            if (sp.isBokeh) {
+              ctx.beginPath();
+              ctx.arc(0, 0, sp.size * (0.7 + glow * 0.6), 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(245, 197, 66, ${0.15 + glow * 0.35})`;
+              ctx.fill();
+            } else {
+              ctx.fillStyle = `rgba(255, 240, 168, ${0.25 + glow * 0.75})`;
+              ctx.beginPath();
+              ctx.ellipse(0, 0, sp.size * (0.5 + glow), 2.2, 0, 0, Math.PI * 2);
+              ctx.ellipse(0, 0, 2.2, sp.size * (0.5 + glow), 0, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        } else if (effectType === 'confetti') {
+          for (const c of confettiPieces) {
+            c.ny += c.speedY; c.nx += c.drift; c.rot += c.rotSpeed;
+            if (c.ny > 1.04) { c.ny = -0.04; c.nx = Math.random(); }
+            if (c.nx > 1.04) c.nx = -0.04; if (c.nx < -0.04) c.nx = 1.04;
+            ctx.save();
+            ctx.translate(c.nx * w, c.ny * h);
+            ctx.rotate(c.rot);
+            ctx.fillStyle = c.color;
+            ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h * Math.max(0.35, Math.abs(Math.cos(c.rot))));
+            ctx.restore();
+          }
+        } else if (effectType === 'ribbons') {
+          for (const rb of ribbonParticles) {
+            rb.ny += rb.speedY;
+            rb.phase += 0.04;
+            rb.nx += Math.sin(rb.phase) * rb.sway;
+            if (rb.ny < -0.05) { rb.ny = 1.05; rb.nx = Math.random(); }
+            ctx.save();
+            ctx.translate(rb.nx * w, rb.ny * h);
+            ctx.rotate(rb.rot + Math.sin(rb.phase) * 0.18);
+            ctx.strokeStyle = rb.color;
+            ctx.lineWidth = Math.max(3.5, rb.size * 0.22);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            const s = rb.size;
+            // Stylized awareness / gala ribbon loop
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.45, s * 0.65);
+            ctx.quadraticCurveTo(s * 0.65, -s * 0.25, 0, -s * 0.65);
+            ctx.quadraticCurveTo(-s * 0.65, -s * 0.25, s * 0.45, s * 0.65);
+            ctx.stroke();
+            ctx.restore();
+          }
         }
       }
 
       function draw(hideSelection = false, forcedAnimIdx = null) {
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = '#1e293b';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+        const look = STUDIO_LOOKS[activeLookKey] || STUDIO_LOOKS.none;
+
         ctx.save();
-        ctx.filter = activeFilter;
+        ctx.filter = look.filter || 'none';
         if (isCameraOn && videoEl.readyState >= 2) {
           drawCoverVideo(ctx, videoEl, canvas.width, canvas.height, facingMode === 'user');
         } else if (isAnimMode() && animFrames.length > 0) {
@@ -1388,6 +1738,11 @@
         }
         ctx.restore();
 
+        // Studio Look Vignette & Soft Lighting (underneath event frame so border graphics stay pristine)
+        if ((isCameraOn || hasCapture()) && usesEventOverlay()) {
+          drawStudioVignette(look);
+        }
+
         // Event PNG Frame Overlay (Single, Boomerang, 3-Frame GIF)
         if (usesEventOverlay()) {
           const active = loadedFrames[activeFrameIndex];
@@ -1397,12 +1752,19 @@
         }
 
         if (!isCameraOn && placedStickers.length) drawStickers(hideSelection);
-        if (isCurrentAnimated()) drawSnowAndSparkles();
+
+        const activeEff = getCurrentEffect();
+        if (activeEff !== 'none') drawActiveEffect(activeEff);
+
+        // Live Camera Face Safe-Zone Guide (Never exported)
+        if (isCameraOn && showFaceGuide && !hideSelection && !isCountingDown && !isRecordingBurst) {
+          drawFaceSafeGuide();
+        }
 
         // Recording Burst Indicator (Boomerang)
-        if (isRecordingBurst) {
+        if (isRecordingBurst && !hideSelection) {
           ctx.save();
-          ctx.fillStyle = 'rgba(239, 68, 68, 0.9)';
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.92)';
           drawRoundedRect(ctx, canvas.width / 2 - 150, 36, 300, 68, 34);
           ctx.fill();
           ctx.fillStyle = '#ffffff';
@@ -1412,18 +1774,21 @@
           ctx.restore();
         }
 
-        // Countdown Overlay
-        if (countdownNum > 0) {
+        // Guided Countdown Overlay
+        if (countdownNum > 0 && !hideSelection) {
           ctx.save();
-          ctx.fillStyle = 'rgba(0,0,0,0.35)';
+          ctx.fillStyle = 'rgba(0,0,0,0.38)';
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.fillStyle = '#fff';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           if (multiShotLabel) {
-            ctx.font = '800 44px system-ui';
-            ctx.fillText(multiShotLabel, canvas.width / 2, canvas.height / 2 - 170);
+            const labelSize = boothMode === 'strip' ? 28 : 40;
+            ctx.font = `800 ${labelSize}px system-ui`;
+            ctx.fillStyle = currentEvent?.accent_color || '#f5c542';
+            ctx.fillText(multiShotLabel, canvas.width / 2, canvas.height / 2 - 165);
           }
-          ctx.font = '900 220px system-ui';
+          ctx.fillStyle = '#fff';
+          ctx.font = boothMode === 'strip' ? '900 170px system-ui' : '900 220px system-ui';
           ctx.fillText(String(countdownNum), canvas.width / 2, canvas.height / 2);
           ctx.restore();
         }
@@ -1446,11 +1811,12 @@
           isCameraOn = true; selectSticker(null);
           sourceControls.classList.add('hidden');
           camControls.classList.remove('hidden');
+          camOverlayTools.classList.remove('hidden');
           adjustSliders.classList.add('hidden');
           stickerPanel.classList.add('hidden');
           aiBgPanel.classList.add('hidden');
           flipCamBtn.textContent = facingMode === 'user' ? '🔄 Back Cam' : '🔄 Front Cam';
-          showStatus(boothMode === 'boomerang' ? 'Ready! Move around when recording starts.' : 'Camera active — smile!');
+          showStatus(boothMode === 'boomerang' ? 'Ready! Move around when recording starts.' : 'Align inside the guide & tap Snap!');
           syncRenderLoop();
         } catch {
           showStatus('Camera permission denied or unavailable. Use "From Gallery" instead.');
@@ -1461,6 +1827,7 @@
         if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
         isCameraOn = false; countdownNum = 0; multiShotLabel = ''; isCountingDown = false; isRecordingBurst = false;
         camControls.classList.add('hidden');
+        camOverlayTools.classList.add('hidden');
         sourceControls.classList.remove('hidden');
         adjustSliders.classList.toggle('hidden', boothMode !== 'single');
         syncRenderLoop();
@@ -1479,48 +1846,63 @@
         return new Promise((resolve) => {
           multiShotLabel = label;
           countdownNum = seconds;
+          playBeep(720, 0.08, 0.11);
           const timer = setInterval(() => {
             countdownNum -= 1;
-            if (countdownNum <= 0) { clearInterval(timer); multiShotLabel = ''; resolve(); }
+            if (countdownNum > 0) {
+              playBeep(countdownNum === 1 ? 980 : 720, 0.08, 0.12);
+            } else {
+              clearInterval(timer);
+              multiShotLabel = '';
+              resolve();
+            }
           }, 1000);
         });
       }
 
       snapBtn.addEventListener('click', async () => {
         if (!isCameraOn || isCountingDown) return;
+        getAudioCtx(); // Unlock Web Audio on user gesture
         isCountingDown = true; snapBtn.disabled = true;
 
         if (boothMode === 'strip') {
+          const prompts = ['POSE 1/3 • CLASSIC SMILE!', 'POSE 2/3 • FUN / PEACE!', 'POSE 3/3 • BEST FINALE!'];
           const shots = [];
-          for (let i = 1; i <= 3; i++) {
+          for (let i = 0; i < 3; i++) {
             if (!isCameraOn) break;
-            await runCountdown(i === 1 ? 3 : 2, `POSE ${i} OF 3`);
+            await runCountdown(i === 0 ? 3 : 2, prompts[i]);
             if (!isCameraOn) break;
             shots.push(grabCurrentVideoFrame(600, 540));
+            triggerShutterFlash();
+            if (i < 2) await sleep(420);
           }
           if (shots.length === 3) {
             rawUserImg = buildPhotoStripCanvas(shots); userImg = rawUserImg;
             lastCaptured = null; backedUpThisShot = false;
             stopCamera(); setPhotoLoadedUI(true); draw();
-            showStatus('🎞️ 3-Shot Strip ready! Try filters, stickers, or Save to Gallery.');
+            showStatus('🎞️ 3-Shot Strip ready! Try Studio Looks, stickers, or Save to Gallery.');
           }
         } else if (boothMode === 'collage') {
+          const prompts = ['POSE 1/4 • BIG SMILE!', 'POSE 2/4 • STRIKE A POSE!', 'POSE 3/4 • FUNNY / WINK!', 'POSE 4/4 • GRAND FINALE!'];
           const shots = [];
-          for (let i = 1; i <= 4; i++) {
+          for (let i = 0; i < 4; i++) {
             if (!isCameraOn) break;
-            await runCountdown(i === 1 ? 3 : 2, `POSE ${i} OF 4`);
+            await runCountdown(i === 0 ? 3 : 2, prompts[i]);
             if (!isCameraOn) break;
             shots.push(grabCurrentVideoFrame(560, 480));
+            triggerShutterFlash();
+            if (i < 3) await sleep(420);
           }
           if (shots.length === 4) {
             rawUserImg = buildCollageCanvas(shots); userImg = rawUserImg;
             lastCaptured = null; backedUpThisShot = false;
             stopCamera(); setPhotoLoadedUI(true); draw();
-            showStatus('🖼️ 4-Shot Collage ready! Add filters or stickers, then save.');
+            showStatus('🖼️ 4-Shot Collage ready! Add Studio Looks or stickers, then save.');
           }
         } else if (boothMode === 'boomerang') {
           await runCountdown(3, 'GET READY TO MOVE!');
           if (isCameraOn) {
+            playBeep(1120, 0.14, 0.14);
             isRecordingBurst = true;
             const frames = [];
             const capW = canvas.height > canvas.width ? 450 : 540;
@@ -1532,10 +1914,11 @@
             }
             isRecordingBurst = false;
             if (frames.length >= 4) {
+              triggerShutterFlash();
               animFrames = frames; animStartTime = performance.now();
               lastCaptured = null; backedUpThisShot = false;
               stopCamera(); setPhotoLoadedUI(true); syncRenderLoop();
-              showStatus('🔁 Boomerang ready! Add filters/stickers, then Save Animated GIF or Video.');
+              showStatus('🔁 Boomerang ready! Add Studio Looks/stickers, then Save Animated GIF or Video.');
             }
           }
         } else if (boothMode === 'gif3') {
@@ -1547,6 +1930,8 @@
             await runCountdown(i === 1 ? 3 : 2, `GIF POSE ${i} OF 3`);
             if (!isCameraOn) break;
             frames.push(grabCurrentVideoFrame(capW, capH));
+            triggerShutterFlash();
+            if (i < 3) await sleep(380);
           }
           if (frames.length === 3) {
             animFrames = frames; animStartTime = performance.now();
@@ -1555,12 +1940,13 @@
             showStatus('✨ 3-Frame GIF ready! Save as Animated GIF or Looping Video.');
           }
         } else {
-          await runCountdown(3);
+          await runCountdown(3, 'SMILE!');
           if (isCameraOn) {
             rawUserImg = grabCurrentVideoFrame(canvas.width, canvas.height); userImg = rawUserImg;
+            triggerShutterFlash();
             lastCaptured = null; backedUpThisShot = false;
             stopCamera(); setPhotoLoadedUI(true); resetTransform(1.0);
-            showStatus('Nice shot! Try filters, AI Remove BG, or stickers!');
+            showStatus('Nice shot! Try Studio Looks, AI Remove BG, or stickers!');
           }
         }
 
@@ -1644,14 +2030,14 @@
           rawUserImg = buildPhotoStripCanvas(imgs); userImg = rawUserImg;
           lastCaptured = null; backedUpThisShot = false;
           setPhotoLoadedUI(true); draw();
-          showStatus('🎞️ 3-Shot Strip built! Add filters or stickers, then save.');
+          showStatus('🎞️ 3-Shot Strip built! Add Studio Looks or stickers, then save.');
         } else if (boothMode === 'collage') {
           const imgs = await Promise.all(files.slice(0, 4).map(readFileAsImage));
           while (imgs.length < 4) imgs.push(imgs[imgs.length % imgs.length]);
           rawUserImg = buildCollageCanvas(imgs); userImg = rawUserImg;
           lastCaptured = null; backedUpThisShot = false;
           setPhotoLoadedUI(true); draw();
-          showStatus('🖼️ 4-Shot Collage built! Add filters or stickers, then save.');
+          showStatus('🖼️ 4-Shot Collage built! Add Studio Looks or stickers, then save.');
         } else if (isAnimMode()) {
           const maxPick = boothMode === 'boomerang' ? 8 : 4;
           const imgs = await Promise.all(files.slice(0, maxPick).map(readFileAsImage));
@@ -1668,7 +2054,7 @@
           rawUserImg = img; userImg = img;
           lastCaptured = null; backedUpThisShot = false;
           setPhotoLoadedUI(true); resetTransform(0.78);
-          showStatus('Drag/pinch to fit, or try Filters, AI Remove BG & Stickers!');
+          showStatus('Drag/pinch to fit, or try Studio Looks, AI Remove BG & Stickers!');
         }
         photoInput.value = '';
       });
@@ -1884,7 +2270,7 @@
         else { triggerBlobDownload(cap); showStatus('Saved & hashtags copied! Opening Facebook...', true); setTimeout(() => window.open('https://www.facebook.com/', '_blank'), 900); }
       });
 
-      // POST TO LIVE PROJECTOR WALL & PUBLIC GALLERY (Uploads animated GIF in Boomerang/GIF3!)
+      // POST TO LIVE WALL, FB LIVE & PUBLIC GALLERY (Approval-Aware!)
       function getWallJpegBlob() {
         return new Promise((resolve) => {
           draw(true);
@@ -1915,7 +2301,6 @@
           let path = `${currentEvent.id}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.${ext}`;
           let { error: upErr } = await db.storage.from('wall_photos').upload(path, uploadBlob, { contentType: mime, cacheControl: '3600' });
 
-          // Fallback to JPEG if storage rejects GIF
           if (upErr && ext === 'gif') {
             uploadBlob = await getWallJpegBlob();
             path = `${currentEvent.id}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;
@@ -1926,11 +2311,22 @@
           const { data: { publicUrl } } = db.storage.from('wall_photos').getPublicUrl(path);
           const guestName = guestNameInput.value.trim();
           backupToGoogleDrive(guestName, true);
-          const { error: insErr } = await db.from('wall_photos').insert({ event_id: currentEvent.id, image_url: publicUrl, guest_name: guestName });
+
+          const autoApprove = !Boolean(currentEvent.require_approval);
+          const { error: insErr } = await db.from('wall_photos').insert({
+            event_id: currentEvent.id,
+            image_url: publicUrl,
+            guest_name: guestName,
+            is_approved: autoApprove
+          });
           if (insErr) throw insErr;
 
           guestNameInput.value = ''; wallSendModal.classList.remove('open');
-          showStatus('🎉 Sent to the Live Wall & Event Gallery!');
+          showStatus(
+            autoApprove
+              ? '🎉 Sent to the Live Wall, Stream & Event Gallery!'
+              : '✅ Submitted! Your photo will appear on the Live Wall & Stream once approved by the host.'
+          );
         } catch (err) {
           showStatus('Could not post: ' + (err.message || 'Try again.'));
         } finally {
@@ -1938,7 +2334,7 @@
         }
       });
 
-      // LOOPING VIDEO EXPORT (Animated Snow, Boomerang & 3-Frame GIF)
+      // LOOPING VIDEO EXPORT (Animated Effects, Boomerang & 3-Frame GIF)
       videoBtn.addEventListener('click', () => {
         if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
           return showStatus('Video recording not supported here — use Save Animated GIF.');
