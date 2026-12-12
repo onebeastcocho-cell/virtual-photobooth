@@ -39,6 +39,7 @@
     .btn-indigo { background: #6366f1; color: #fff; }
     .btn-gold { background: #f5c542; color: #0f172a; }
     .btn-purple { background: #8b5cf6; color: #fff; }
+    .btn-violet { background: linear-gradient(135deg, #7c3aed, #db2777); color: #fff; }
     .btn-rose { background: #e11d48; color: #fff; }
     .btn-amber { background: #d97706; color: #fff; }
     .btn-cyan { background: #0891b2; color: #fff; }
@@ -63,6 +64,7 @@
     .badge-live { background: #881337; color: #fda4af; }
     .badge-cyan { background: #164e63; color: #a5f3fc; }
     .badge-fuchsia { background: #701a75; color: #f5d0fe; }
+    .badge-violet { background: #4c1d95; color: #ddd6fe; }
     .badge-orange { background: #7c2d12; color: #fed7aa; }
     .badge-warn { background: #451a03; color: #fdba74; border: 1px solid #9a3412; }
     .badge-ratio { background: #334155; color: #e2e8f0; margin-top: 4px; font-size: 0.7rem; }
@@ -71,6 +73,21 @@
     .check-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; }
     .check-label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; margin: 0; font-size: 0.84rem; color: #e2e8f0; }
     .check-label input { width: auto; }
+    .style-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px; margin-top: 8px;
+    }
+    .style-card {
+      background: #1e293b; border: 1px solid #334155; border-radius: 10px;
+      padding: 10px 12px; display: flex; align-items: center; gap: 8px; cursor: pointer;
+    }
+    .style-card input { width: auto; }
+    .ai-meter-track {
+      height: 12px; background: #1e293b; border-radius: 999px; overflow: hidden; margin: 8px 0 6px;
+    }
+    .ai-meter-fill {
+      height: 100%; background: linear-gradient(90deg, #8b5cf6, #ec4899); border-radius: 999px; transition: width 0.3s ease;
+    }
     .sub-heading {
       margin: 16px 0 6px; font-size: 0.8rem; color: #94a3b8;
       text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700;
@@ -154,7 +171,6 @@
     .wall-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
     .wall-actions button { padding: 5px 6px; font-size: 0.72rem; }
 
-    /* ROI Analytics Styles */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
@@ -202,7 +218,7 @@
       <div class="top-bar">
         <div>
           <h1 style="margin:0;">Photobooth SaaS Admin</h1>
-          <small style="color:#94a3b8;">Manage events, frames, 16:9 Live Broadcasts, Photo Mosaics, Spin-to-Win Leads &amp; ROI Reports</small>
+          <small style="color:#94a3b8;">Manage events, frames, AI Studio credits, 16:9 Live Broadcasts, Photo Mosaics &amp; ROI Reports</small>
         </div>
         <button id="logoutBtn" class="btn-ghost">Sign Out</button>
       </div>
@@ -264,6 +280,69 @@
       </div>
 
       <div id="eventsContainer"></div>
+    </div>
+  </div>
+
+  <!-- Generative AI Studio & Credit Cap Modal (Batch 5) -->
+  <div id="aiStudioModal" class="modal hidden">
+    <div class="modal-card modal-wide" style="max-width:660px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <h3 id="aiModalTitle" style="margin:0;">🤖 AI Studio &amp; Credits</h3>
+        <button type="button" class="btn-ghost" onclick="closeAiStudioModal()">Close</button>
+      </div>
+      <div id="aiStatusMsg" class="msg" style="min-height:18px;"></div>
+
+      <div class="control-section">
+        <div class="control-head">
+          <h4>✨ Generative AI Photo Transformations</h4>
+          <label class="check-label">
+            <input type="checkbox" id="aiEnabledCheck" />
+            <strong>Enable AI Studio for Guests</strong>
+          </label>
+        </div>
+
+        <div class="grid-2" style="align-items:end;">
+          <div>
+            <label>Event AI Credit Cap (Hard Server Limit)</label>
+            <input type="number" id="aiCreditLimitInput" min="0" max="5000" value="50" oninput="updateAiMeterPreview()" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-ghost" style="font-size:0.76rem;" onclick="setAiCreditPreset(25)">25 (~₱63)</button>
+            <button type="button" class="btn-ghost" style="font-size:0.76rem;" onclick="setAiCreditPreset(50)">50 (~₱125)</button>
+            <button type="button" class="btn-ghost" style="font-size:0.76rem;" onclick="setAiCreditPreset(100)">100 (~₱250)</button>
+            <button type="button" class="btn-ghost" style="font-size:0.76rem;" onclick="setAiCreditPreset(250)">250 (~₱625)</button>
+          </div>
+        </div>
+
+        <div class="ai-meter-track"><div id="aiMeterFill" class="ai-meter-fill" style="width:0%;"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.8rem;color:#cbd5e1;">
+          <span id="aiMeterText">Used: 0 / 50 (50 remaining)</span>
+          <button type="button" class="btn-danger" style="padding:5px 10px;font-size:0.74rem;" onclick="resetAiCreditsUsed()">↺ Reset Used to 0</button>
+        </div>
+        <div id="aiCostHint" style="font-size:0.76rem;color:#94a3b8;margin-top:6px;">
+          Estimated max API cost at ~₱2.50/image: ₱125. Credits are deducted atomically on the server and auto-refunded if a call fails.
+        </div>
+      </div>
+
+      <div class="control-section">
+        <div class="control-head">
+          <h4>🎨 Enabled AI Styles for This Event</h4>
+          <span style="font-size:0.76rem;color:#94a3b8;">Uncheck styles you don't want guests to see</span>
+        </div>
+        <div class="style-grid" id="aiStylesGrid">
+          <label class="style-card"><input type="checkbox" value="magazine" checked /> <span>📰 Luxury Magazine Cover</span></label>
+          <label class="style-card"><input type="checkbox" value="trading_card" checked /> <span>🃏 VIP Trading Card</span></label>
+          <label class="style-card"><input type="checkbox" value="avatar_3d" checked /> <span>🧸 3D Animated Avatar</span></label>
+          <label class="style-card"><input type="checkbox" value="royal_oil" checked /> <span>👑 Royal Gala Oil Painting</span></label>
+          <label class="style-card"><input type="checkbox" value="cyberpunk" checked /> <span>🌆 Cyberpunk Neon</span></label>
+          <label class="style-card"><input type="checkbox" value="comic" checked /> <span>💥 Comic Book Hero</span></label>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button type="button" class="btn-ghost" onclick="closeAiStudioModal()">Cancel</button>
+        <button type="button" class="btn-green" onclick="saveAiStudioSettings()">💾 Save AI Studio Settings</button>
+      </div>
     </div>
   </div>
 
@@ -573,8 +652,12 @@
     let wallPhotoLookup = {};
     let currentShowEventId = null;
     let currentEngEventId = null;
+    let currentAiEventId = null;
+    let currentAiCreditsUsed = 0;
     let currentAnalyticsEventId = null;
     let currentAnalyticsData = { ev: null, rows: [], leads: [], wallCount: 0, summary: null };
+
+    const ALL_AI_STYLES = ['magazine', 'trading_card', 'avatar_3d', 'royal_oil', 'cyberpunk', 'comic'];
 
     const EFFECT_LABELS = {
       none: '',
@@ -801,6 +884,9 @@
         const mBlendPct = Math.round((typeof ev.mosaic_overlay_alpha === 'number' ? ev.mosaic_overlay_alpha : 0.38) * 100);
         const mRepeat = ev.mosaic_fill_repeat !== false;
 
+        const aiUsed = parseInt(ev.ai_credits_used || 0, 10);
+        const aiLim = parseInt(ev.ai_credit_limit ?? 50, 10);
+
         const hasSquare = frames.some(f => (f.aspect_ratio || '1:1') === '1:1');
         const hasStory = frames.some(f => f.aspect_ratio === '9:16');
         let formatWarn = '';
@@ -834,6 +920,7 @@
                 </div>
               </div>
               <div class="badges-col">
+                ${ev.ai_enabled ? `<span class="badge badge-violet">🤖 AI ON (${aiUsed}/${aiLim})</span>` : ''}
                 ${ev.lead_capture_enabled ? '<span class="badge badge-orange">📋 LEADS ON</span>' : ''}
                 ${ev.wheel_enabled ? '<span class="badge badge-orange">🎡 WHEEL ON</span>' : ''}
                 ${ev.mosaic_target_url ? '<span class="badge badge-fuchsia">🧩 MOSAIC READY</span>' : ''}
@@ -860,6 +947,7 @@
               <button class="btn-ghost" onclick="copyEventUrl('${ev.id}', 'fbLiveUrl', 'FB Live / OBS Broadcast link (1920×1080 Browser Source)')">Copy FB Live Link</button>
               <button class="btn-ghost" onclick="copyEventUrl('${ev.id}', 'obsOverlayUrl', 'Transparent OBS PiP + 16:9 Live Frame link (1920×1080 Browser Source)')">🎬 Copy OBS Overlay</button>
               <button class="btn-cyan" onclick="openShowControlModal('${ev.id}')">🎛️ Live Show Control &amp; Mod PIN</button>
+              <button class="btn-violet" onclick="openAiStudioModal('${ev.id}')">🤖 AI Studio &amp; Credits</button>
               <button class="btn-orange" onclick="openEngagementModal('${ev.id}')">🎡 Leads &amp; Prize Wheel</button>
               <button class="btn-emerald" onclick="openAnalyticsModal('${ev.id}')">📊 ROI Report &amp; Leads</button>
               <button class="btn-teal" id="zipBtn-${ev.id}" onclick="exportClientZip('${ev.id}')">📦 Download Client ZIP</button>
@@ -1029,6 +1117,86 @@
     };
 
     /* ===============================
+       GENERATIVE AI STUDIO & CREDITS MODAL
+       =============================== */
+    window.updateAiMeterPreview = () => {
+      const limit = Math.max(0, parseInt(document.getElementById('aiCreditLimitInput').value || '0', 10));
+      const used = currentAiCreditsUsed;
+      const remaining = Math.max(0, limit - used);
+      const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+      document.getElementById('aiMeterFill').style.width = `${pct}%`;
+      document.getElementById('aiMeterText').textContent = `Used: ${used} / ${limit} (${remaining} remaining)`;
+      document.getElementById('aiCostHint').textContent =
+        `Estimated max API cost at ~₱2.50/image: ₱${Math.round(limit * 2.5).toLocaleString()}. Credits are deducted atomically on the server and auto-refunded if a call fails.`;
+    };
+
+    window.setAiCreditPreset = (n) => {
+      document.getElementById('aiCreditLimitInput').value = n;
+      updateAiMeterPreview();
+    };
+
+    window.openAiStudioModal = (eventId) => {
+      const ev = eventLookup[eventId];
+      if (!ev) return;
+      currentAiEventId = eventId;
+      currentAiCreditsUsed = parseInt(ev.ai_credits_used || 0, 10);
+      document.getElementById('aiModalTitle').textContent = `🤖 AI Studio & Credits — ${ev.title}`;
+      document.getElementById('aiStatusMsg').textContent = '';
+      document.getElementById('aiEnabledCheck').checked = Boolean(ev.ai_enabled);
+      document.getElementById('aiCreditLimitInput').value = parseInt(ev.ai_credit_limit ?? 50, 10);
+
+      const activeStyles = Array.isArray(ev.ai_styles) && ev.ai_styles.length ? ev.ai_styles : ALL_AI_STYLES;
+      document.querySelectorAll('#aiStylesGrid input[type="checkbox"]').forEach((cb) => {
+        cb.checked = activeStyles.includes(cb.value);
+      });
+
+      updateAiMeterPreview();
+      document.getElementById('aiStudioModal').classList.remove('hidden');
+    };
+
+    window.closeAiStudioModal = () => document.getElementById('aiStudioModal').classList.add('hidden');
+
+    window.resetAiCreditsUsed = async () => {
+      if (!currentAiEventId) return;
+      if (!confirm('Reset the AI Credits Used counter back to 0 for this event?')) return;
+      const { error } = await db.from('events').update({ ai_credits_used: 0 }).eq('id', currentAiEventId);
+      if (error) {
+        document.getElementById('aiStatusMsg').textContent = 'Reset failed: ' + error.message;
+        return;
+      }
+      currentAiCreditsUsed = 0;
+      if (eventLookup[currentAiEventId]) eventLookup[currentAiEventId].ai_credits_used = 0;
+      updateAiMeterPreview();
+      document.getElementById('aiStatusMsg').textContent = 'AI Credits Used reset to 0.';
+    };
+
+    window.saveAiStudioSettings = async () => {
+      const ev = eventLookup[currentAiEventId];
+      if (!ev) return;
+      const ai_enabled = document.getElementById('aiEnabledCheck').checked;
+      const ai_credit_limit = Math.max(0, parseInt(document.getElementById('aiCreditLimitInput').value || '0', 10));
+      const ai_styles = Array.from(document.querySelectorAll('#aiStylesGrid input[type="checkbox"]:checked')).map((cb) => cb.value);
+
+      if (ai_enabled && !ai_styles.length) {
+        document.getElementById('aiStatusMsg').textContent = 'Select at least 1 AI style when AI Studio is enabled.';
+        return;
+      }
+
+      const { error } = await db.from('events').update({
+        ai_enabled,
+        ai_credit_limit,
+        ai_styles: ai_styles.length ? ai_styles : ALL_AI_STYLES
+      }).eq('id', currentAiEventId);
+
+      if (error) {
+        document.getElementById('aiStatusMsg').textContent = 'Save failed: ' + error.message;
+        return;
+      }
+      closeAiStudioModal();
+      loadEvents();
+    };
+
+    /* ===============================
        LEADS & SPIN-TO-WIN WHEEL MODAL
        =============================== */
     window.openEngagementModal = (eventId) => {
@@ -1108,7 +1276,7 @@
     function computeAnalyticsSummary(ev, rows, leads, wallCount) {
       const counts = {
         booth_open: 0, photo_capture: 0, photo_export: 0, share_click: 0,
-        wall_post: 0, lead_submit: 0, wheel_spin: 0, gallery_view: 0, gallery_download: 0
+        wall_post: 0, lead_submit: 0, wheel_spin: 0, gallery_view: 0, gallery_download: 0, ai_transform: 0
       };
       const hourCounts = {};
       const modeCounts = {};
@@ -1131,16 +1299,13 @@
       });
 
       const totalExports = Math.max(ev.download_count || 0, counts.photo_export);
+      const aiCount = Math.max(ev.ai_credits_used || 0, counts.ai_transform);
       const winnersCount = leads.filter((l) => l.claim_code).length;
-      const conversionPct = counts.booth_open > 0
-        ? Math.min(100, Math.round((totalExports / counts.booth_open) * 100))
-        : 0;
-
       const topHours = Object.entries(hourCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
       const topModes = Object.entries(modeCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
       const topFrames = Object.entries(frameCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
 
-      return { counts, totalExports, wallCount, leadsCount: leads.length, winnersCount, conversionPct, topHours, topModes, topFrames };
+      return { counts, totalExports, aiCount, wallCount, leadsCount: leads.length, winnersCount, topHours, topModes, topFrames };
     }
 
     window.openAnalyticsModal = async (eventId) => {
@@ -1181,11 +1346,12 @@
 
         document.getElementById('anKpiGrid').innerHTML = [
           [summary.counts.booth_open, 'Booth Visits'],
-          [summary.counts.photo_capture, 'Photos Captured'],
+          [summary.counts.photo_capture, 'Photos / Clips'],
           [summary.totalExports, 'Total Exports'],
           [summary.counts.share_click, 'Social Shares'],
-          [wallCount, 'Wall / Mosaic Photos'],
+          [wallCount, 'Wall / Mosaic'],
           [summary.counts.gallery_view, 'Gallery Views'],
+          [summary.aiCount, 'AI Portraits'],
           [summary.leadsCount, 'Captured Leads'],
           [summary.winnersCount, 'Prize Winners']
         ].map(([v, l]) => `
@@ -1317,11 +1483,11 @@
     <div class="kpi"><strong>${summary.counts.booth_open}</strong><span>Booth Sessions</span></div>
     <div class="kpi"><strong>${summary.totalExports}</strong><span>Total Photo Exports</span></div>
     <div class="kpi"><strong>${summary.counts.share_click}</strong><span>Social Share Taps</span></div>
-    <div class="kpi"><strong>${summary.wallCount}</strong><span>Live Wall / Mosaic Photos</span></div>
+    <div class="kpi"><strong>${summary.wallCount}</strong><span>Live Wall / Mosaic Posts</span></div>
     <div class="kpi"><strong>${summary.counts.gallery_view}</strong><span>Public Gallery Views</span></div>
-    <div class="kpi"><strong>${summary.counts.gallery_download}</strong><span>Gallery Downloads</span></div>
+    <div class="kpi"><strong>${summary.aiCount}</strong><span>AI Studio Portraits</span></div>
     <div class="kpi"><strong>${summary.leadsCount}</strong><span>Captured Guest Leads</span></div>
-    <div class="kpi"><strong>${summary.winnersCount}</strong><span>Spin-to-Win Prizes Claimed</span></div>
+    <div class="kpi"><strong>${summary.winnersCount}</strong><span>Spin-to-Win Prizes</span></div>
   </div>
 
   <div class="cols">
@@ -1808,7 +1974,7 @@
       const steps = [
         { num: '1', title: 'SCAN THE QR CODE', desc: 'Open your phone camera and tap the booth link' },
         { num: '2', title: 'SNAP OR UPLOAD', desc: 'Take a live booth photo or pick from your gallery' },
-        { num: '3', title: 'STYLE & DECORATE', desc: 'Choose frames, studio looks, and event stickers' },
+        { num: '3', title: 'STYLE & DECORATE', desc: 'Choose frames, AI looks, and event stickers' },
         { num: '4', title: 'SAVE & SHARE!', desc: 'Download HD keepsakes & post to the Live Wall' }
       ];
 
@@ -1982,7 +2148,8 @@
           `Event Title: ${ev.title}`,
           `Event Slug: ${ev.slug}`,
           `Total Guest Exports Recorded: ${ev.download_count || 0}`,
-          `Archived Guest Photos: ${photos.length}`,
+          `Archived Guest Photos / Videos: ${photos.length}`,
+          `AI Studio Credits Used: ${ev.ai_credits_used || 0} / ${ev.ai_credit_limit ?? 50}`,
           `Captured Leads / Prize Entries: ${leads.length}`,
           `Event Frames Included: ${frames.length}${hasLiveFrame ? ' (+ 16:9 Live Video Frame)' : ''}${hasMosaicTarget ? ' (+ Mosaic Target)' : ''}`,
           `Custom Stickers Included: ${stickers.length}`,
@@ -2007,7 +2174,7 @@
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 10000);
 
-        alert(`Client ZIP downloaded (${photos.length} guest photos, ${frames.length} frames, ${stickers.length} stickers, ${leads.length} leads).`);
+        alert(`Client ZIP downloaded (${photos.length} guest photos/videos, ${frames.length} frames, ${stickers.length} stickers, ${leads.length} leads).`);
       } catch (err) {
         alert('Could not create Client ZIP: ' + (err.message || err));
       } finally {
@@ -2147,14 +2314,18 @@
 
       grid.innerHTML = data.map(p => {
         const isLive = p.is_approved !== false;
+        const isVid = p.media_type === 'video' || /\.(mp4|webm)(\?|$)/i.test(p.image_url || '');
+        const thumb = isVid
+          ? `<video src="${p.image_url}#t=0.1" muted playsinline style="width:100%;height:150px;object-fit:contain;border-radius:6px;background:#1e293b;"></video>`
+          : `<img src="${p.image_url}" alt="Guest photo" />`;
         return `
           <div class="wall-item ${isLive ? '' : 'pending'}">
-            <img src="${p.image_url}" alt="Guest photo" />
+            ${thumb}
             <div style="margin-top:6px;">
               <span class="badge ${isLive ? 'badge-active' : 'badge-mod'}">${isLive ? '✅ LIVE' : '⏳ PENDING / HIDDEN'}</span>
             </div>
             <div style="font-size:0.75rem;margin:6px 0;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-              ${esc(p.guest_name || 'Guest')}
+              ${esc(p.guest_name || (isVid ? 'Video Greeting' : 'Guest'))}
             </div>
             <div class="wall-actions">
               <button class="${isLive ? 'btn-ghost' : 'btn-green'}" onclick="togglePhotoApproval('${p.id}', ${isLive})">
@@ -2188,7 +2359,7 @@
 
     window.deleteWallPhoto = async (photoId) => {
       const p = wallPhotoLookup[photoId];
-      if (!confirm('Remove this photo from the Live Wall, Photo Mosaic, Public Gallery, and storage?')) return;
+      if (!confirm('Remove this photo/video from the Live Wall, Photo Mosaic, Public Gallery, and storage?')) return;
       if (p?.image_url) await removeStorageFiles('wall_photos', [p.image_url]);
       await db.from('wall_photos').delete().eq('id', photoId);
       refreshWallPhotos();
