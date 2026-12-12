@@ -41,6 +41,7 @@
     .btn-rose { background: #e11d48; color: #fff; }
     .btn-amber { background: #d97706; color: #fff; }
     .btn-cyan { background: #0891b2; color: #fff; }
+    .btn-fuchsia { background: #c026d3; color: #fff; }
     .btn-danger { background: #ef4444; color: #fff; }
     .btn-ghost { background: #334155; color: #f8fafc; }
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px; }
@@ -58,6 +59,7 @@
     .badge-whitelabel { background: #312e81; color: #c7d2fe; }
     .badge-live { background: #881337; color: #fda4af; }
     .badge-cyan { background: #164e63; color: #a5f3fc; }
+    .badge-fuchsia { background: #701a75; color: #f5d0fe; }
     .badge-warn { background: #451a03; color: #fdba74; border: 1px solid #9a3412; }
     .badge-ratio { background: #334155; color: #e2e8f0; margin-top: 4px; font-size: 0.7rem; }
     .badge-effect { background: #1e3a8a; color: #bfdbfe; margin-top: 4px; font-size: 0.68rem; }
@@ -95,8 +97,13 @@
       width: 240px; aspect-ratio: 16 / 9; object-fit: contain; border-radius: 8px;
       border: 1px solid #475569; flex-shrink: 0;
     }
-    .live-frame-controls { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 8px; }
+    .mosaic-preview {
+      width: 210px; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 8px;
+      border: 1px solid #475569; flex-shrink: 0; background: #1e293b;
+    }
+    .live-frame-controls { flex: 1; min-width: 250px; display: flex; flex-direction: column; gap: 8px; }
     .live-frame-upload-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+    .mosaic-settings-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end; }
     .sticker-chip {
       background: #0f172a; border: 1px solid #334155; border-radius: 10px;
       padding: 8px; width: 116px; text-align: center; font-size: 0.74rem;
@@ -113,7 +120,7 @@
       display: grid; grid-template-columns: 1.2fr 1.4fr auto; gap: 8px; align-items: center;
     }
     @media (max-width: 820px) {
-      .upload-box, .sticker-upload-box, .live-frame-upload-row { grid-template-columns: 1fr; }
+      .upload-box, .sticker-upload-box, .live-frame-upload-row, .mosaic-settings-row { grid-template-columns: 1fr; }
     }
     .hidden { display: none !important; }
     .msg { color: #f5c542; font-size: 0.85rem; margin-top: 8px; }
@@ -164,7 +171,7 @@
       <div class="top-bar">
         <div>
           <h1 style="margin:0;">Photobooth SaaS Admin</h1>
-          <small style="color:#94a3b8;">Manage events, frames, stickers, 16:9 Live Video Frames, Show Control &amp; Client Moderators</small>
+          <small style="color:#94a3b8;">Manage events, frames, stickers, 16:9 Live Video Frames, Photo Mosaics &amp; Show Control</small>
         </div>
         <button id="logoutBtn" class="btn-ghost">Sign Out</button>
       </div>
@@ -206,11 +213,11 @@
           <div class="check-row">
             <label class="check-label">
               <input id="evWallEnabled" type="checkbox" checked />
-              Enable Live Projector Wall, FB Live &amp; Public Gallery
+              Enable Live Projector Wall, FB Live, Mosaic &amp; Public Gallery
             </label>
             <label class="check-label">
               <input id="evRequireApproval" type="checkbox" />
-              Require Admin Approval before Live Wall / FB Live
+              Require Admin Approval before Live Wall / FB Live / Mosaic
             </label>
             <label class="check-label">
               <input id="evShowBranding" type="checkbox" checked />
@@ -346,7 +353,7 @@
       </div>
       <div class="check-row" style="margin-bottom:16px;">
         <label class="check-label"><input type="checkbox" id="editEvWall" /> Enable Live Wall &amp; Gallery</label>
-        <label class="check-label"><input type="checkbox" id="editEvApproval" /> Require Approval for Wall / FB Live</label>
+        <label class="check-label"><input type="checkbox" id="editEvApproval" /> Require Approval for Wall / FB Live / Mosaic</label>
         <label class="check-label"><input type="checkbox" id="editEvBranding" /> Show Brand Footer</label>
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
@@ -386,7 +393,7 @@
     </div>
   </div>
 
-  <!-- Live Wall / FB Live / Gallery Moderation Modal -->
+  <!-- Live Wall / FB Live / Mosaic / Gallery Moderation Modal -->
   <div id="wallModal" class="modal hidden">
     <div class="modal-card modal-wide">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
@@ -398,7 +405,7 @@
         </div>
       </div>
       <div id="wallModalNote" style="font-size:0.8rem;color:#94a3b8;margin-top:6px;">
-        Approving or hiding a photo updates the Live Wall &amp; Facebook Live stream instantly. Removing wipes it from storage.
+        Approving or hiding a photo updates the Live Wall, Photo Mosaic &amp; Facebook Live stream instantly. Removing wipes it from storage.
       </div>
       <div id="wallPhotosGrid" class="wall-grid"></div>
     </div>
@@ -581,11 +588,19 @@
         const wallUrl = `${baseUrl}wall.html?event=${encodeURIComponent(ev.slug)}`;
         const fbLiveUrl = `${wallUrl}&mode=broadcast`;
         const obsOverlayUrl = `${wallUrl}&mode=overlay`;
+        const mosaicUrl = `${baseUrl}mosaic.html?event=${encodeURIComponent(ev.slug)}`;
+        const mosaicBroadcastUrl = `${mosaicUrl}&mode=broadcast`;
         const modUrl = `${baseUrl}mod.html?event=${encodeURIComponent(ev.slug)}`;
         const modPin = pinsByEvent[String(ev.id)] || '';
         const limitText = ev.max_downloads > 0 ? `${ev.download_count} / ${ev.max_downloads}` : `${ev.download_count} / Unlimited`;
         const frames = (ev.event_frames || []).sort((a, b) => (a.sort_order - b.sort_order) || (a.created_at || '').localeCompare(b.created_at || ''));
         const stickers = stickersByEvent[ev.id] || [];
+
+        const mCols = parseInt(ev.mosaic_cols || 16, 10);
+        const mRows = parseInt(ev.mosaic_rows || 12, 10);
+        const mGridVal = `${mCols}x${mRows}`;
+        const mBlendPct = Math.round((typeof ev.mosaic_overlay_alpha === 'number' ? ev.mosaic_overlay_alpha : 0.38) * 100);
+        const mRepeat = ev.mosaic_fill_repeat !== false;
 
         const hasSquare = frames.some(f => (f.aspect_ratio || '1:1') === '1:1');
         const hasStory = frames.some(f => f.aspect_ratio === '9:16');
@@ -593,7 +608,11 @@
         if (frames.length && !hasStory) formatWarn = '<span class="badge badge-warn">⚠️ Missing 9:16 Story Frame</span>';
         else if (frames.length && !hasSquare) formatWarn = '<span class="badge badge-warn">⚠️ Missing 1:1 Square Frame</span>';
 
-        eventLookup[ev.id] = { ...ev, frames, stickers, eventUrl, galleryUrl, wallUrl, fbLiveUrl, obsOverlayUrl, modUrl, modPin };
+        eventLookup[ev.id] = {
+          ...ev, frames, stickers,
+          eventUrl, galleryUrl, wallUrl, fbLiveUrl, obsOverlayUrl,
+          mosaicUrl, mosaicBroadcastUrl, modUrl, modPin
+        };
         frames.forEach(f => { frameLookup[f.id] = f; });
         stickers.forEach(s => { stickerLookup[s.id] = s; });
 
@@ -616,6 +635,7 @@
                 </div>
               </div>
               <div class="badges-col">
+                ${ev.mosaic_target_url ? '<span class="badge badge-fuchsia">🧩 MOSAIC READY</span>' : ''}
                 ${ev.lower_third_visible || ev.ticker_visible ? '<span class="badge badge-live">🔴 GRAPHICS ON AIR</span>' : ''}
                 ${modPin ? '<span class="badge badge-cyan">🔑 MOD PIN SET</span>' : ''}
                 ${ev.require_approval ? '<span class="badge badge-mod">🛡️ APPROVAL ON</span>' : ''}
@@ -634,6 +654,7 @@
               <button class="btn-gold" onclick="downloadQR('${ev.id}')">Download QR</button>
               <button class="btn-gold" onclick="downloadStandee('${ev.id}')">🖨️ Printable QR Standee</button>
               <button class="btn-purple" onclick="openEventUrl('${ev.id}', 'wallUrl')">📺 Projector Wall</button>
+              <button class="btn-fuchsia" onclick="openEventUrl('${ev.id}', 'mosaicUrl')">🧩 Photo Mosaic</button>
               <button class="btn-rose" onclick="openEventUrl('${ev.id}', 'fbLiveUrl')">🎥 FB Live Broadcast</button>
               <button class="btn-ghost" onclick="copyEventUrl('${ev.id}', 'fbLiveUrl', 'FB Live / OBS Broadcast link (1920×1080 Browser Source)')">Copy FB Live Link</button>
               <button class="btn-ghost" onclick="copyEventUrl('${ev.id}', 'obsOverlayUrl', 'Transparent OBS PiP + 16:9 Live Frame link (1920×1080 Browser Source)')">🎬 Copy OBS Overlay</button>
@@ -723,6 +744,54 @@
               </div>
             </div>
 
+            <!-- Real-Time Digital Photo Mosaic Wall Section -->
+            <div class="sub-heading">
+              <span>🧩 Real-Time Digital Photo Mosaic Wall (Target Masterpiece)</span>
+              ${ev.mosaic_target_url ? `<span class="badge badge-fuchsia">${mCols}×${mRows} (${mCols * mRows} TILES) • ${mBlendPct}% BLEND</span>` : ''}
+            </div>
+            <div class="live-frame-box">
+              ${ev.mosaic_target_url
+                ? `<img class="mosaic-preview" src="${ev.mosaic_target_url}" alt="Mosaic Target Image" />`
+                : `<div class="mosaic-preview" style="display:flex;align-items:center;justify-content:center;font-size:0.76rem;color:#94a3b8;text-align:center;padding:10px;">No Target Image yet<br>(Upload LGU Seal, Logo, or Portrait)</div>`
+              }
+              <div class="live-frame-controls">
+                <div style="font-size:0.8rem;color:#cbd5e1;line-height:1.4;">
+                  Upload the <strong>Target Masterpiece</strong> (JPG/PNG). Guest photos are color-matched live to form this image on <strong>mosaic.html</strong>.
+                </div>
+                <div class="live-frame-upload-row">
+                  <input type="file" id="mosaicfile-${ev.id}" accept="image/png,image/jpeg,image/webp" />
+                  <button class="btn-fuchsia" onclick="uploadMosaicTarget('${ev.id}')">${ev.mosaic_target_url ? '🔄 Replace Target' : '⬆️ Upload Target Image'}</button>
+                </div>
+                <div class="mosaic-settings-row">
+                  <div>
+                    <label>Grid Density (Columns × Rows)</label>
+                    <select id="mosaicgrid-${ev.id}">
+                      <option value="12x9" ${mGridVal === '12x9' ? 'selected' : ''}>12×9 (108 Tiles — Intimate)</option>
+                      <option value="16x12" ${mGridVal === '16x12' || !['12x9','20x15','24x18'].includes(mGridVal) ? 'selected' : ''}>16×12 (192 Tiles — Standard)</option>
+                      <option value="20x15" ${mGridVal === '20x15' ? 'selected' : ''}>20×15 (300 Tiles — Fiesta / Large)</option>
+                      <option value="24x18" ${mGridVal === '24x18' ? 'selected' : ''}>24×18 (432 Tiles — Grand Mosaic)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Overlay Blend Strength: <strong id="mosaicblendlabel-${ev.id}">${mBlendPct}%</strong></label>
+                    <input type="range" id="mosaicblend-${ev.id}" min="0" max="75" step="1" value="${mBlendPct}" oninput="document.getElementById('mosaicblendlabel-${ev.id}').textContent = this.value + '%'" />
+                  </div>
+                </div>
+                <label class="check-label" style="margin-top:2px;">
+                  <input type="checkbox" id="mosaicrepeat-${ev.id}" ${mRepeat ? 'checked' : ''} />
+                  Auto-fill empty tiles with color-matched repeats until full
+                </label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;">
+                  <button class="btn-green" onclick="saveMosaicSettings('${ev.id}')">💾 Save Mosaic Settings</button>
+                  <button class="btn-fuchsia" onclick="openEventUrl('${ev.id}', 'mosaicUrl')">🧩 Interactive Mosaic</button>
+                  <button class="btn-rose" onclick="openEventUrl('${ev.id}', 'mosaicBroadcastUrl')">🎥 Mosaic FB Live</button>
+                  <button class="btn-ghost" onclick="copyEventUrl('${ev.id}', 'mosaicUrl', 'Interactive Photo Mosaic link')">Copy Mosaic Link</button>
+                  <button class="btn-ghost" onclick="copyEventUrl('${ev.id}', 'mosaicBroadcastUrl', 'Photo Mosaic OBS / FB Live link (1920×1080 Browser Source)')">Copy Mosaic OBS Link</button>
+                  ${ev.mosaic_target_url ? `<button class="btn-danger" onclick="removeMosaicTarget('${ev.id}')">Remove Target</button>` : ''}
+                </div>
+              </div>
+            </div>
+
             <div class="sub-heading">Custom PNG Stickers (Optional Event Props / Logos)</div>
             <div class="frames-list">
               ${stickers.length ? stickers.map(st => `
@@ -754,6 +823,64 @@
       if (!ev || !ev[key]) return;
       await navigator.clipboard.writeText(ev[key]);
       alert(`${label} copied:\n${ev[key]}`);
+    };
+
+    /* ===============================
+       PHOTO MOSAIC WALL CONTROLS
+       =============================== */
+    window.uploadMosaicTarget = async (eventId) => {
+      const ev = eventLookup[eventId];
+      const fileInput = document.getElementById(`mosaicfile-${eventId}`);
+      const file = fileInput?.files?.[0];
+      if (!file) return alert('Please select a JPG, PNG, or WebP target image first.');
+
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = `mosaic-targets/${eventId}/${Date.now()}-${safeName}`;
+      const { error: upErr } = await db.storage.from('frames').upload(path, file, {
+        contentType: file.type || 'image/jpeg',
+        cacheControl: '31536000'
+      });
+      if (upErr) return alert('Mosaic target upload failed: ' + upErr.message);
+
+      const { data: { publicUrl } } = db.storage.from('frames').getPublicUrl(path);
+      const oldUrl = ev?.mosaic_target_url;
+
+      const { error: dbErr } = await db.from('events').update({
+        mosaic_target_url: publicUrl
+      }).eq('id', eventId);
+
+      if (dbErr) return alert('Database update failed: ' + dbErr.message);
+      if (oldUrl) await removeStorageFiles('frames', [oldUrl]);
+      loadEvents();
+    };
+
+    window.saveMosaicSettings = async (eventId) => {
+      const gridVal = document.getElementById(`mosaicgrid-${eventId}`)?.value || '16x12';
+      const [colsStr, rowsStr] = gridVal.split('x');
+      const mosaic_cols = parseInt(colsStr, 10) || 16;
+      const mosaic_rows = parseInt(rowsStr, 10) || 12;
+      const blendPct = parseInt(document.getElementById(`mosaicblend-${eventId}`)?.value || '38', 10);
+      const mosaic_overlay_alpha = Math.max(0, Math.min(0.75, blendPct / 100));
+      const mosaic_fill_repeat = Boolean(document.getElementById(`mosaicrepeat-${eventId}`)?.checked);
+
+      const { error } = await db.from('events').update({
+        mosaic_cols,
+        mosaic_rows,
+        mosaic_overlay_alpha,
+        mosaic_fill_repeat
+      }).eq('id', eventId);
+
+      if (error) return alert('Could not save mosaic settings: ' + error.message);
+      alert(`Mosaic updated live (${mosaic_cols}×${mosaic_rows} grid, ${blendPct}% blend)!`);
+      loadEvents();
+    };
+
+    window.removeMosaicTarget = async (eventId) => {
+      const ev = eventLookup[eventId];
+      if (!confirm('Remove this Mosaic Target Image and delete it from cloud storage?')) return;
+      if (ev?.mosaic_target_url) await removeStorageFiles('frames', [ev.mosaic_target_url]);
+      await db.from('events').update({ mosaic_target_url: null }).eq('id', eventId);
+      loadEvents();
     };
 
     /* ===============================
@@ -1259,7 +1386,8 @@
         const frames = ev.frames || [];
         const stickers = ev.stickers || [];
         const hasLiveFrame = Boolean(ev.live_frame_url);
-        const totalFiles = photos.length + frames.length + stickers.length + (hasLiveFrame ? 1 : 0);
+        const hasMosaicTarget = Boolean(ev.mosaic_target_url);
+        const totalFiles = photos.length + frames.length + stickers.length + (hasLiveFrame ? 1 : 0) + (hasMosaicTarget ? 1 : 0);
 
         const zip = new JSZip();
         const root = zip.folder(`${ev.slug}-client-copy`);
@@ -1280,7 +1408,7 @@
           }
         }
 
-        if (frames.length || hasLiveFrame) {
+        if (frames.length || hasLiveFrame || hasMosaicTarget) {
           const frameFolder = root.folder('02_Event_Frames');
           for (let i = 0; i < frames.length; i++) {
             const f = frames[i];
@@ -1297,6 +1425,14 @@
             try {
               const blob = await fetchCorsBlob(ev.live_frame_url);
               frameFolder.file(`Live_Video_16x9_Frame.${getFileExt(ev.live_frame_url, 'png')}`, blob);
+            } catch {}
+          }
+          if (hasMosaicTarget) {
+            done++;
+            btn.textContent = `📦 Zipping (${done}/${totalFiles})...`;
+            try {
+              const blob = await fetchCorsBlob(ev.mosaic_target_url);
+              frameFolder.file(`Mosaic_Target_Masterpiece.${getFileExt(ev.mosaic_target_url, 'jpg')}`, blob);
             } catch {}
           }
         }
@@ -1321,7 +1457,7 @@
           `Event Slug: ${ev.slug}`,
           `Total Guest Exports Recorded: ${ev.download_count || 0}`,
           `Archived Guest Photos: ${photos.length}`,
-          `Event Frames Included: ${frames.length}${hasLiveFrame ? ' (+ 16:9 Live Video Frame)' : ''}`,
+          `Event Frames Included: ${frames.length}${hasLiveFrame ? ' (+ 16:9 Live Video Frame)' : ''}${hasMosaicTarget ? ' (+ Mosaic Target)' : ''}`,
           `Custom Stickers Included: ${stickers.length}`,
           `Exported On: ${new Date().toLocaleString()}`,
           `Powered by: ${getBrandLabel()}`,
@@ -1362,7 +1498,7 @@
 
       if (!confirm(
         `PERMANENTLY DELETE "${ev.title}"?\n\n` +
-        `This deletes the event AND wipes all its Frames, 16:9 Live Frame, Stickers, and Live Wall photos from Supabase Storage.\n\n` +
+        `This deletes the event AND wipes all its Frames, 16:9 Live Frame, Mosaic Target, Stickers, and Live Wall photos from Supabase Storage.\n\n` +
         `Tip: Click "📦 Download Client ZIP" first if you need a USB or Google Drive backup!`
       )) return;
 
@@ -1374,7 +1510,8 @@
         const frameUrls = [
           ...(ev.frames || []).map(f => f.image_url),
           ...(ev.stickers || []).map(s => s.image_url),
-          ...(ev.live_frame_url ? [ev.live_frame_url] : [])
+          ...(ev.live_frame_url ? [ev.live_frame_url] : []),
+          ...(ev.mosaic_target_url ? [ev.mosaic_target_url] : [])
         ];
         await removeStorageFiles('frames', frameUrls);
         await removeStorageFiles('wall_photos', (wallPhotos || []).map(p => p.image_url));
@@ -1429,7 +1566,7 @@
     };
 
     /* ===============================
-       WALL / FB LIVE MODERATION MODAL
+       WALL / FB LIVE / MOSAIC MODERATION MODAL
        =============================== */
     let currentWallEventId = null;
     window.openWallModeration = async (eventId) => {
@@ -1437,7 +1574,7 @@
       currentWallEventId = eventId;
       document.getElementById('wallModalTitle').textContent = `Live Wall & Stream — ${ev ? ev.title : 'Event'}`;
       document.getElementById('wallModalNote').textContent = ev?.require_approval
-        ? 'Approval Mode is ON: New guest photos stay Pending until you click Approve. Approved photos pop onto the Projector & Facebook Live stream immediately.'
+        ? 'Approval Mode is ON: New guest photos stay Pending until you click Approve. Approved photos pop onto the Projector, Photo Mosaic & Facebook Live stream immediately.'
         : 'Approval Mode is OFF (auto-publish): Photos go live right away. You can still Hide or Wipe any photo anytime (turn on Approval Mode via Edit Event).';
       document.getElementById('wallModal').classList.remove('hidden');
       await refreshWallPhotos();
@@ -1520,7 +1657,7 @@
 
     window.deleteWallPhoto = async (photoId) => {
       const p = wallPhotoLookup[photoId];
-      if (!confirm('Remove this photo from the Live Wall, Public Gallery, and storage?')) return;
+      if (!confirm('Remove this photo from the Live Wall, Photo Mosaic, Public Gallery, and storage?')) return;
       if (p?.image_url) await removeStorageFiles('wall_photos', [p.image_url]);
       await db.from('wall_photos').delete().eq('id', photoId);
       refreshWallPhotos();
