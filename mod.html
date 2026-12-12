@@ -1,1 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Moderator &amp; Show Control</title>
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
+  <link rel="apple-touch-icon" href="logo.jpg" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --bg-top: #090d16;
+      --bg-bottom: #1e3a5f;
+      --accent: #f5c542;
+    }
 
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
+
+    body {
+      margin: 0;
+      padding: 16px 14px 44px;
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: #f8fafc;
+    }
+
+    .wrap { max-width: 860px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    .card {
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(10px);
+    }
+
+    h1, h2, h3, h4 { margin-top: 0; }
+    label { display: block; font-size: 0.8rem; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
+
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.94rem;
+    }
+
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-accent { background: var(--accent); color: #0f172a; }
+    .btn-green { background: #10b981; color: #fff; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-ghost { background: #334155; color: #f8fafc; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+    .badge-live { background: #065f46; color: #6ee7b7; }
+    .badge-onair { background: #881337; color: #fda4af; }
+    .badge-pending { background: #78350f; color: #fde68a; }
+    .badge-off { background: #334155; color: #cbd5e1; }
+
+    .msg { color: var(--accent); font-size: 0.84rem; margin-top: 8px; min-height: 18px; }
+
+    .pin-card { max-width: 420px; margin: 54px auto; text-align: center; }
+    .pin-card img {
+      width: 78px; height: 78px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--accent); margin-bottom: 10px;
+    }
+    .pin-card .field { text-align: left; margin-bottom: 12px; }
+
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .top-bar h1 { margin: 0 0 4px; font-size: clamp(1.2rem, 3.8vw, 1.65rem); }
+    .top-bar small { color: #cbd5e1; }
+
+    .tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 12px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: transparent;
+    }
+
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+    }
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 7px 12px; border-radius: 999px; font-size: 0.78rem;
+      background: #1e293b; color: #cbd5e1; border: 1px solid #475569;
+    }
+    .pill-btn.active { background: var(--accent); color: #0f172a; border-color: transparent; }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 12px;
+    }
+    .photo-item {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+    }
+    .photo-item.pending { border: 2px solid #f59e0b; }
+    .photo-item img {
+      width: 100%; height: 165px; object-fit: contain;
+      background: #1e293b; border-radius: 8px; display: block;
+    }
+    .photo-caption {
+      font-size: 0.78rem; color: #e2e8f0; margin: 6px 0;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .control-head {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .control-head h3 { margin: 0; font-size: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    footer { margin-top: 24px; text-align: center; font-size: 0.78rem; color: #94a3b8; }
+    footer a { color: var(--accent); text-decoration: none; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- PIN Unlock Screen -->
+    <div id="pinView" class="card pin-card">
+      <img src="logo.jpg" alt="Event Moderator" />
+      <h2 style="margin-bottom:4px;">Client Moderator Login</h2>
+      <p style="font-size:0.84rem;color:#cbd5e1;margin:0 0 16px;">
+        Approve guest photos and control Live Stream lower-thirds &amp; sponsor tickers from your phone.
+      </p>
+      <div class="field" id="slugFieldWrap">
+        <label>Event Code (Slug)</label>
+        <input id="slugInput" type="text" placeholder="e.g. hiv-ambassadress-2026" />
+      </div>
+      <div class="field">
+        <label>Moderator PIN</label>
+        <input id="pinInput" type="password" inputmode="text" placeholder="Enter your event PIN" />
+      </div>
+      <button id="unlockBtn" class="btn-accent" style="width:100%;" type="button">🔓 Unlock Event Controls</button>
+      <div id="pinMsg" class="msg"></div>
+    </div>
+
+    <!-- Moderator Dashboard -->
+    <div id="modApp" class="hidden">
+      <div class="top-bar">
+        <div>
+          <h1 id="evTitle">Event Moderator</h1>
+          <small id="evMeta"></small>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="refreshBtn" class="btn-ghost" type="button">🔄 Refresh</button>
+          <button id="lockBtn" class="btn-ghost" type="button">🔒 Lock</button>
+        </div>
+      </div>
+
+      <div class="tab-bar">
+        <button id="tabPhotosBtn" class="tab-btn active" type="button">🛡️ Photo Queue (<span id="pendingBadgeCount">0</span>)</button>
+        <button id="tabShowBtn" class="tab-btn" type="button">🎛️ Live Show Control</button>
+      </div>
+
+      <div id="globalMsg" class="msg" style="margin-bottom:10px;"></div>
+
+      <!-- TAB 1: Photo Approval Queue -->
+      <section id="photosPanel" class="card">
+        <div class="toolbar">
+          <div class="filter-row">
+            <button class="pill-btn active" data-filter="all" type="button">All (<span id="countAll">0</span>)</button>
+            <button class="pill-btn" data-filter="pending" type="button">⏳ Pending (<span id="countPending">0</span>)</button>
+            <button class="pill-btn" data-filter="live" type="button">✅ Live (<span id="countLive">0</span>)</button>
+          </div>
+          <button id="approveAllBtn" class="btn-green hidden" type="button">✅ Approve All Pending</button>
+        </div>
+        <div id="photosGrid" class="photo-grid"></div>
+      </section>
+
+      <!-- TAB 2: Live Show Control -->
+      <section id="showPanel" class="hidden">
+        <div class="card">
+          <div class="control-head">
+            <h3>🎤 TV-Style Lower-Third Nameplate</h3>
+            <span id="ltStatus" class="badge badge-off">OFF AIR</span>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label>Headline / Speaker / Candidate Name</label>
+              <input id="ltTitleInput" type="text" placeholder="e.g. Candidate #4 — Maria Clara" />
+            </div>
+            <div>
+              <label>Subtitle / Role / Segment</label>
+              <input id="ltSubInput" type="text" placeholder="e.g. Evening Gown Competition" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="ltShowBtn" class="btn-green" type="button">🟢 Show LIVE</button>
+            <button id="ltHideBtn" class="btn-ghost" type="button">⚫ Hide</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="control-head">
+            <h3>📢 Scrolling Sponsor &amp; Announcement Ticker</h3>
+            <span id="tkStatus" class="badge badge-off">OFF AIR</span>
+          </div>
+          <div>
+            <label>Ticker Text (separate announcements with • )</label>
+            <input id="tkTextInput" type="text" placeholder="e.g. Scan the QR to join the Virtual Photobooth! • Sponsored by Local Partners" />
+          </div>
+          <div class="btn-row">
+            <button id="tkShowBtn" class="btn-green" type="button">🟢 Show Ticker LIVE</button>
+            <button id="tkHideBtn" class="btn-ghost" type="button">⚫ Hide Ticker</button>
+          </div>
+        </div>
+
+        <div class="card" id="frameControlCard">
+          <div class="control-head">
+            <h3>🖼️ 16:9 Live Video Event Frame (OBS)</h3>
+            <span id="frStatus" class="badge badge-off">NO FRAME</span>
+          </div>
+          <p id="frNote" style="font-size:0.82rem;color:#cbd5e1;margin:0 0 8px;"></p>
+          <div class="btn-row" style="margin-top:4px;">
+            <button id="frShowBtn" class="btn-green" type="button">🟢 Show 16:9 Frame</button>
+            <button id="frHideBtn" class="btn-ghost" type="button">⚫ Hide 16:9 Frame</button>
+            <button id="clearAllBtn" class="btn-danger" type="button">⛔ Hide All Lower-Thirds &amp; Ticker</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer id="brandFooter">
+      <a id="brandLink" href="#" target="_blank"></a>
+    </footer>
+  </div>
+
+  <script>
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const params = new URLSearchParams(window.location.search);
+    let activeSlug = (params.get('event') || '').trim();
+    let activePin = '';
+    let currentEvent = null;
+    let photos = [];
+    let currentFilter = 'all';
+    let realtimeChannel = null;
+
+    const pinView = document.getElementById('pinView');
+    const modApp = document.getElementById('modApp');
+    const slugInput = document.getElementById('slugInput');
+    const slugFieldWrap = document.getElementById('slugFieldWrap');
+    const pinInput = document.getElementById('pinInput');
+    const pinMsg = document.getElementById('pinMsg');
+    const globalMsg = document.getElementById('globalMsg');
+
+    const brandLink = document.getElementById('brandLink');
+    brandLink.textContent = typeof BRAND_NAME !== 'undefined' ? BRAND_NAME : 'Virtual Photobooth';
+    brandLink.href = typeof BRAND_BOOKING_URL !== 'undefined' ? BRAND_BOOKING_URL : '#';
+
+    if (activeSlug) {
+      slugInput.value = activeSlug;
+      slugFieldWrap.classList.add('hidden');
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function sessionKey(slug) { return `vp_mod_pin_${slug}`; }
+
+    function setTab(tab) {
+      const isPhotos = tab === 'photos';
+      document.getElementById('tabPhotosBtn').classList.toggle('active', isPhotos);
+      document.getElementById('tabShowBtn').classList.toggle('active', !isPhotos);
+      document.getElementById('photosPanel').classList.toggle('hidden', !isPhotos);
+      document.getElementById('showPanel').classList.toggle('hidden', isPhotos);
+    }
+
+    document.getElementById('tabPhotosBtn').onclick = () => setTab('photos');
+    document.getElementById('tabShowBtn').onclick = () => setTab('show');
+
+    document.querySelectorAll('.pill-btn').forEach((btn) => {
+      btn.onclick = () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.pill-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderPhotos();
+      };
+    });
+
+    function renderEventState(ev, syncInputs = false) {
+      currentEvent = ev;
+      document.title = `Moderator — ${ev.title}`;
+      document.documentElement.style.setProperty('--bg-bottom', ev.theme_color || '#1e3a5f');
+      document.documentElement.style.setProperty('--accent', ev.accent_color || '#f5c542');
+      document.getElementById('evTitle').textContent = ev.title;
+      document.getElementById('evMeta').textContent = ev.require_approval
+        ? 'Approval Mode: ON (New photos wait for your approval before going LIVE)'
+        : 'Approval Mode: OFF (Auto-publish ON — you can still hide any photo anytime)';
+
+      if (ev.show_branding === false) document.getElementById('brandFooter').classList.add('hidden');
+
+      if (syncInputs) {
+        document.getElementById('ltTitleInput').value = ev.lower_third_title || '';
+        document.getElementById('ltSubInput').value = ev.lower_third_subtitle || '';
+        document.getElementById('tkTextInput').value = ev.ticker_text || '';
+      }
+
+      const ltStatus = document.getElementById('ltStatus');
+      ltStatus.textContent = ev.lower_third_visible ? '🔴 ON AIR' : 'OFF AIR';
+      ltStatus.className = `badge ${ev.lower_third_visible ? 'badge-onair' : 'badge-off'}`;
+
+      const tkStatus = document.getElementById('tkStatus');
+      tkStatus.textContent = ev.ticker_visible ? '🔴 ON AIR' : 'OFF AIR';
+      tkStatus.className = `badge ${ev.ticker_visible ? 'badge-onair' : 'badge-off'}`;
+
+      const frStatus = document.getElementById('frStatus');
+      const frNote = document.getElementById('frNote');
+      const frShow = document.getElementById('frShowBtn');
+      const frHide = document.getElementById('frHideBtn');
+
+      if (ev.live_frame_url) {
+        const on = ev.live_frame_enabled !== false;
+        frStatus.textContent = on ? '🟢 VISIBLE ON OBS' : 'HIDDEN';
+        frStatus.className = `badge ${on ? 'badge-live' : 'badge-off'}`;
+        frNote.textContent = 'Toggle your 16:9 broadcast frame over the live stage video in real time.';
+        frShow.disabled = false;
+        frHide.disabled = false;
+      } else {
+        frStatus.textContent = 'NO 16:9 FRAME';
+        frStatus.className = 'badge badge-off';
+        frNote.textContent = 'No 16:9 live frame has been uploaded for this event yet.';
+        frShow.disabled = true;
+        frHide.disabled = true;
+      }
+    }
+
+    function renderPhotos() {
+      const total = photos.length;
+      const pendingList = photos.filter((p) => p.is_approved === false);
+      const liveList = photos.filter((p) => p.is_approved !== false);
+
+      document.getElementById('countAll').textContent = total;
+      document.getElementById('countPending').textContent = pendingList.length;
+      document.getElementById('countLive').textContent = liveList.length;
+      document.getElementById('pendingBadgeCount').textContent = pendingList.length;
+
+      const approveAllBtn = document.getElementById('approveAllBtn');
+      if (pendingList.length > 0) {
+        approveAllBtn.textContent = `✅ Approve All Pending (${pendingList.length})`;
+        approveAllBtn.classList.remove('hidden');
+      } else {
+        approveAllBtn.classList.add('hidden');
+      }
+
+      const shown = currentFilter === 'pending' ? pendingList : currentFilter === 'live' ? liveList : photos;
+      const grid = document.getElementById('photosGrid');
+
+      if (!shown.length) {
+        grid.innerHTML = `<p style="color:#94a3b8;font-size:0.86rem;grid-column:1/-1;text-align:center;padding:24px 0;">No photos in this view yet.</p>`;
+        return;
+      }
+
+      grid.innerHTML = shown.map((p) => {
+        const isLive = p.is_approved !== false;
+        return `
+          <div class="photo-item ${isLive ? '' : 'pending'}">
+            <img src="${p.image_url}" loading="lazy" alt="Guest photo" />
+            <div style="margin-top:6px;">
+              <span class="badge ${isLive ? 'badge-live' : 'badge-pending'}">${isLive ? '✅ LIVE' : '⏳ PENDING'}</span>
+            </div>
+            <div class="photo-caption">${esc(p.guest_name || 'Guest Moment')}</div>
+            <button
+              class="${isLive ? 'btn-ghost' : 'btn-green'}"
+              style="width:100%;padding:8px;font-size:0.8rem;"
+              onclick="toggleApproval('${p.id}', ${isLive})"
+            >
+              ${isLive ? '🙈 Hide from Live' : '✅ Approve to LIVE'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startRealtime(eventId) {
+      if (realtimeChannel) db.removeChannel(realtimeChannel);
+      realtimeChannel = db.channel(`mod-${eventId}`)
+        .on('postgres_changes', {
+          event: '*',
+          schema: 'public',
+          table: 'wall_photos',
+          filter: `event_id=eq.${eventId}`
+        }, () => {
+          loadState(false);
+        })
+        .on('postgres_changes', {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'events',
+          filter: `id=eq.${eventId}`
+        }, (payload) => {
+          renderEventState(payload.new, false);
+        })
+        .subscribe();
+    }
+
+    async function loadState(syncInputs = true) {
+      const { data, error } = await db.rpc('mod_verify_and_get_state', {
+        target_slug: activeSlug,
+        pin_input: activePin
+      });
+
+      if (error || !data || !data.ok) {
+        const reason = error?.message || data?.error || 'Could not unlock event.';
+        pinMsg.textContent = reason;
+        sessionStorage.removeItem(sessionKey(activeSlug));
+        pinView.classList.remove('hidden');
+        modApp.classList.add('hidden');
+        return false;
+      }
+
+      sessionStorage.setItem(sessionKey(activeSlug), activePin);
+      pinView.classList.add('hidden');
+      modApp.classList.remove('hidden');
+      pinMsg.textContent = '';
+
+      photos = Array.isArray(data.photos) ? data.photos : [];
+      renderEventState(data.event, syncInputs);
+      renderPhotos();
+      if (!realtimeChannel) startRealtime(data.event.id);
+      return true;
+    }
+
+    async function pushControls(overrides) {
+      if (!currentEvent) return;
+      const payload = {
+        target_slug: activeSlug,
+        pin_input: activePin,
+        p_lt_title: overrides.ltTitle !== undefined ? overrides.ltTitle : document.getElementById('ltTitleInput').value.trim(),
+        p_lt_sub: overrides.ltSub !== undefined ? overrides.ltSub : document.getElementById('ltSubInput').value.trim(),
+        p_lt_visible: overrides.ltVisible !== undefined ? overrides.ltVisible : Boolean(currentEvent.lower_third_visible),
+        p_ticker_text: overrides.tkText !== undefined ? overrides.tkText : document.getElementById('tkTextInput').value.trim(),
+        p_ticker_visible: overrides.tkVisible !== undefined ? overrides.tkVisible : Boolean(currentEvent.ticker_visible),
+        p_frame_enabled: overrides.frameEnabled !== undefined ? overrides.frameEnabled : (currentEvent.live_frame_enabled !== false)
+      };
+
+      const { data, error } = await db.rpc('mod_update_broadcast_controls', payload);
+      if (error || !data?.ok) {
+        globalMsg.textContent = 'Update failed: ' + (error?.message || data?.error || 'Try again.');
+        return;
+      }
+
+      currentEvent.lower_third_title = payload.p_lt_title;
+      currentEvent.lower_third_subtitle = payload.p_lt_sub;
+      currentEvent.lower_third_visible = payload.p_lt_visible;
+      currentEvent.ticker_text = payload.p_ticker_text;
+      currentEvent.ticker_visible = payload.p_ticker_visible;
+      currentEvent.live_frame_enabled = payload.p_frame_enabled;
+      renderEventState(currentEvent, false);
+      globalMsg.textContent = overrides.status || '✅ Live broadcast updated!';
+    }
+
+    window.toggleApproval = async (photoId, currentlyLive) => {
+      const { data, error } = await db.rpc('mod_set_photo_approval', {
+        target_slug: activeSlug,
+        pin_input: activePin,
+        target_photo_id: String(photoId),
+        approved: !currentlyLive
+      });
+      if (error || !data?.ok) {
+        globalMsg.textContent = 'Action failed: ' + (error?.message || data?.error);
+        return;
+      }
+      globalMsg.textContent = !currentlyLive ? '✅ Photo approved & sent LIVE!' : '🙈 Photo hidden from Live Wall & Stream.';
+      await loadState(false);
+    };
+
+    document.getElementById('approveAllBtn').onclick = async () => {
+      const { data, error } = await db.rpc('mod_approve_all_photos', {
+        target_slug: activeSlug,
+        pin_input: activePin
+      });
+      if (error || !data?.ok) {
+        globalMsg.textContent = 'Could not approve all: ' + (error?.message || data?.error);
+        return;
+      }
+      globalMsg.textContent = '✅ All pending photos approved!';
+      await loadState(false);
+    };
+
+    document.getElementById('ltShowBtn').onclick = () => {
+      const t = document.getElementById('ltTitleInput').value.trim();
+      const s = document.getElementById('ltSubInput').value.trim();
+      if (!t && !s) { globalMsg.textContent = 'Type a Lower-Third headline or subtitle first.'; return; }
+      pushControls({ ltTitle: t, ltSub: s, ltVisible: true, status: '🔴 Lower-Third is now LIVE!' });
+    };
+    document.getElementById('ltHideBtn').onclick = () => pushControls({ ltVisible: false, status: 'Lower-Third hidden.' });
+
+    document.getElementById('tkShowBtn').onclick = () => {
+      const txt = document.getElementById('tkTextInput').value.trim();
+      if (!txt) { globalMsg.textContent = 'Type a ticker message first.'; return; }
+      pushControls({ tkText: txt, tkVisible: true, status: '🔴 Sponsor Ticker is now scrolling LIVE!' });
+    };
+    document.getElementById('tkHideBtn').onclick = () => pushControls({ tkVisible: false, status: 'Ticker hidden.' });
+
+    document.getElementById('frShowBtn').onclick = () => pushControls({ frameEnabled: true, status: '🟢 16:9 Live Frame shown on OBS Overlay!' });
+    document.getElementById('frHideBtn').onclick = () => pushControls({ frameEnabled: false, status: '16:9 Live Frame hidden.' });
+    document.getElementById('clearAllBtn').onclick = () => pushControls({ ltVisible: false, tkVisible: false, status: '⛔ All lower-thirds & ticker cleared.' });
+
+    document.getElementById('unlockBtn').onclick = async () => {
+      activeSlug = slugInput.value.trim().toLowerCase();
+      activePin = pinInput.value.trim();
+      if (!activeSlug || !activePin) {
+        pinMsg.textContent = 'Enter both the event code and Moderator PIN.';
+        return;
+      }
+      pinMsg.textContent = 'Verifying PIN...';
+      await loadState(true);
+    };
+
+    pinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('unlockBtn').click();
+    });
+
+    document.getElementById('refreshBtn').onclick = async () => {
+      globalMsg.textContent = 'Refreshing...';
+      await loadState(false);
+      globalMsg.textContent = 'Synced.';
+    };
+
+    document.getElementById('lockBtn').onclick = () => {
+      if (realtimeChannel) { db.removeChannel(realtimeChannel); realtimeChannel = null; }
+      sessionStorage.removeItem(sessionKey(activeSlug));
+      activePin = '';
+      pinInput.value = '';
+      modApp.classList.add('hidden');
+      pinView.classList.remove('hidden');
+    };
+
+    // Auto-unlock if PIN was already verified in this tab session
+    if (activeSlug) {
+      const saved = sessionStorage.getItem(sessionKey(activeSlug));
+      if (saved) {
+        activePin = saved;
+        loadState(true);
+      }
+    }
+  </script>
+</body>
+</html>
