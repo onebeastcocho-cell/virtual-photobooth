@@ -2,239 +2,2884 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Event Photo Gallery</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Virtual Event Photobooth</title>
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <link rel="apple-touch-icon" href="logo.jpg" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <style>
-    :root { --bg-top: #0f172a; --bg-bottom: #1e3a5f; --accent: #f5c542; }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    :root {
+      --bg-top: #0f172a;
+      --bg-bottom: #1e3a5f;
+      --accent: #f5c542;
+      --fb: #1877f2;
+      --green: #10b981;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
+
     body {
-      margin: 0; padding: 20px 14px 40px; min-height: 100vh;
+      margin: 0; padding: 16px; min-height: 100vh;
       background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
-      color: #f8fafc;
+      color: #f8fafc; display: flex; flex-direction: column; align-items: center;
     }
-    .wrap { max-width: 1080px; margin: 0 auto; }
-    header {
-      text-align: center; padding: 22px 16px; margin-bottom: 20px;
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 18px; backdrop-filter: blur(10px);
-    }
-    header h1 { margin: 0 0 6px; font-size: clamp(1.35rem, 4vw, 2rem); }
-    header p { margin: 0 0 14px; color: #cbd5e1; font-size: 0.9rem; }
-    .header-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-    .btn {
-      padding: 10px 18px; border-radius: 10px; border: none; font-weight: 700;
-      font-size: 0.88rem; cursor: pointer; text-decoration: none; display: inline-flex;
-      align-items: center; gap: 6px;
-    }
-    .btn-accent { background: var(--accent); color: #0f172a; }
-    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 12px;
-    }
-    .photo-card {
-      background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 14px; overflow: hidden; cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-    .photo-card:hover { transform: translateY(-3px); }
-    .photo-card img {
-      width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; background: #1e293b;
-    }
-    .photo-meta {
-      padding: 8px 10px; font-size: 0.78rem; color: #cbd5e1;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .empty {
-      text-align: center; padding: 48px 16px; color: #cbd5e1;
-      background: rgba(15,23,42,0.45); border-radius: 16px;
-    }
-    footer { margin-top: 28px; text-align: center; font-size: 0.8rem; color: #94a3b8; }
-    footer a { color: var(--accent); text-decoration: none; font-weight: 700; }
+    .hidden { display: none !important; }
 
-    .modal {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9);
-      z-index: 999; padding: 18px; align-items: center; justify-content: center;
+    /* ================= LANDING PAGE STYLES ================= */
+    .landing-wrap { width: 100%; max-width: 860px; padding: 12px 4px 32px; }
+    .hero-card {
+      text-align: center; background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16); backdrop-filter: blur(12px);
+      border-radius: 22px; padding: 32px 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
     }
+    .hero-pill {
+      display: inline-block; padding: 6px 14px; border-radius: 999px;
+      background: rgba(245, 197, 66, 0.16); border: 1px solid rgba(245, 197, 66, 0.45);
+      color: var(--accent); font-size: 0.78rem; font-weight: 700; margin-bottom: 14px;
+    }
+    .hero-card h1 { margin: 0 0 10px; font-size: clamp(1.65rem, 4.5vw, 2.5rem); line-height: 1.18; color: #fff; }
+    .hero-card p { margin: 0 auto 22px; max-width: 600px; font-size: 0.96rem; line-height: 1.55; color: #cbd5e1; }
+    .hero-cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .cta-primary, .cta-secondary {
+      padding: 13px 22px; border-radius: 12px; font-weight: 800; font-size: 0.95rem;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .cta-primary { background: linear-gradient(135deg, #f5c542, #d97706); color: #0f172a; }
+    .cta-secondary { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.24); color: #fff; }
+    .section-title { text-align: center; margin: 34px 0 16px; font-size: 1.25rem; color: #fff; }
+    .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
+    .feature-card { background: rgba(15, 23, 42, 0.52); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; padding: 16px; }
+    .feature-icon { font-size: 1.5rem; margin-bottom: 8px; }
+    .feature-card h3 { margin: 0 0 6px; font-size: 0.96rem; color: var(--accent); }
+    .feature-card p { margin: 0; font-size: 0.84rem; color: #cbd5e1; line-height: 1.45; }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .price-card {
+      position: relative; background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 18px;
+      padding: 20px 18px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .price-card.featured { border: 2px solid var(--accent); background: rgba(245, 197, 66, 0.09); }
+    .popular-tag {
+      position: absolute; top: -11px; right: 16px; background: var(--accent); color: #0f172a;
+      font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+    }
+    .price-card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .price-amount { font-size: 1.7rem; font-weight: 900; color: var(--accent); margin-bottom: 4px; }
+    .price-sub { font-size: 0.8rem; color: #94a3b8; margin-bottom: 14px; }
+    .price-list { list-style: none; padding: 0; margin: 0 0 18px; display: flex; flex-direction: column; gap: 8px; font-size: 0.85rem; color: #e2e8f0; }
+    .price-list li::before { content: "✓ "; color: #10b981; font-weight: 800; }
+    .price-btn {
+      display: block; width: 100%; text-align: center; padding: 11px; border-radius: 10px;
+      font-weight: 700; font-size: 0.88rem; text-decoration: none; background: rgba(255, 255, 255, 0.15); color: #fff;
+    }
+    .price-card.featured .price-btn { background: var(--accent); color: #0f172a; }
+    .join-box {
+      margin-top: 28px; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px; padding: 18px; text-align: center;
+    }
+    .join-box h3 { margin: 0 0 6px; font-size: 1rem; }
+    .join-box p { margin: 0 0 12px; font-size: 0.84rem; color: #cbd5e1; }
+    .join-form { display: flex; gap: 8px; max-width: 420px; margin: 0 auto; }
+    .join-form input { flex: 1; padding: 11px 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.9rem; }
+    .join-form button { padding: 11px 16px; background: #3b82f6; color: #fff; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; }
+
+    /* ================= PHOTOBOOTH APP STYLES ================= */
+    #boothHeader { text-align: center; margin-bottom: 14px; max-width: 420px; }
+    #boothHeader h1 { margin: 0; font-size: 1.25rem; color: #fff; }
+    #boothHeader p { margin: 4px 0 0; font-size: 0.85rem; color: #cbd5e1; }
+
+    .booth-card {
+      width: 100%; max-width: 420px; background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px);
+      border-radius: 18px; padding: 14px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .mode-switch {
+      display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 2px;
+    }
+    .mode-btn {
+      flex: 0 0 auto; padding: 8px 11px !important; border-radius: 10px; font-size: 0.76rem !important;
+      background: rgba(15, 23, 42, 0.55); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.18) !important;
+      white-space: nowrap;
+    }
+    .mode-btn.active { background: var(--accent); color: #0f172a; border-color: transparent !important; }
+
+    .frame-tabs { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
+    .tab-btn {
+      flex: 1 0 auto; min-width: 105px; padding: 9px 12px; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(15, 23, 42, 0.45);
+      color: #cbd5e1; font-weight: 600; font-size: 0.8rem; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: #0f172a; border-color: transparent; }
+
+    .canvas-wrap {
+      position: relative; width: 100%; aspect-ratio: 1 / 1; background: #1e293b;
+      border-radius: 12px; overflow: hidden; touch-action: none;
+      border: 1px solid rgba(255, 255, 255, 0.25); margin: 0 auto;
+      transition: aspect-ratio 0.2s ease, max-width 0.2s ease;
+    }
+    .canvas-wrap.story-mode { aspect-ratio: 9 / 16; max-width: 280px; }
+    .canvas-wrap.strip-mode { aspect-ratio: 600 / 1800; max-width: 215px; }
+
+    .shutter-flash {
+      position: absolute; inset: 0; background: #ffffff; opacity: 0;
+      pointer-events: none; z-index: 15; transition: opacity 0.28s ease-out;
+    }
+    .shutter-flash.flash-on { opacity: 0.9; transition: none; }
+
+    .cam-overlay-tools {
+      position: absolute; bottom: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; gap: 6px;
+      z-index: 12; pointer-events: none;
+    }
+    .cam-pill-btn {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.78) !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(255, 255, 255, 0.28) !important;
+      padding: 5px 10px !important;
+      border-radius: 999px !important;
+      font-size: 0.72rem !important;
+      font-weight: 700 !important;
+      backdrop-filter: blur(6px);
+    }
+    .cam-pill-btn.active-pill {
+      border-color: var(--accent) !important;
+      color: var(--accent) !important;
+    }
+
+    canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+
+    .controls { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .source-grid, .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .secondary-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .cam-controls { display: grid; grid-template-columns: 1fr 1.5fr 0.8fr; gap: 10px; }
+
+    .booth-card button, .upload-btn, .ghost-link {
+      padding: 12px 10px; border: none; border-radius: 10px; font-weight: 700;
+      font-size: 0.86rem; cursor: pointer; text-align: center; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .booth-card button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-cam { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
+    .upload-btn { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; }
+    .btn-snap { background: #ef4444; color: #fff; font-size: 0.9rem; }
+    .btn-flip { background: #334155; color: #fff; }
+    .btn-tool {
+      background: rgba(245, 197, 66, 0.16); color: var(--accent);
+      border: 1px solid rgba(245, 197, 66, 0.45) !important; padding: 9px 8px !important; font-size: 0.8rem !important;
+    }
+    .btn-ai {
+      background: rgba(139, 92, 246, 0.22); color: #ddd6fe;
+      border: 1px solid rgba(167, 139, 250, 0.5) !important; padding: 9px 8px !important; font-size: 0.8rem !important;
+    }
+    .btn-wheel {
+      background: linear-gradient(135deg, #f5c542, #ea580c);
+      color: #0f172a;
+      width: 100%;
+      box-shadow: 0 8px 22px rgba(245, 197, 66, 0.28);
+    }
+    #downloadBtn { background: var(--green); color: #fff; }
+    #shareBtn { background: var(--fb); color: #fff; }
+    #wallPostBtn { background: linear-gradient(135deg, #ec4899, #be185d); color: #fff; width: 100%; }
+    #videoBtn { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; width: 100%; display: none; }
+    #videoBtn.visible { display: inline-flex; }
+
+    .ghost-btn, .ghost-link {
+      background: rgba(255, 255, 255, 0.12); color: #f8fafc; font-size: 0.78rem;
+      padding: 9px 6px !important; border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    }
+
+    .chip-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .chip-btn {
+      flex: 0 0 auto; padding: 7px 11px !important; border-radius: 999px !important;
+      font-size: 0.76rem !important; background: rgba(15,23,42,0.55); color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.18) !important;
+    }
+    .chip-btn.active { background: var(--accent); color: #0f172a; border-color: transparent !important; }
+
+    .sticker-panel, .ai-panel {
+      background: rgba(15, 23, 42, 0.62); border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .sticker-label { font-size: 0.74rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+    .sticker-tray { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; }
+    .sticker-item {
+      flex: 0 0 auto; width: 48px; height: 48px; padding: 4px !important; border-radius: 10px !important;
+      background: rgba(255, 255, 255, 0.1) !important; border: 1px solid rgba(255, 255, 255, 0.18) !important; font-size: 1.55rem !important;
+    }
+    .sticker-item img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    .sticker-actions-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+
+    .selected-sticker-bar {
+      background: rgba(245, 197, 66, 0.14); border: 1px solid rgba(245, 197, 66, 0.45);
+      border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .selected-sticker-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 700; color: var(--accent); }
+    .mini-btn-group { display: flex; gap: 6px; }
+    .mini-btn { padding: 5px 10px !important; font-size: 0.75rem !important; border-radius: 8px !important; }
+
+    .sliders { background: rgba(15, 23, 42, 0.45); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .slider-row { display: flex; align-items: center; gap: 10px; font-size: 0.82rem; color: #e2e8f0; }
+    .slider-row span { width: 48px; }
+    input[type="range"] { flex: 1; accent-color: var(--accent); }
+
+    .status { text-align: center; font-size: 0.82rem; color: var(--accent); min-height: 20px; line-height: 1.4; }
+    .status button { background: none; border: none; color: #fff; text-decoration: underline; padding: 2px 4px; font-size: 0.82rem; display: inline; }
+    input[type="file"], #liveVideo { display: none; }
+
+    .locked-card { text-align: center; padding: 28px 18px; }
+    .locked-card a { display: inline-block; margin-top: 14px; padding: 11px 18px; background: var(--accent); color: #0f172a; font-weight: 700; border-radius: 10px; text-decoration: none; }
+
+    footer { margin-top: 18px; font-size: 0.78rem; color: #94a3b8; text-align: center; }
+    footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); z-index: 999; padding: 16px; align-items: center; justify-content: center; overflow-y: auto; }
     .modal.open { display: flex; }
-    .modal-box {
-      background: #1e293b; border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 16px; padding: 16px; max-width: 440px; width: 100%; text-align: center;
+    .modal-box { background: #1e293b; border: 1px solid rgba(255,255,255,0.2); border-radius: 16px; padding: 18px; max-width: 390px; width: 100%; text-align: center; }
+    .modal-box img { width: 100%; max-height: 55vh; object-fit: contain; border-radius: 10px; margin: 10px 0; display: block; -webkit-touch-callout: default; user-select: none; }
+    .modal-input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.92rem; margin: 4px 0 10px; }
+    .modal-field { text-align: left; }
+    .modal-field label { display: block; font-size: 0.78rem; color: #cbd5e1; font-weight: 700; }
+    .modal-box button { padding: 12px 10px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
+    .close-modal { background: #3b82f6; color: #fff; width: 100%; }
+    .style-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .style-pill { padding: 9px !important; font-size: 0.8rem !important; border: 2px solid transparent !important; border-radius: 10px !important; }
+    .style-pill.active { border-color: #fff !important; box-shadow: 0 0 0 2px rgba(245,197,66,0.5); }
+
+    /* Spin-to-Win Wheel Styles */
+    .wheel-stage {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      margin: 14px auto;
     }
-    .modal-box img {
-      width: 100%; max-height: 62vh; object-fit: contain; border-radius: 10px;
-      margin-bottom: 10px; display: block;
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 26px solid #f5c542;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.7));
+      z-index: 5;
     }
-    .modal-caption { font-size: 0.88rem; color: #e2e8f0; margin-bottom: 12px; }
-    .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    #wheelCanvas {
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      cursor: default;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+    }
+    .prize-ticket {
+      background: linear-gradient(135deg, rgba(245, 197, 66, 0.18), rgba(16, 185, 129, 0.16));
+      border: 2px dashed var(--accent);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+    .prize-ticket h4 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    .prize-code {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 900;
+      letter-spacing: 1px;
+      font-size: 0.95rem;
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <h1 id="galTitle">Loading Event Gallery...</h1>
-      <p id="galSub">Please wait a moment</p>
-      <div class="header-actions">
-        <a id="openBoothBtn" class="btn btn-accent" href="#">📸 Open Photobooth</a>
-        <a id="openMosaicBtn" class="btn btn-ghost" style="display:none;" href="#">🧩 View Photo Mosaic</a>
-        <button id="refreshBtn" class="btn btn-ghost" type="button">🔄 Refresh Photos</button>
-      </div>
-    </header>
 
-    <div id="galleryGrid" class="grid"></div>
-    <div id="emptyState" class="empty" style="display:none;">
-      No photos in the gallery yet. Be the first to snap and post from the photobooth!
+  <!-- ================= BUSINESS BOOKING LANDING PAGE ================= -->
+  <section id="landingView" class="landing-wrap hidden">
+    <div class="hero-card">
+      <img src="logo.jpg" alt="Virtual Photobooth by John Logo" style="width:120px;height:120px;object-fit:cover;border-radius:50%;margin:0 auto 14px;display:block;border:3px solid #f5c542;box-shadow:0 8px 24px rgba(0,0,0,0.45);" />
+      <div class="hero-pill">✨ Instant Browser Photobooth • Zero App Needed</div>
+      <h1 id="landingBrandTitle">Virtual Photobooth by John</h1>
+      <p>
+        Turn every guest's smartphone into a branded studio photobooth, live Photo Mosaic contributor, and interactive Facebook Live experience—complete with 3-shot strips, Boomerangs, AI background removal, Spin-to-Win raffles &amp; ROI analytics.
+      </p>
+      <div class="hero-cta-row">
+        <a id="heroBookBtn" class="cta-primary" href="#" target="_blank">📅 Book Your Event Now</a>
+        <a id="heroDemoBtn" class="cta-secondary hidden" href="#">📸 Try Live Demo</a>
+      </div>
     </div>
 
-    <footer id="brandFooter">
-      <a id="brandLink" href="#" target="_blank"></a>
-    </footer>
+    <h2 class="section-title">Why Event Hosts &amp; Brands Love It</h2>
+    <div class="feature-grid">
+      <div class="feature-card"><div class="feature-icon">📱</div><h3>No App Download</h3><p>Works directly in Chrome &amp; Safari on iPhone and Android—guests just scan your Printable QR Standee and snap.</p></div>
+      <div class="feature-card"><div class="feature-icon">🎞️</div><h3>Studio Strips &amp; GIFs</h3><p>1:1 Feed, 9:16 Story frames, guided 3-pose strips, 4-shot collages, Boomerangs, Studio Looks &amp; AI background removal.</p></div>
+      <div class="feature-card"><div class="feature-icon">🧩</div><h3>Live Photo Mosaic Wall</h3><p>Every guest photo color-matches live to build a giant LGU seal, couple portrait, or brand emblem—printable in HD.</p></div>
+      <div class="feature-card"><div class="feature-icon">🎥</div><h3>FB Live, OBS &amp; Raffles</h3><p>16:9 Live Video frames, remote lower-thirds, Spin-to-Win prize wheel, lead capture CSVs &amp; post-event ROI reports.</p></div>
+    </div>
+
+    <h2 class="section-title">Event Packages</h2>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div>
+          <h3>Digital Starter</h3>
+          <div class="price-amount">₱1,499</div>
+          <div class="price-sub">Birthdays, Baptisms &amp; Intimate Gatherings</div>
+          <ul class="price-list">
+            <li>1 custom event frame (1:1 or 9:16)</li>
+            <li>3-Shot Strip, 4-Shot Collage, Studio Looks &amp; Stickers</li>
+            <li>Boomerang &amp; 3-Frame GIF Mode</li>
+            <li>Unlimited guest photos (7 days active) + Printable QR Standee</li>
+          </ul>
+        </div>
+        <a class="price-btn landing-book-link" href="#" target="_blank">Inquire Starter</a>
+      </div>
+      <div class="price-card featured">
+        <span class="popular-tag">MOST POPULAR</span>
+        <div>
+          <h3>Celebration Pro</h3>
+          <div class="price-amount">₱2,499</div>
+          <div class="price-sub">Weddings, Debuts &amp; School Reunions</div>
+          <ul class="price-list">
+            <li>Up to 3 custom frames (Square + FB Story)</li>
+            <li>Custom PNG sticker pack + AI BG Removal</li>
+            <li>Animated sparkles, confetti, snow or ribbons included</li>
+            <li>Live Public Gallery &amp; Client ZIP Backup (30 days)</li>
+          </ul>
+        </div>
+        <a class="price-btn landing-book-link" href="#" target="_blank">Book Celebration Pro</a>
+      </div>
+      <div class="price-card">
+        <div>
+          <h3>Broadcast + Mosaic + ROI</h3>
+          <div class="price-amount">₱4,999+</div>
+          <div class="price-sub">Town Fiestas, Pageants, LGUs &amp; Brand Activations</div>
+          <ul class="price-list">
+            <li>Everything in Celebration Pro</li>
+            <li>Real-Time Digital Photo Mosaic Wall (HD Printable)</li>
+            <li>16:9 FB Live Frame, OBS Overlay &amp; Remote Lower-Thirds</li>
+            <li>Spin-to-Win Prize Wheel, Lead CSV &amp; Event ROI Report</li>
+          </ul>
+        </div>
+        <a class="price-btn landing-book-link" href="#" target="_blank">Book Event Suite</a>
+      </div>
+    </div>
+
+    <div class="join-box">
+      <h3>Already at an Event?</h3>
+      <p>Enter your event code below to open your party's photobooth:</p>
+      <form id="joinEventForm" class="join-form">
+        <input id="joinSlugInput" type="text" placeholder="e.g. dupax-christmas-2026" required />
+        <button type="submit">Open Booth</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= EVENT PHOTOBOOTH VIEW ================= -->
+  <header id="boothHeader" class="hidden">
+    <h1 id="eventTitle">Loading Photobooth...</h1>
+    <p id="eventSubtitle">Please wait a moment</p>
+  </header>
+
+  <main id="boothMain" class="booth-card hidden">
+    <!-- 5-Mode Bar -->
+    <div class="mode-switch">
+      <button id="modeSingleBtn" class="mode-btn active" data-mode="single" type="button">📸 Single</button>
+      <button id="modeStripBtn" class="mode-btn" data-mode="strip" type="button">🎞️ 3-Strip</button>
+      <button id="modeCollageBtn" class="mode-btn" data-mode="collage" type="button">🖼️ Collage</button>
+      <button id="modeBoomerangBtn" class="mode-btn" data-mode="boomerang" type="button">🔁 Boomerang</button>
+      <button id="modeGif3Btn" class="mode-btn" data-mode="gif3" type="button">✨ 3-Frame GIF</button>
+    </div>
+
+    <div id="frameTabs" class="frame-tabs hidden"></div>
+
+    <div id="canvasWrap" class="canvas-wrap">
+      <canvas id="boothCanvas" width="1080" height="1080"></canvas>
+      <div id="shutterFlash" class="shutter-flash"></div>
+      <div id="camOverlayTools" class="cam-overlay-tools hidden">
+        <button id="toggleSoundBtn" class="cam-pill-btn active-pill" type="button">🔊 Sound: ON</button>
+        <button id="toggleGuideBtn" class="cam-pill-btn active-pill" type="button">🎯 Face Guide: ON</button>
+      </div>
+    </div>
+
+    <video id="liveVideo" autoplay playsinline muted></video>
+
+    <div class="controls">
+      <div id="selectedStickerBar" class="selected-sticker-bar hidden">
+        <div class="selected-sticker-head">
+          <span>✨ Editing Sticker (drag to move)</span>
+          <div class="mini-btn-group">
+            <button id="deleteStickerBtn" class="mini-btn" style="background:#ef4444;color:#fff;" type="button">🗑️ Delete</button>
+            <button id="doneStickerBtn" class="mini-btn" style="background:#10b981;color:#fff;" type="button">✓ Done</button>
+          </div>
+        </div>
+        <div class="slider-row"><span>Size</span><input type="range" id="stickerSizeSlider" min="40" max="520" step="2" value="180" /></div>
+        <div class="slider-row"><span>Rotate</span><input type="range" id="stickerRotateSlider" min="-180" max="180" step="1" value="0" /></div>
+      </div>
+
+      <div id="sourceControls" class="source-grid">
+        <button id="openCamBtn" class="btn-cam" type="button">📷 Live Camera</button>
+        <label id="uploadLabel" class="upload-btn" for="photoInput">🖼️ From Gallery</label>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" />
+
+      <div id="camControls" class="cam-controls hidden">
+        <button id="flipCamBtn" class="btn-flip" type="button">🔄 Flip</button>
+        <button id="snapBtn" class="btn-snap" type="button">📸 Snap (3s)</button>
+        <button id="closeCamBtn" class="ghost-btn" type="button">Cancel</button>
+      </div>
+
+      <!-- Studio Looks Strip -->
+      <div class="chip-strip" id="filterStrip">
+        <button class="chip-btn active" data-look="none" type="button">Original</button>
+        <button class="chip-btn" data-look="glam" type="button">✨ Glam Glow</button>
+        <button class="chip-btn" data-look="corporate" type="button">💼 Crisp Corporate</button>
+        <button class="chip-btn" data-look="vintage" type="button">🎞️ Warm Film</button>
+        <button class="chip-btn" data-look="bw" type="button">🖤 Glam B&amp;W</button>
+        <button class="chip-btn" data-look="vivid" type="button">💎 Vivid Pop</button>
+      </div>
+
+      <div id="adjustSliders" class="sliders">
+        <div class="slider-row"><span>Zoom</span><input type="range" id="zoomSlider" min="0.5" max="3" step="0.01" value="1" disabled /></div>
+        <div class="slider-row"><span>Rotate</span><input type="range" id="rotateSlider" min="-180" max="180" step="1" value="0" disabled /></div>
+      </div>
+
+      <div class="source-grid">
+        <button id="toggleStickersBtn" class="btn-tool" type="button" disabled>✨ Stickers &amp; Text</button>
+        <button id="toggleAiBgBtn" class="btn-ai" type="button" disabled>🪄 AI Remove BG</button>
+      </div>
+
+      <div id="aiBgPanel" class="ai-panel hidden">
+        <div class="sticker-label">Choose Virtual Backdrop (100% On-Device AI)</div>
+        <div class="chip-strip">
+          <button class="chip-btn ai-bg-opt" data-bg="theme" type="button">🎨 Event Theme</button>
+          <button class="chip-btn ai-bg-opt" data-bg="blur" type="button">🌫️ Portrait Blur</button>
+          <button class="chip-btn ai-bg-opt" data-bg="dark" type="button">🖤 Studio Dark</button>
+          <button class="chip-btn ai-bg-opt" data-bg="gold" type="button">✨ Festive Gold</button>
+          <button class="chip-btn ai-bg-opt" data-bg="reset" type="button">↩️ Restore Original</button>
+        </div>
+      </div>
+
+      <div id="stickerPanel" class="sticker-panel hidden">
+        <div id="customStickersWrap" class="hidden">
+          <div class="sticker-label" style="margin-bottom:6px;">Event Stickers</div>
+          <div id="customStickerTray" class="sticker-tray"></div>
+        </div>
+        <div class="sticker-label">Fun Props</div>
+        <div id="builtinStickerTray" class="sticker-tray"></div>
+        <div class="sticker-actions-row">
+          <button id="openTextStickerBtn" style="background:#3b82f6;color:#fff;padding:9px;font-size:0.82rem;" type="button">✏️ Add Custom Text</button>
+          <button id="clearStickersBtn" class="ghost-btn" type="button">Clear Stickers</button>
+        </div>
+      </div>
+
+      <button id="videoBtn" type="button" disabled>🎬 Save Animated Video (4 sec)</button>
+
+      <div class="action-grid">
+        <button id="downloadBtn" type="button" disabled>Save to Gallery</button>
+        <button id="shareBtn" type="button" disabled>Share to FB / Story</button>
+      </div>
+
+      <button id="wallPostBtn" class="hidden" type="button" disabled>📺 Post to Live Wall / Stream</button>
+
+      <!-- Spin-to-Win Prize Wheel Trigger (Shown when wheel_enabled is ON) -->
+      <button id="openWheelBtn" class="btn-wheel hidden" type="button">🎡 Spin-to-Win Event Prize!</button>
+
+      <div class="secondary-row">
+        <button id="copyCaptionBtn" class="ghost-btn" type="button">Copy Hashtags</button>
+        <a id="eventGalleryLink" class="ghost-link" href="#">🖼️ Event Gallery</a>
+        <a id="eventMosaicLink" class="ghost-link hidden" href="#">🧩 Photo Mosaic</a>
+        <button id="resetBtn" class="ghost-btn" type="button" disabled>Reset Fit</button>
+        <button id="clearPhotoBtn" class="ghost-btn" type="button" disabled>Clear Photo</button>
+      </div>
+
+      <div id="statusMsg" class="status"></div>
+    </div>
+  </main>
+
+  <section id="lockedView" class="booth-card locked-card hidden">
+    <h2 id="lockedTitle" style="margin:0 0 8px;">Photobooth Unavailable</h2>
+    <p id="lockedReason" style="color:#cbd5e1;font-size:0.9rem;"></p>
+    <a id="bookCta" href="#" target="_blank">Book a Virtual Photobooth for Your Event</a>
+  </section>
+
+  <footer id="brandFooter">
+    <a id="brandFooterLink" href="#" target="_blank">Virtual Photobooth by John</a>
+  </footer>
+
+  <!-- Lead / Raffle Opt-In Modal -->
+  <div id="leadModal" class="modal">
+    <div class="modal-box">
+      <h3 style="margin:0 0 6px;color:var(--accent);">🎁 Unlock Your Photo &amp; Join!</h3>
+      <p id="leadPromptText" style="font-size:0.84rem;color:#cbd5e1;margin:0 0 12px;">Enter your details to save your HD photo &amp; join our event raffle!</p>
+      <div class="modal-field">
+        <label>Full Name *</label>
+        <input id="leadNameInput" class="modal-input" type="text" maxlength="60" placeholder="e.g. Maria Santos" />
+      </div>
+      <div class="modal-field">
+        <label id="leadContactLabel">Mobile Number or Email *</label>
+        <input id="leadContactInput" class="modal-input" type="text" maxlength="80" placeholder="e.g. 0917-xxx-xxxx or email@example.com" />
+      </div>
+      <div class="modal-field" id="leadCustomWrap">
+        <label id="leadCustomLabel">Barangay / Organization</label>
+        <input id="leadCustomInput" class="modal-input" type="text" maxlength="80" placeholder="Optional" />
+      </div>
+      <label style="display:flex;align-items:flex-start;gap:8px;text-align:left;font-size:0.76rem;color:#cbd5e1;margin:4px 0 12px;cursor:pointer;">
+        <input id="leadConsentCheck" type="checkbox" checked style="width:auto;margin-top:2px;" />
+        <span>I agree to share my contact details with the event organizer for event attendance, updates, or raffle prizes.</span>
+      </label>
+      <div id="leadErrorMsg" style="font-size:0.8rem;color:#fca5a5;min-height:18px;margin-bottom:8px;"></div>
+      <div class="action-grid">
+        <button id="cancelLeadBtn" style="background:#334155;color:#fff;" type="button">Cancel</button>
+        <button id="submitLeadBtn" style="background:#10b981;color:#fff;" type="button">Continue &amp; Save</button>
+      </div>
+    </div>
   </div>
 
-  <div id="lightbox" class="modal">
+  <!-- Spin-to-Win Prize Wheel Modal -->
+  <div id="wheelModal" class="modal">
     <div class="modal-box">
-      <img id="lbImg" alt="Event photo" />
-      <div id="lbCaption" class="modal-caption"></div>
-      <div class="modal-btns">
-        <button id="lbDownload" class="btn btn-accent" style="justify-content:center;" type="button">⬇️ Download</button>
-        <button id="lbClose" class="btn btn-ghost" style="justify-content:center;" type="button">Close</button>
+      <h3 style="margin:0 0 4px;color:var(--accent);">🎡 Spin-to-Win!</h3>
+      <p id="wheelSubText" style="font-size:0.82rem;color:#cbd5e1;margin:0;">Tap SPIN for your chance to win an instant event prize!</p>
+
+      <div id="wheelGuestNameWrap" class="modal-field hidden" style="margin-top:10px;">
+        <label>Your Name (for prize claiming)</label>
+        <input id="wheelGuestNameInput" class="modal-input" type="text" maxlength="50" placeholder="Enter your name before spinning" />
+      </div>
+
+      <div class="wheel-stage">
+        <div class="wheel-pointer"></div>
+        <canvas id="wheelCanvas" width="560" height="560"></canvas>
+      </div>
+
+      <div id="prizeTicketBox" class="prize-ticket hidden">
+        <small style="color:#cbd5e1;text-transform:uppercase;letter-spacing:0.6px;font-weight:700;">Your Event Result</small>
+        <h4 id="prizeWinTitle"></h4>
+        <div id="prizeCodePill" class="prize-code"></div>
+        <p id="prizeTicketNote" style="font-size:0.76rem;color:#e2e8f0;margin:8px 0 0;">Take a screenshot and show this code to the event booth staff to claim.</p>
+      </div>
+
+      <div class="action-grid" style="margin-top:10px;">
+        <button id="spinNowBtn" style="background:linear-gradient(135deg,#f5c542,#ea580c);color:#0f172a;" type="button">🎯 SPIN NOW!</button>
+        <button id="closeWheelBtn" style="background:#334155;color:#fff;" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Text Sticker Modal -->
+  <div id="textStickerModal" class="modal">
+    <div class="modal-box">
+      <h3 style="margin:0 0 6px;">Create Text Sticker</h3>
+      <p style="font-size:0.84rem;color:#cbd5e1;margin:0;">Type your caption, name, or greeting:</p>
+      <input id="textStickerInput" class="modal-input" type="text" maxlength="32" placeholder="e.g. Merry Christmas 2026!" />
+      <div class="style-pills">
+        <button type="button" class="style-pill active" data-style="gold" style="background:#f5c542;color:#0f172a;">Gold Badge</button>
+        <button type="button" class="style-pill" data-style="white" style="background:#334155;color:#fff;">White Outline</button>
+        <button type="button" class="style-pill" data-style="pink" style="background:#ec4899;color:#fff;">Festive Pink</button>
+        <button type="button" class="style-pill" data-style="dark" style="background:#0f172a;color:#f8fafc;">Dark Glass</button>
+      </div>
+      <div class="action-grid">
+        <button id="cancelTextStickerBtn" style="background:#334155;color:#fff;" type="button">Cancel</button>
+        <button id="addTextStickerBtn" style="background:#10b981;color:#fff;" type="button">Add to Photo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reliable Long-Press Save Modal (Works for JPG & Animated GIF) -->
+  <div id="saveModal" class="modal">
+    <div class="modal-box">
+      <p style="font-size:0.86rem;color:#f8fafc;margin:0 0 6px;">
+        <strong>Press &amp; hold (long-press)</strong> below and tap <strong>Save to Photos / Download image</strong>:
+      </p>
+      <img id="previewImg" alt="Framed capture" />
+      <div class="action-grid" style="margin-top:8px;">
+        <button id="modalDownloadBtn" style="background:#10b981;color:#fff;" type="button">Direct Download</button>
+        <button id="closeModalBtn" class="close-modal" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post to Live Wall / FB Live Modal -->
+  <div id="wallSendModal" class="modal">
+    <div class="modal-box">
+      <h3 style="margin:0 0 6px;">Appear on the Live Wall &amp; Stream!</h3>
+      <p id="wallModalSub" style="font-size:0.84rem;color:#cbd5e1;margin:0;">Add your name or a short shoutout (optional):</p>
+      <input id="guestNameInput" class="modal-input" type="text" maxlength="45" placeholder="e.g. Go for the Crown! - Team Juan" />
+      <div class="action-grid">
+        <button id="cancelWallSendBtn" style="background:#334155;color:#fff;" type="button">Cancel</button>
+        <button id="confirmWallSendBtn" style="background:#ec4899;color:#fff;" type="button">Send Now 📺</button>
       </div>
     </div>
   </div>
 
   <script>
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    const params = new URLSearchParams(window.location.search);
-    const slug = (params.get('event') || DEFAULT_EVENT_SLUG || '').trim();
+    // ================= ZERO-DEPENDENCY PURE-JS ANIMATED GIF89A ENCODER =================
+    function encodeGifFromCanvases(frameCanvases, delayMs = 100) {
+      const w = frameCanvases[0].width;
+      const h = frameCanvases[0].height;
+      const frameImages = frameCanvases.map((c) => c.getContext('2d').getImageData(0, 0, w, h).data);
 
-    document.getElementById('brandLink').textContent = BRAND_NAME;
-    document.getElementById('brandLink').href = BRAND_BOOKING_URL;
-    document.getElementById('openBoothBtn').href = `./?event=${encodeURIComponent(slug)}`;
-    document.getElementById('openMosaicBtn').href = `mosaic.html?event=${encodeURIComponent(slug)}`;
-
-    let currentEvent = null;
-    let activePhoto = null;
-    let viewLogged = false;
-
-    function esc(str) {
-      return String(str || '').replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    function getExt(url) {
-      const clean = String(url || '').split('?')[0].toLowerCase();
-      if (clean.endsWith('.gif')) return 'gif';
-      if (clean.endsWith('.png')) return 'png';
-      if (clean.endsWith('.webp')) return 'webp';
-      return 'jpg';
-    }
-
-    function logGalleryEvent(eventType) {
-      if (!currentEvent) return;
-      db.from('event_analytics').insert({
-        event_id: String(currentEvent.id),
-        event_type: eventType,
-        mode: 'gallery'
-      }).then(() => {}).catch(() => {});
-    }
-
-    async function loadGallery() {
-      const { data: ev, error } = await db.from('events').select('*').eq('slug', slug).single();
-      if (error || !ev) {
-        document.getElementById('galTitle').textContent = 'Gallery Not Found';
-        document.getElementById('galSub').textContent = 'Check your event gallery link.';
-        return;
+      const samples = [];
+      const stride = Math.max(4, Math.floor((w * h * frameImages.length) / 24000)) * 4;
+      for (const data of frameImages) {
+        for (let i = 0; i < data.length; i += stride) {
+          samples.push([data[i], data[i + 1], data[i + 2]]);
+        }
       }
 
-      currentEvent = ev;
-      if (!viewLogged) {
-        viewLogged = true;
-        logGalleryEvent('gallery_view');
+      const buckets = [samples.length ? samples : [[0, 0, 0]]];
+      while (buckets.length < 256) {
+        let bestIdx = -1, bestRange = -1, bestCh = 0;
+        for (let i = 0; i < buckets.length; i++) {
+          const b = buckets[i];
+          if (b.length < 2) continue;
+          let rMin = 255, rMax = 0, gMin = 255, gMax = 0, bMin = 255, bMax = 0;
+          for (let j = 0; j < b.length; j++) {
+            const p = b[j];
+            if (p[0] < rMin) rMin = p[0]; if (p[0] > rMax) rMax = p[0];
+            if (p[1] < gMin) gMin = p[1]; if (p[1] > gMax) gMax = p[1];
+            if (p[2] < bMin) bMin = p[2]; if (p[2] > bMax) bMax = p[2];
+          }
+          const rr = rMax - rMin, gr = gMax - gMin, br = bMax - bMin;
+          const m = Math.max(rr, gr, br);
+          if (m > bestRange) {
+            bestRange = m; bestIdx = i;
+            bestCh = (rr >= gr && rr >= br) ? 0 : (gr >= br ? 1 : 2);
+          }
+        }
+        if (bestIdx === -1 || bestRange === 0) break;
+        const target = buckets.splice(bestIdx, 1)[0];
+        target.sort((a, b) => a[bestCh] - b[bestCh]);
+        const mid = target.length >> 1;
+        buckets.push(target.slice(0, mid), target.slice(mid));
       }
 
-      document.title = `${ev.title} — Photo Gallery`;
-      document.documentElement.style.setProperty('--bg-bottom', ev.theme_color || '#1e3a5f');
-      document.documentElement.style.setProperty('--accent', ev.accent_color || '#f5c542');
-      document.getElementById('galTitle').textContent = `${ev.title} — Gallery`;
-
-      if (ev.mosaic_target_url) {
-        document.getElementById('openMosaicBtn').style.display = 'inline-flex';
-      }
-      if (ev.show_branding === false) {
-        document.getElementById('brandFooter').style.display = 'none';
+      const palette = new Uint8Array(256 * 3);
+      for (let i = 0; i < buckets.length; i++) {
+        const b = buckets[i];
+        let r = 0, g = 0, bl = 0;
+        for (let j = 0; j < b.length; j++) { r += b[j][0]; g += b[j][1]; bl += b[j][2]; }
+        palette[i * 3] = Math.round(r / b.length);
+        palette[i * 3 + 1] = Math.round(g / b.length);
+        palette[i * 3 + 2] = Math.round(bl / b.length);
       }
 
-      let query = db
-        .from('wall_photos')
-        .select('*')
-        .eq('event_id', ev.id)
-        .order('created_at', { ascending: false });
-
-      if (ev.require_approval) {
-        query = query.eq('is_approved', true);
+      const colorCache = new Int16Array(32768).fill(-1);
+      const palCount = Math.max(1, buckets.length);
+      function nearestColor(r, g, b) {
+        const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+        const cached = colorCache[key];
+        if (cached !== -1) return cached;
+        let best = 0, bestDist = 1e9;
+        for (let i = 0; i < palCount; i++) {
+          const dr = r - palette[i * 3];
+          const dg = g - palette[i * 3 + 1];
+          const db = b - palette[i * 3 + 2];
+          const d = dr * dr * 2 + dg * dg * 4 + db * db;
+          if (d < bestDist) { bestDist = d; best = i; if (d === 0) break; }
+        }
+        colorCache[key] = best;
+        return best;
       }
 
-      const { data: photos } = await query;
-      const list = (photos || []).filter((p) => ev.require_approval ? p.is_approved === true : p.is_approved !== false);
+      const out = [];
+      const pushStr = (s) => { for (let i = 0; i < s.length; i++) out.push(s.charCodeAt(i)); };
+      const pushU16 = (v) => { out.push(v & 0xff, (v >> 8) & 0xff); };
 
-      document.getElementById('galSub').textContent = `${list.length} photo${list.length === 1 ? '' : 's'} shared by guests`;
+      pushStr('GIF89a');
+      pushU16(w); pushU16(h);
+      out.push(0xF7, 0x00, 0x00);
+      for (let i = 0; i < 768; i++) out.push(palette[i]);
 
-      const grid = document.getElementById('galleryGrid');
-      const empty = document.getElementById('emptyState');
+      out.push(0x21, 0xFF, 0x0B);
+      pushStr('NETSCAPE2.0');
+      out.push(0x03, 0x01, 0x00, 0x00, 0x00);
 
-      if (!list.length) {
-        grid.innerHTML = '';
-        empty.style.display = 'block';
-        return;
-      }
+      const delayCs = Math.max(2, Math.round(delayMs / 10));
+      const TABLE_SIZE = 5003;
+      const hashKeys = new Int32Array(TABLE_SIZE);
+      const hashVals = new Int16Array(TABLE_SIZE);
+      const indices = new Uint8Array(w * h);
 
-      empty.style.display = 'none';
-      grid.innerHTML = list.map((p, idx) => `
-        <div class="photo-card" data-idx="${idx}">
-          <img src="${p.image_url}" loading="lazy" alt="Guest photo" />
-          <div class="photo-meta">${esc(p.guest_name || 'Guest Moment')}</div>
-        </div>
-      `).join('');
+      for (const rgba of frameImages) {
+        for (let p = 0, i = 0; p < indices.length; p++, i += 4) {
+          indices[p] = nearestColor(rgba[i], rgba[i + 1], rgba[i + 2]);
+        }
 
-      grid.querySelectorAll('.photo-card').forEach((card) => {
-        card.onclick = () => {
-          activePhoto = list[parseInt(card.dataset.idx, 10)];
-          document.getElementById('lbImg').src = activePhoto.image_url;
-          document.getElementById('lbCaption').textContent = activePhoto.guest_name || ev.title;
-          document.getElementById('lightbox').classList.add('open');
+        out.push(0x21, 0xF9, 0x04, 0x04, delayCs & 0xff, (delayCs >> 8) & 0xff, 0x00, 0x00);
+        out.push(0x2C, 0x00, 0x00, 0x00, 0x00);
+        pushU16(w); pushU16(h);
+        out.push(0x00);
+
+        out.push(0x08);
+        const clearCode = 256, eoiCode = 257;
+        let codeSize = 9, nextCode = 258;
+        hashKeys.fill(-1);
+
+        let curAccum = 0, curBits = 0;
+        const subBlock = [];
+        const flushSubBlock = () => {
+          if (!subBlock.length) return;
+          out.push(subBlock.length);
+          for (let i = 0; i < subBlock.length; i++) out.push(subBlock[i]);
+          subBlock.length = 0;
         };
-      });
+        const writeBits = (code, bits) => {
+          curAccum |= (code << curBits);
+          curBits += bits;
+          while (curBits >= 8) {
+            subBlock.push(curAccum & 0xff);
+            curAccum >>>= 8;
+            curBits -= 8;
+            if (subBlock.length === 255) flushSubBlock();
+          }
+        };
+
+        writeBits(clearCode, codeSize);
+        let prefix = indices[0];
+
+        for (let i = 1; i < indices.length; i++) {
+          const k = indices[i];
+          const key = (prefix << 8) | k;
+          let slot = ((k << 4) ^ prefix) % TABLE_SIZE;
+          let found = -1;
+          while (hashKeys[slot] !== -1) {
+            if (hashKeys[slot] === key) { found = hashVals[slot]; break; }
+            slot = (slot + 1) % TABLE_SIZE;
+          }
+          if (found !== -1) {
+            prefix = found;
+          } else {
+            writeBits(prefix, codeSize);
+            if (nextCode < 4096) {
+              hashKeys[slot] = key;
+              hashVals[slot] = nextCode;
+              if (nextCode === (1 << codeSize) && codeSize < 12) codeSize++;
+              nextCode++;
+            } else {
+              writeBits(clearCode, codeSize);
+              hashKeys.fill(-1);
+              nextCode = 258;
+              codeSize = 9;
+            }
+            prefix = k;
+          }
+        }
+
+        writeBits(prefix, codeSize);
+        if (nextCode === (1 << codeSize) && codeSize < 12) codeSize++;
+        writeBits(eoiCode, codeSize);
+        if (curBits > 0) {
+          subBlock.push(curAccum & 0xff);
+          if (subBlock.length === 255) flushSubBlock();
+        }
+        flushSubBlock();
+        out.push(0x00);
+      }
+
+      out.push(0x3B);
+      return new Blob([new Uint8Array(out)], { type: 'image/gif' });
     }
 
-    document.getElementById('lbClose').onclick = () => document.getElementById('lightbox').classList.remove('open');
-    document.getElementById('refreshBtn').onclick = loadGallery;
-    document.getElementById('lbDownload').onclick = async () => {
-      if (!activePhoto) return;
-      logGalleryEvent('gallery_download');
-      try {
-        const res = await fetch(activePhoto.image_url);
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${slug}-gallery-${Date.now()}.${getExt(activePhoto.image_url)}`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 8000);
-      } catch {
-        window.open(activePhoto.image_url, '_blank');
-      }
-    };
+    // ================= APP ROUTER =================
+    const urlParams = new URLSearchParams(window.location.search);
+    const requestedSlug = (urlParams.get('event') || '').trim();
 
-    loadGallery();
+    document.getElementById('brandFooterLink').textContent = BRAND_NAME;
+    document.getElementById('brandFooterLink').href = BRAND_BOOKING_URL;
+    document.getElementById('bookCta').href = BRAND_BOOKING_URL;
+
+    if (!requestedSlug) {
+      document.title = BRAND_NAME;
+      document.getElementById('landingView').classList.remove('hidden');
+      document.getElementById('landingBrandTitle').textContent = BRAND_NAME;
+      document.getElementById('heroBookBtn').href = BRAND_BOOKING_URL;
+      document.querySelectorAll('.landing-book-link').forEach((el) => { el.href = BRAND_BOOKING_URL; });
+      if (typeof DEFAULT_EVENT_SLUG !== 'undefined' && DEFAULT_EVENT_SLUG) {
+        const demoBtn = document.getElementById('heroDemoBtn');
+        demoBtn.href = `?event=${encodeURIComponent(DEFAULT_EVENT_SLUG)}`;
+        demoBtn.classList.remove('hidden');
+      }
+      document.getElementById('joinEventForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = document.getElementById('joinSlugInput').value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+        if (code) window.location.search = `?event=${encodeURIComponent(code)}`;
+      });
+    } else {
+      document.getElementById('boothHeader').classList.remove('hidden');
+      bootPhotobooth(requestedSlug);
+    }
+
+    function bootPhotobooth(slug) {
+      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+      const canvas = document.getElementById('boothCanvas');
+      const canvasWrap = document.getElementById('canvasWrap');
+      const ctx = canvas.getContext('2d');
+      const shutterFlash = document.getElementById('shutterFlash');
+      const camOverlayTools = document.getElementById('camOverlayTools');
+      const toggleGuideBtn = document.getElementById('toggleGuideBtn');
+      const toggleSoundBtn = document.getElementById('toggleSoundBtn');
+
+      const videoEl = document.getElementById('liveVideo');
+      const photoInput = document.getElementById('photoInput');
+      const uploadLabel = document.getElementById('uploadLabel');
+      const sourceControls = document.getElementById('sourceControls');
+      const camControls = document.getElementById('camControls');
+      const adjustSliders = document.getElementById('adjustSliders');
+      const openCamBtn = document.getElementById('openCamBtn');
+      const flipCamBtn = document.getElementById('flipCamBtn');
+      const snapBtn = document.getElementById('snapBtn');
+      const closeCamBtn = document.getElementById('closeCamBtn');
+      const zoomSlider = document.getElementById('zoomSlider');
+      const rotateSlider = document.getElementById('rotateSlider');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const shareBtn = document.getElementById('shareBtn');
+      const wallPostBtn = document.getElementById('wallPostBtn');
+      const openWheelBtn = document.getElementById('openWheelBtn');
+      const videoBtn = document.getElementById('videoBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const clearPhotoBtn = document.getElementById('clearPhotoBtn');
+      const copyCaptionBtn = document.getElementById('copyCaptionBtn');
+      const statusMsg = document.getElementById('statusMsg');
+      const frameTabs = document.getElementById('frameTabs');
+      const saveModal = document.getElementById('saveModal');
+      const previewImg = document.getElementById('previewImg');
+      const modalDownloadBtn = document.getElementById('modalDownloadBtn');
+      const wallSendModal = document.getElementById('wallSendModal');
+      const wallModalSub = document.getElementById('wallModalSub');
+      const guestNameInput = document.getElementById('guestNameInput');
+      const brandFooter = document.getElementById('brandFooter');
+
+      // Lead & Wheel Modal Elements
+      const leadModal = document.getElementById('leadModal');
+      const leadNameInput = document.getElementById('leadNameInput');
+      const leadContactInput = document.getElementById('leadContactInput');
+      const leadCustomInput = document.getElementById('leadCustomInput');
+      const leadConsentCheck = document.getElementById('leadConsentCheck');
+      const leadErrorMsg = document.getElementById('leadErrorMsg');
+      const submitLeadBtn = document.getElementById('submitLeadBtn');
+
+      const wheelModal = document.getElementById('wheelModal');
+      const wheelCanvas = document.getElementById('wheelCanvas');
+      const wheelCtx = wheelCanvas.getContext('2d');
+      const spinNowBtn = document.getElementById('spinNowBtn');
+      const prizeTicketBox = document.getElementById('prizeTicketBox');
+      const prizeWinTitle = document.getElementById('prizeWinTitle');
+      const prizeCodePill = document.getElementById('prizeCodePill');
+      const prizeTicketNote = document.getElementById('prizeTicketNote');
+      const wheelGuestNameWrap = document.getElementById('wheelGuestNameWrap');
+      const wheelGuestNameInput = document.getElementById('wheelGuestNameInput');
+
+      const toggleStickersBtn = document.getElementById('toggleStickersBtn');
+      const stickerPanel = document.getElementById('stickerPanel');
+      const toggleAiBgBtn = document.getElementById('toggleAiBgBtn');
+      const aiBgPanel = document.getElementById('aiBgPanel');
+      const customStickersWrap = document.getElementById('customStickersWrap');
+      const customStickerTray = document.getElementById('customStickerTray');
+      const builtinStickerTray = document.getElementById('builtinStickerTray');
+      const selectedStickerBar = document.getElementById('selectedStickerBar');
+      const stickerSizeSlider = document.getElementById('stickerSizeSlider');
+      const stickerRotateSlider = document.getElementById('stickerRotateSlider');
+      const deleteStickerBtn = document.getElementById('deleteStickerBtn');
+      const doneStickerBtn = document.getElementById('doneStickerBtn');
+      const clearStickersBtn = document.getElementById('clearStickersBtn');
+      const openTextStickerBtn = document.getElementById('openTextStickerBtn');
+      const textStickerModal = document.getElementById('textStickerModal');
+      const textStickerInput = document.getElementById('textStickerInput');
+      const addTextStickerBtn = document.getElementById('addTextStickerBtn');
+      const cancelTextStickerBtn = document.getElementById('cancelTextStickerBtn');
+
+      document.getElementById('eventGalleryLink').href = `gallery.html?event=${encodeURIComponent(slug)}`;
+      document.getElementById('eventMosaicLink').href = `mosaic.html?event=${encodeURIComponent(slug)}`;
+
+      const BUILTIN_STICKERS = ['🎅', '🎄', '❄️', '🦌', '🎁', '⭐', '👑', '🕶️', '❤️', '✨', '🎉', '🥂', '🎀', '🔥'];
+
+      const STUDIO_LOOKS = {
+        none:      { filter: 'none', vignette: 0, tint: null },
+        glam:      { filter: 'brightness(1.07) contrast(1.06) saturate(1.16) sepia(0.08)', vignette: 0.24, tint: 'rgba(255, 226, 178, 0.06)' },
+        corporate: { filter: 'brightness(1.04) contrast(1.12) saturate(1.05)', vignette: 0.16, tint: null },
+        vintage:   { filter: 'sepia(0.32) contrast(1.08) brightness(1.03) saturate(0.88)', vignette: 0.30, tint: 'rgba(245, 197, 66, 0.06)' },
+        bw:        { filter: 'grayscale(100%) contrast(1.22) brightness(1.06)', vignette: 0.34, tint: null },
+        vivid:     { filter: 'contrast(1.14) saturate(1.26) brightness(1.04)', vignette: 0.14, tint: null }
+      };
+
+      const EFFECT_ICONS = {
+        none: '',
+        snow: '❄️ ',
+        sparkles: '✨ ',
+        confetti: '🎉 ',
+        ribbons: '🎀 '
+      };
+
+      const DEFAULT_WHEEL_PRIZES = [
+        '🎉 Grand Raffle Entry',
+        '🎁 Event Souvenir',
+        '📸 VIP Photo Print',
+        '🎟️ Bonus Raffle Ticket',
+        '🍬 Sweet Treat',
+        '✨ Try Again'
+      ];
+
+      let currentEvent = null;
+      let loadedFrames = [];
+      let activeFrameIndex = 0;
+      let renderLoopId = null;
+      let lastCaptured = null;
+      let backedUpThisShot = false;
+      let isRecordingVideo = false;
+
+      let boothMode = 'single';
+      let activeLookKey = 'none';
+      let animFrames = [];
+      let animStartTime = 0;
+      let multiShotLabel = '';
+      let isRecordingBurst = false;
+
+      let mediaStream = null;
+      let isCameraOn = false;
+      let facingMode = 'user';
+      let countdownNum = 0;
+      let isCountingDown = false;
+      let showFaceGuide = true;
+      let soundEnabled = true;
+
+      let rawUserImg = null;
+      let userImg = null;
+      let baseScale = 1, scale = 1, rotation = 0, posX = 0, posY = 0;
+
+      let placedStickers = [];
+      let selectedStickerId = null;
+      let chosenTextStyle = 'gold';
+
+      let segmenter = null;
+      let isAiBusy = false;
+
+      let isDraggingPhoto = false;
+      let draggingSticker = null;
+      let startX = 0, startY = 0;
+      let initialPinchDist = null;
+      let initialPinchVal = 1;
+
+      // Lead & Wheel State
+      let pendingLeadAction = null;
+      let wheelPrizes = DEFAULT_WHEEL_PRIZES.slice();
+      let wheelAngle = 0;
+      let isWheelSpinning = false;
+
+      // ================= ROI ANALYTICS LOGGER =================
+      function logAnalytics(eventType, extra = {}) {
+        if (!currentEvent) return;
+        const activeFrame = loadedFrames[activeFrameIndex];
+        db.from('event_analytics').insert({
+          event_id: String(currentEvent.id),
+          event_type: eventType,
+          mode: extra.mode || boothMode,
+          frame_name: extra.frame_name !== undefined ? extra.frame_name : (activeFrame?.name || ''),
+          look_key: extra.look_key !== undefined ? extra.look_key : activeLookKey
+        }).then(() => {}).catch(() => {});
+      }
+
+      // ================= LEAD CAPTURE & WHEEL STORAGE HELPERS =================
+      function getLeadSession() {
+        try {
+          const raw = sessionStorage.getItem(`vp_lead_${slug}`);
+          return raw ? JSON.parse(raw) : null;
+        } catch { return null; }
+      }
+
+      function saveLeadSession(obj) {
+        try { sessionStorage.setItem(`vp_lead_${slug}`, JSON.stringify(obj)); } catch {}
+      }
+
+      function getSavedWheelWin() {
+        try {
+          const raw = localStorage.getItem(`vp_wheel_${slug}`);
+          return raw ? JSON.parse(raw) : null;
+        } catch { return null; }
+      }
+
+      function saveWheelWin(obj) {
+        try { localStorage.setItem(`vp_wheel_${slug}`, JSON.stringify(obj)); } catch {}
+      }
+
+      function syncWheelButtonLabel() {
+        if (!currentEvent?.wheel_enabled) {
+          openWheelBtn.classList.add('hidden');
+          return;
+        }
+        openWheelBtn.classList.remove('hidden');
+        const won = getSavedWheelWin();
+        openWheelBtn.textContent = won
+          ? `🎟️ View My Prize (${won.prize})`
+          : '🎡 Spin-to-Win Event Prize!';
+      }
+
+      function requireLeadThen(actionFn) {
+        if (!currentEvent?.lead_capture_enabled || getLeadSession()) {
+          actionFn();
+          return;
+        }
+        pendingLeadAction = actionFn;
+        leadErrorMsg.textContent = '';
+        leadModal.classList.add('open');
+        setTimeout(() => leadNameInput.focus(), 80);
+      }
+
+      document.getElementById('cancelLeadBtn').addEventListener('click', () => {
+        pendingLeadAction = null;
+        leadModal.classList.remove('open');
+      });
+
+      submitLeadBtn.addEventListener('click', async () => {
+        const guestName = leadNameInput.value.trim();
+        const contactInfo = leadContactInput.value.trim();
+        const customField = leadCustomInput.value.trim();
+        const consent = leadConsentCheck.checked;
+
+        if (!guestName) { leadErrorMsg.textContent = 'Please enter your name.'; return; }
+        if (currentEvent?.lead_require_contact !== false && !contactInfo) {
+          leadErrorMsg.textContent = 'Please enter your mobile number or email.';
+          return;
+        }
+        if (!consent) { leadErrorMsg.textContent = 'Please check the consent box to continue.'; return; }
+
+        submitLeadBtn.disabled = true;
+        submitLeadBtn.textContent = 'Saving...';
+        leadErrorMsg.textContent = '';
+
+        const token = `tok-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        try {
+          const { error } = await db.from('event_leads').insert({
+            event_id: String(currentEvent.id),
+            client_token: token,
+            guest_name: guestName,
+            contact_info: contactInfo,
+            custom_field: customField,
+            consent_given: true
+          });
+          if (error) throw error;
+
+          saveLeadSession({ token, name: guestName });
+          if (!guestNameInput.value.trim()) guestNameInput.value = guestName;
+          logAnalytics('lead_submit');
+          leadModal.classList.remove('open');
+
+          const fn = pendingLeadAction;
+          pendingLeadAction = null;
+          if (fn) fn();
+
+          // Nudge guest to spin the wheel if enabled and not yet spun
+          if (currentEvent.wheel_enabled && !getSavedWheelWin()) {
+            showStatus('🎉 Details saved! Tap "🎡 Spin-to-Win Event Prize!" below to spin!');
+          }
+        } catch (err) {
+          leadErrorMsg.textContent = 'Could not save details: ' + (err.message || 'Try again.');
+        } finally {
+          submitLeadBtn.disabled = false;
+          submitLeadBtn.textContent = 'Continue & Save';
+        }
+      });
+
+      // ================= SPIN-TO-WIN CANVAS PRIZE WHEEL =================
+      const WHEEL_PALETTE = ['#f5c542', '#1d4ed8', '#ec4899', '#10b981', '#8b5cf6', '#f97316', '#0891b2', '#e11d48'];
+
+      function drawPrizeWheel(angleRad) {
+        const w = wheelCanvas.width, h = wheelCanvas.height;
+        const cx = w / 2, cy = h / 2, r = w / 2 - 14;
+        const count = Math.max(2, wheelPrizes.length);
+        const arc = (Math.PI * 2) / count;
+
+        wheelCtx.clearRect(0, 0, w, h);
+
+        // Outer metallic ring
+        wheelCtx.beginPath();
+        wheelCtx.arc(cx, cy, r + 10, 0, Math.PI * 2);
+        wheelCtx.fillStyle = '#0f172a';
+        wheelCtx.fill();
+        wheelCtx.lineWidth = 6;
+        wheelCtx.strokeStyle = currentEvent?.accent_color || '#f5c542';
+        wheelCtx.stroke();
+
+        for (let i = 0; i < count; i++) {
+          const start = angleRad + i * arc;
+          const end = start + arc;
+
+          wheelCtx.beginPath();
+          wheelCtx.moveTo(cx, cy);
+          wheelCtx.arc(cx, cy, r, start, end);
+          wheelCtx.closePath();
+          wheelCtx.fillStyle = WHEEL_PALETTE[i % WHEEL_PALETTE.length];
+          wheelCtx.fill();
+          wheelCtx.lineWidth = 3;
+          wheelCtx.strokeStyle = '#0f172a';
+          wheelCtx.stroke();
+
+          // Label inside slice
+          wheelCtx.save();
+          wheelCtx.translate(cx, cy);
+          wheelCtx.rotate(start + arc / 2);
+          wheelCtx.textAlign = 'right';
+          wheelCtx.textBaseline = 'middle';
+          wheelCtx.fillStyle = i % WHEEL_PALETTE.length === 0 ? '#0f172a' : '#ffffff';
+          const label = String(wheelPrizes[i] || '').slice(0, 22);
+          const fontSize = count > 8 ? 20 : 24;
+          wheelCtx.font = `800 ${fontSize}px system-ui, sans-serif`;
+          wheelCtx.fillText(label, r - 22, 0);
+          wheelCtx.restore();
+        }
+
+        // Center cap
+        wheelCtx.beginPath();
+        wheelCtx.arc(cx, cy, 42, 0, Math.PI * 2);
+        wheelCtx.fillStyle = '#0f172a';
+        wheelCtx.fill();
+        wheelCtx.lineWidth = 5;
+        wheelCtx.strokeStyle = '#f5c542';
+        wheelCtx.stroke();
+        wheelCtx.fillStyle = '#f5c542';
+        wheelCtx.font = '900 22px system-ui, sans-serif';
+        wheelCtx.textAlign = 'center';
+        wheelCtx.textBaseline = 'middle';
+        wheelCtx.fillText('SPIN', cx, cy + 1);
+      }
+
+      function generateClaimCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+        return `WIN-${code}`;
+      }
+
+      function showPrizeTicket(prize, code) {
+        const isTryAgain = /try again|better luck|no prize/i.test(prize);
+        prizeWinTitle.textContent = prize;
+        if (isTryAgain) {
+          prizeCodePill.style.display = 'none';
+          prizeTicketNote.textContent = 'Thank you for celebrating with us! Keep snapping & sharing memories!';
+        } else {
+          prizeCodePill.style.display = 'inline-block';
+          prizeCodePill.textContent = `CLAIM CODE: ${code}`;
+          prizeTicketNote.textContent = 'Take a screenshot and present this claim code to the event staff.';
+        }
+        prizeTicketBox.classList.remove('hidden');
+        spinNowBtn.disabled = true;
+        spinNowBtn.textContent = '✅ Already Spun';
+        wheelGuestNameWrap.classList.add('hidden');
+      }
+
+      function openWheelModal() {
+        if (!currentEvent?.wheel_enabled) return;
+        const won = getSavedWheelWin();
+        drawPrizeWheel(wheelAngle);
+        if (won) {
+          showPrizeTicket(won.prize, won.code);
+        } else {
+          prizeTicketBox.classList.add('hidden');
+          spinNowBtn.disabled = false;
+          spinNowBtn.textContent = '🎯 SPIN NOW!';
+          const hasLead = Boolean(getLeadSession());
+          wheelGuestNameWrap.classList.toggle('hidden', hasLead);
+        }
+        wheelModal.classList.add('open');
+      }
+
+      openWheelBtn.addEventListener('click', () => {
+        if (currentEvent?.lead_capture_enabled && !getLeadSession()) {
+          requireLeadThen(() => openWheelModal());
+        } else {
+          openWheelModal();
+        }
+      });
+
+      document.getElementById('closeWheelBtn').addEventListener('click', () => {
+        if (!isWheelSpinning) wheelModal.classList.remove('open');
+      });
+
+      spinNowBtn.addEventListener('click', () => {
+        if (isWheelSpinning || getSavedWheelWin()) return;
+        const leadSession = getLeadSession();
+        const manualName = wheelGuestNameInput.value.trim();
+        if (!leadSession && !manualName) {
+          wheelGuestNameInput.focus();
+          wheelGuestNameInput.style.borderColor = '#ef4444';
+          return;
+        }
+        wheelGuestNameInput.style.borderColor = '#475569';
+
+        getAudioCtx();
+        isWheelSpinning = true;
+        spinNowBtn.disabled = true;
+        spinNowBtn.textContent = 'Spinning...';
+
+        const count = Math.max(2, wheelPrizes.length);
+        const arc = (Math.PI * 2) / count;
+        const winIndex = Math.floor(Math.random() * count);
+
+        // Pointer sits at top (-PI/2). Solve final angle so winIndex lands under top pointer.
+        const targetSliceCenter = -Math.PI / 2 - (winIndex + 0.5) * arc;
+        const jitter = (Math.random() - 0.5) * arc * 0.65;
+        const extraSpins = (5 + Math.floor(Math.random() * 3)) * Math.PI * 2;
+        const startAngle = wheelAngle;
+        const normStart = startAngle % (Math.PI * 2);
+        const deltaToTarget = ((targetSliceCenter + jitter - normStart) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const totalDelta = extraSpins + deltaToTarget;
+        const duration = 4200;
+        const t0 = performance.now();
+        let lastSliceTick = -1;
+
+        function animateSpin(now) {
+          const p = Math.min(1, (now - t0) / duration);
+          const eased = 1 - Math.pow(1 - p, 4);
+          wheelAngle = startAngle + totalDelta * eased;
+          drawPrizeWheel(wheelAngle);
+
+          const curSlice = Math.floor((((-Math.PI / 2 - wheelAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)) / arc);
+          if (curSlice !== lastSliceTick) {
+            lastSliceTick = curSlice;
+            playBeep(600 + (curSlice % 4) * 90, 0.035, 0.07);
+          }
+
+          if (p < 1) {
+            requestAnimationFrame(animateSpin);
+          } else {
+            isWheelSpinning = false;
+            const prize = String(wheelPrizes[winIndex] || 'Event Prize');
+            const isTryAgain = /try again|better luck|no prize/i.test(prize);
+            const claimCode = isTryAgain ? '' : generateClaimCode();
+
+            playBeep(880, 0.12, 0.14);
+            setTimeout(() => playBeep(1175, 0.22, 0.15), 130);
+
+            saveWheelWin({ prize, code: claimCode });
+            syncWheelButtonLabel();
+            showPrizeTicket(prize, claimCode);
+            logAnalytics('wheel_spin', { frame_name: prize });
+
+            if (leadSession?.token) {
+              db.rpc('record_lead_prize', {
+                p_client_token: leadSession.token,
+                p_prize: prize,
+                p_claim_code: claimCode
+              }).then(() => {}).catch(() => {});
+            } else {
+              db.from('event_leads').insert({
+                event_id: String(currentEvent.id),
+                client_token: `whl-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                guest_name: manualName || 'Wheel Guest',
+                contact_info: '',
+                custom_field: 'Spin-to-Win Player',
+                consent_given: true,
+                prize_won: prize,
+                claim_code: claimCode
+              }).then(() => {}).catch(() => {});
+            }
+          }
+        }
+        requestAnimationFrame(animateSpin);
+      });
+
+      // ================= WEB AUDIO SHUTTER & COUNTDOWN SYNTH =================
+      let audioCtx = null;
+      function getAudioCtx() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch {
+          return null;
+        }
+      }
+
+      function playBeep(freq = 760, duration = 0.09, vol = 0.12) {
+        if (!soundEnabled) return;
+        const ac = getAudioCtx();
+        if (!ac) return;
+        try {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ac.currentTime);
+          gain.gain.setValueAtTime(vol, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start();
+          osc.stop(ac.currentTime + duration);
+        } catch {}
+      }
+
+      function playShutterClick() {
+        if (!soundEnabled) return;
+        const ac = getAudioCtx();
+        if (!ac) return;
+        try {
+          const bufferSize = Math.floor(ac.sampleRate * 0.075);
+          const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.22));
+          }
+          const src = ac.createBufferSource();
+          src.buffer = buffer;
+          const filter = ac.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 1800;
+          const gain = ac.createGain();
+          gain.gain.setValueAtTime(0.28, ac.currentTime);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ac.destination);
+          src.start();
+        } catch {}
+      }
+
+      function triggerShutterFlash() {
+        playShutterClick();
+        shutterFlash.classList.add('flash-on');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            shutterFlash.classList.remove('flash-on');
+          });
+        });
+      }
+
+      toggleGuideBtn.addEventListener('click', () => {
+        showFaceGuide = !showFaceGuide;
+        toggleGuideBtn.textContent = showFaceGuide ? '🎯 Face Guide: ON' : '🎯 Face Guide: OFF';
+        toggleGuideBtn.classList.toggle('active-pill', showFaceGuide);
+      });
+
+      toggleSoundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        toggleSoundBtn.textContent = soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+        toggleSoundBtn.classList.toggle('active-pill', soundEnabled);
+        if (soundEnabled) playBeep(880, 0.07, 0.08);
+      });
+
+      // ================= MULTI-EVENT PARTICLE POOLS =================
+      const snowflakes = Array.from({ length: 85 }, () => ({
+        nx: Math.random(), ny: Math.random(), r: Math.random() * 4.5 + 2,
+        speedY: Math.random() * 0.002 + 0.001, drift: (Math.random() - 0.5) * 0.001, alpha: Math.random() * 0.6 + 0.35
+      }));
+
+      const goldSparkles = Array.from({ length: 42 }, () => ({
+        nx: Math.random(), ny: Math.random(), size: Math.random() * 11 + 5,
+        speedY: -(Math.random() * 0.0012 + 0.0004),
+        phase: Math.random() * Math.PI * 2, speed: Math.random() * 0.07 + 0.03,
+        isBokeh: Math.random() < 0.35
+      }));
+
+      const CONFETTI_COLORS = ['#f5c542', '#ec4899', '#3b82f6', '#10b981', '#f97316', '#ffffff', '#a855f7'];
+      const confettiPieces = Array.from({ length: 75 }, () => ({
+        nx: Math.random(), ny: Math.random(),
+        w: Math.random() * 12 + 7, h: Math.random() * 7 + 4,
+        speedY: Math.random() * 0.0032 + 0.0016,
+        drift: (Math.random() - 0.5) * 0.0016,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.14,
+        color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)]
+      }));
+
+      const RIBBON_COLORS = ['rgba(225, 29, 72, 0.72)', 'rgba(244, 63, 94, 0.68)', 'rgba(245, 197, 66, 0.72)', 'rgba(255, 255, 255, 0.55)'];
+      const ribbonParticles = Array.from({ length: 34 }, () => ({
+        nx: Math.random(), ny: Math.random(),
+        size: Math.random() * 14 + 12,
+        speedY: -(Math.random() * 0.0016 + 0.0007),
+        phase: Math.random() * Math.PI * 2,
+        sway: Math.random() * 0.0012 + 0.0005,
+        rot: (Math.random() - 0.5) * 0.5,
+        color: RIBBON_COLORS[Math.floor(Math.random() * RIBBON_COLORS.length)]
+      }));
+
+      function showStatus(msg, allowManualSave = false) {
+        statusMsg.textContent = msg;
+        if (allowManualSave) {
+          const br = document.createElement('br');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = 'Not in Gallery? Tap here to long-press save';
+          btn.onclick = () => openManualSaveModal();
+          statusMsg.appendChild(br);
+          statusMsg.appendChild(btn);
+        }
+      }
+
+      function showLocked(title, reason) {
+        stopCamera();
+        document.getElementById('eventTitle').textContent = title;
+        document.getElementById('eventSubtitle').textContent = '';
+        document.getElementById('lockedTitle').textContent = title;
+        document.getElementById('lockedReason').textContent = reason;
+        document.getElementById('lockedView').classList.remove('hidden');
+        document.getElementById('boothMain').classList.add('hidden');
+      }
+
+      BUILTIN_STICKERS.forEach((emoji) => {
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'sticker-item'; btn.textContent = emoji;
+        btn.onclick = () => addEmojiSticker(emoji);
+        builtinStickerTray.appendChild(btn);
+      });
+
+      function getFrameEffect(frame) {
+        if (!frame) return 'none';
+        if (frame.effect_type && frame.effect_type !== 'none') return frame.effect_type;
+        return frame.is_animated ? 'snow' : 'none';
+      }
+
+      function getCurrentEffect() {
+        return usesEventOverlay() ? getFrameEffect(loadedFrames[activeFrameIndex]) : 'none';
+      }
+
+      function isAnimMode() { return boothMode === 'boomerang' || boothMode === 'gif3'; }
+      function usesEventOverlay() { return boothMode === 'single' || isAnimMode(); }
+      function hasCapture() { return isAnimMode() ? animFrames.length > 0 : Boolean(userImg); }
+
+      function getPlaybackSequence() {
+        const n = animFrames.length;
+        if (!n) return [];
+        if (boothMode === 'boomerang' && n > 1) {
+          const seq = [];
+          for (let i = 0; i < n; i++) seq.push(i);
+          for (let i = n - 2; i >= 1; i--) seq.push(i);
+          return seq;
+        }
+        return animFrames.map((_, i) => i);
+      }
+
+      function getCurrentAnimFrameIndex() {
+        const seq = getPlaybackSequence();
+        if (!seq.length) return 0;
+        const stepMs = boothMode === 'boomerang' ? 75 : 460;
+        const step = Math.floor((performance.now() - animStartTime) / stepMs) % seq.length;
+        return seq[step];
+      }
+
+      function setStudioLook(lookKey) {
+        activeLookKey = STUDIO_LOOKS[lookKey] ? lookKey : 'none';
+        document.querySelectorAll('#filterStrip .chip-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.look === activeLookKey);
+        });
+        lastCaptured = null;
+        if (!renderLoopId) draw();
+      }
+
+      document.querySelectorAll('#filterStrip .chip-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setStudioLook(btn.dataset.look));
+      });
+
+      function setBoothMode(mode) {
+        if (boothMode === mode) return;
+        stopCamera();
+        boothMode = mode;
+        document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+        photoInput.multiple = (mode !== 'single');
+        placedStickers = [];
+        selectSticker(null);
+
+        canvasWrap.classList.remove('story-mode', 'strip-mode');
+
+        if (mode === 'strip') {
+          frameTabs.classList.add('hidden');
+          canvasWrap.classList.add('strip-mode');
+          canvas.width = 600; canvas.height = 1800;
+          snapBtn.textContent = '🎞️ Snap 3 Shots';
+          showStatus('3-Shot Strip Mode! Snap 3 guided poses or pick 3 photos from your gallery.');
+        } else if (mode === 'collage') {
+          frameTabs.classList.add('hidden');
+          canvas.width = 1080; canvas.height = 1080;
+          snapBtn.textContent = '🖼️ Snap 4 Shots';
+          showStatus('4-Shot Collage Mode! Snap 4 guided poses or pick 4 photos from your gallery.');
+        } else if (mode === 'boomerang') {
+          if (loadedFrames.length > 1) frameTabs.classList.remove('hidden');
+          snapBtn.textContent = '🔁 Record Boomerang';
+          selectFrame(activeFrameIndex);
+          showStatus('Boomerang Mode! Open Live Camera and move during the 1.3s burst.');
+        } else if (mode === 'gif3') {
+          if (loadedFrames.length > 1) frameTabs.classList.remove('hidden');
+          snapBtn.textContent = '✨ Snap 3-Pose GIF';
+          selectFrame(activeFrameIndex);
+          showStatus('3-Frame GIF Mode! Snap 3 poses or pick 3 photos to animate.');
+        } else {
+          if (loadedFrames.length > 1) frameTabs.classList.remove('hidden');
+          snapBtn.textContent = '📸 Snap (3s)';
+          selectFrame(activeFrameIndex);
+        }
+
+        clearPhoto(true);
+        syncRenderLoop();
+      }
+
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setBoothMode(btn.dataset.mode));
+      });
+
+      // ================= AI BACKGROUND REMOVAL =================
+      function loadScriptOnce(src) {
+        return new Promise((resolve, reject) => {
+          if (document.querySelector(`script[src="${src}"]`)) return resolve();
+          const s = document.createElement('script');
+          s.src = src; s.crossOrigin = 'anonymous';
+          s.onload = resolve; s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+
+      async function ensureSegmenter() {
+        if (segmenter) return segmenter;
+        showStatus('Loading on-device AI model (first time takes ~3s)...');
+        await loadScriptOnce('https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js');
+        segmenter = new SelfieSegmentation({
+          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
+        });
+        segmenter.setOptions({ modelSelection: 1 });
+        return segmenter;
+      }
+
+      async function applyAiBackground(style) {
+        if (!rawUserImg || isAiBusy) return;
+        if (style === 'reset') {
+          userImg = rawUserImg; draw(); showStatus('Original background restored.'); return;
+        }
+        isAiBusy = true;
+        showStatus('🪄 AI is removing your background...');
+        try {
+          const seg = await ensureSegmenter();
+          const w = Math.min(rawUserImg.width || 1080, 1080);
+          const h = Math.round(w * ((rawUserImg.height || 1080) / (rawUserImg.width || 1080)));
+          const srcCanv = document.createElement('canvas');
+          srcCanv.width = w; srcCanv.height = h;
+          srcCanv.getContext('2d').drawImage(rawUserImg, 0, 0, w, h);
+
+          const result = await new Promise((resolve) => {
+            seg.onResults((res) => resolve(res));
+            seg.send({ image: srcCanv });
+          });
+
+          const out = document.createElement('canvas');
+          out.width = w; out.height = h;
+          const octx = out.getContext('2d');
+          octx.drawImage(result.segmentationMask, 0, 0, w, h);
+          octx.globalCompositeOperation = 'source-in';
+          octx.drawImage(result.image, 0, 0, w, h);
+          octx.globalCompositeOperation = 'destination-over';
+          if (style === 'blur') {
+            octx.filter = 'blur(18px) brightness(0.92)';
+            octx.drawImage(result.image, 0, 0, w, h);
+            octx.filter = 'none';
+          } else if (style === 'dark') {
+            const g = octx.createRadialGradient(w/2, h/2, w*0.1, w/2, h/2, w*0.8);
+            g.addColorStop(0, '#334155'); g.addColorStop(1, '#020617');
+            octx.fillStyle = g; octx.fillRect(0, 0, w, h);
+          } else if (style === 'gold') {
+            const g = octx.createLinearGradient(0, 0, w, h);
+            g.addColorStop(0, '#78350f'); g.addColorStop(0.5, '#f5c542'); g.addColorStop(1, '#451a03');
+            octx.fillStyle = g; octx.fillRect(0, 0, w, h);
+          } else {
+            const g = octx.createLinearGradient(0, 0, 0, h);
+            g.addColorStop(0, '#0f172a'); g.addColorStop(1, currentEvent?.theme_color || '#1e3a5f');
+            octx.fillStyle = g; octx.fillRect(0, 0, w, h);
+          }
+          octx.globalCompositeOperation = 'source-over';
+          userImg = out; lastCaptured = null; draw();
+          showStatus('✨ AI background applied!');
+        } catch {
+          showStatus('AI background removal unavailable on this device/browser.');
+        } finally {
+          isAiBusy = false;
+        }
+      }
+
+      toggleAiBgBtn.addEventListener('click', () => { aiBgPanel.classList.toggle('hidden'); stickerPanel.classList.add('hidden'); });
+      document.querySelectorAll('.ai-bg-opt').forEach((btn) => btn.addEventListener('click', () => applyAiBackground(btn.dataset.bg)));
+
+      // ================= LOAD EVENT & STICKERS =================
+      async function loadEventStickers(eventId) {
+        try {
+          const { data: stickers, error } = await db.from('event_stickers').select('*').eq('event_id', eventId).order('created_at', { ascending: true });
+          if (error || !stickers || !stickers.length) return;
+          customStickersWrap.classList.remove('hidden');
+          customStickerTray.innerHTML = '';
+          stickers.forEach((st) => {
+            const btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'sticker-item'; btn.title = st.name || 'Sticker';
+            const thumb = document.createElement('img');
+            thumb.src = st.image_url; thumb.alt = st.name || 'Sticker';
+            btn.appendChild(thumb);
+            btn.onclick = () => addImageSticker(st.image_url);
+            customStickerTray.appendChild(btn);
+          });
+        } catch {}
+      }
+
+      async function initEvent() {
+        const { data: ev, error } = await db.from('events').select('*, event_frames(*)').eq('slug', slug).single();
+        if (error || !ev) return showLocked('Event Not Found', 'Double-check your event QR code or link.');
+
+        document.documentElement.style.setProperty('--bg-bottom', ev.theme_color || '#1e3a5f');
+        document.documentElement.style.setProperty('--accent', ev.accent_color || '#f5c542');
+        document.title = ev.title;
+
+        const today = new Date().toISOString().slice(0, 10);
+        if (!ev.is_active) return showLocked(ev.title, 'This event photobooth is currently paused.');
+        if (ev.expires_at && ev.expires_at < today) return showLocked(ev.title, 'Thank you for celebrating with us! This event photobooth has ended.');
+        if (ev.max_downloads > 0 && ev.download_count >= ev.max_downloads) return showLocked(ev.title, 'This event has reached its maximum photo limit.');
+
+        currentEvent = ev;
+        document.getElementById('eventTitle').textContent = ev.title;
+        document.getElementById('eventSubtitle').textContent = ev.subtitle || '';
+        document.getElementById('boothMain').classList.remove('hidden');
+
+        if (ev.show_branding === false) brandFooter.classList.add('hidden');
+        if (ev.mosaic_target_url) document.getElementById('eventMosaicLink').classList.remove('hidden');
+
+        if (ev.default_look && STUDIO_LOOKS[ev.default_look]) {
+          setStudioLook(ev.default_look);
+        }
+
+        // Configure Lead Capture & Spin-to-Win Wheel
+        if (ev.lead_capture_enabled) {
+          document.getElementById('leadPromptText').textContent = ev.lead_prompt || 'Enter your details to unlock your HD photo & join the raffle!';
+          document.getElementById('leadContactLabel').textContent = ev.lead_require_contact !== false
+            ? 'Mobile Number or Email *'
+            : 'Mobile Number or Email (Optional)';
+          const customLabel = (ev.lead_custom_label || '').trim();
+          if (customLabel) {
+            document.getElementById('leadCustomLabel').textContent = customLabel;
+            document.getElementById('leadCustomWrap').classList.remove('hidden');
+          } else {
+            document.getElementById('leadCustomWrap').classList.add('hidden');
+          }
+          const existingLead = getLeadSession();
+          if (existingLead?.name) guestNameInput.value = existingLead.name;
+        }
+
+        if (Array.isArray(ev.wheel_prizes) && ev.wheel_prizes.length >= 2) {
+          wheelPrizes = ev.wheel_prizes.map((p) => String(p || '').trim()).filter(Boolean);
+        }
+        if (wheelPrizes.length < 2) wheelPrizes = DEFAULT_WHEEL_PRIZES.slice();
+        syncWheelButtonLabel();
+
+        if (ev.wall_enabled !== false) {
+          wallPostBtn.classList.remove('hidden');
+          wallModalSub.textContent = ev.require_approval
+            ? 'Add a shoutout (optional). Photos appear on the Live Wall / FB Live right after host approval:'
+            : 'Add your name or a short shoutout (optional):';
+        }
+
+        const frames = (ev.event_frames || []).sort((a, b) => (a.sort_order - b.sort_order) || (a.created_at || '').localeCompare(b.created_at || ''));
+        loadedFrames = frames.map((f) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.src = `${f.image_url}${f.image_url.includes('?') ? '&' : '?'}cors=1`;
+          img.onload = () => draw();
+          return { ...f, img };
+        });
+
+        if (loadedFrames.length > 1) {
+          frameTabs.classList.remove('hidden');
+          frameTabs.innerHTML = loadedFrames.map((f, i) => {
+            const eff = getFrameEffect(f);
+            const icon = EFFECT_ICONS[eff] || '';
+            return `
+              <button class="tab-btn ${i === 0 ? 'active' : ''}" data-idx="${i}" type="button">
+                ${icon}${f.name}${f.aspect_ratio === '9:16' ? ' (Story)' : ''}
+              </button>
+            `;
+          }).join('');
+          frameTabs.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => selectFrame(parseInt(btn.dataset.idx, 10)));
+          });
+        }
+
+        loadEventStickers(ev.id);
+        selectFrame(0);
+        logAnalytics('booth_open');
+      }
+
+      function isCurrentAnimated() { return getCurrentEffect() !== 'none'; }
+
+      function syncRenderLoop() {
+        const needsLoop = isCameraOn || isCurrentAnimated() || (isAnimMode() && animFrames.length > 0);
+        if (needsLoop && !renderLoopId) {
+          const tick = () => {
+            if (!isCameraOn && !isCurrentAnimated() && !(isAnimMode() && animFrames.length > 0)) {
+              renderLoopId = null; return;
+            }
+            draw(isRecordingVideo);
+            renderLoopId = requestAnimationFrame(tick);
+          };
+          renderLoopId = requestAnimationFrame(tick);
+        } else if (!needsLoop && renderLoopId) {
+          cancelAnimationFrame(renderLoopId); renderLoopId = null; draw();
+        } else {
+          draw();
+        }
+      }
+
+      function syncVideoBtnVisibility() {
+        const showVid = isCurrentAnimated() || (isAnimMode() && animFrames.length > 0);
+        videoBtn.classList.toggle('visible', showVid);
+        videoBtn.textContent = isAnimMode() ? '🎬 Save Looping Video (Story/Reel)' : '🎬 Save Animated Video (4 sec)';
+      }
+
+      function selectFrame(idx) {
+        activeFrameIndex = idx;
+        if (!usesEventOverlay()) return;
+        const frame = loadedFrames[idx];
+        const isStory = frame?.aspect_ratio === '9:16';
+        const targetH = isStory ? 1920 : 1080;
+        const changedRatio = canvas.height !== targetH;
+        canvas.width = 1080; canvas.height = targetH;
+        canvasWrap.classList.toggle('story-mode', isStory);
+        placedStickers.forEach((s) => {
+          s.x = Math.min(canvas.width - 60, Math.max(60, s.x));
+          s.y = Math.min(canvas.height - 60, Math.max(60, s.y));
+        });
+        frameTabs.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+        lastCaptured = null;
+        syncVideoBtnVisibility();
+        if (changedRatio && userImg && boothMode === 'single') resetTransform(0.78);
+        syncRenderLoop();
+      }
+
+      // ================= STICKER HELPERS =================
+      function getSelectedSticker() { return placedStickers.find((s) => s.id === selectedStickerId) || null; }
+      function selectSticker(id) {
+        selectedStickerId = id;
+        const s = getSelectedSticker();
+        if (s) {
+          selectedStickerBar.classList.remove('hidden');
+          stickerSizeSlider.min = s.type === 'text' ? 28 : 60;
+          stickerSizeSlider.max = s.type === 'text' ? 140 : 480;
+          stickerSizeSlider.value = s.size;
+          stickerRotateSlider.value = s.rotation;
+        } else {
+          selectedStickerBar.classList.add('hidden');
+        }
+        if (!renderLoopId) draw();
+      }
+
+      function addEmojiSticker(emoji) {
+        const s = { id: 'st-' + Date.now() + Math.random().toString(36).slice(2,5), type: 'emoji', content: emoji, x: canvas.width/2, y: canvas.height/2, size: boothMode === 'strip' ? 120 : 190, rotation: 0 };
+        placedStickers.push(s); lastCaptured = null; selectSticker(s.id);
+      }
+      function addImageSticker(url) {
+        const img = new Image(); img.crossOrigin = 'anonymous';
+        img.src = `${url}${url.includes('?') ? '&' : '?'}cors=1`;
+        const s = { id: 'st-' + Date.now() + Math.random().toString(36).slice(2,5), type: 'image', img, x: canvas.width/2, y: canvas.height/2, size: boothMode === 'strip' ? 160 : 260, rotation: 0 };
+        img.onload = () => draw();
+        placedStickers.push(s); lastCaptured = null; selectSticker(s.id);
+      }
+      function addTextSticker(text, style) {
+        const s = { id: 'st-' + Date.now() + Math.random().toString(36).slice(2,5), type: 'text', content: text, style, x: canvas.width/2, y: canvas.height*0.72, size: boothMode === 'strip' ? 42 : 62, rotation: 0 };
+        placedStickers.push(s); lastCaptured = null; selectSticker(s.id);
+      }
+
+      function getStickerBounds(s) {
+        if (s.type === 'emoji') return { hw: s.size * 0.56, hh: s.size * 0.56 };
+        if (s.type === 'image') {
+          const ratio = (s.img && s.img.naturalHeight) ? (s.img.naturalWidth / s.img.naturalHeight) : 1;
+          return { hw: s.size / 2, hh: (s.size / ratio) / 2 };
+        }
+        ctx.save(); ctx.font = `800 ${s.size}px system-ui, sans-serif`;
+        const tw = ctx.measureText(s.content).width; ctx.restore();
+        return { hw: tw / 2 + 30, hh: s.size * 0.78 };
+      }
+
+      function hitTestSticker(px, py) {
+        for (let i = placedStickers.length - 1; i >= 0; i--) {
+          const s = placedStickers[i];
+          const dx = px - s.x, dy = py - s.y, rad = (-s.rotation * Math.PI) / 180;
+          const lx = dx * Math.cos(rad) - dy * Math.sin(rad);
+          const ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+          const { hw, hh } = getStickerBounds(s);
+          if (Math.abs(lx) <= hw && Math.abs(ly) <= hh) return s;
+        }
+        return null;
+      }
+
+      function drawRoundedRect(c, x, y, w, h, r) {
+        const radius = Math.min(r, w/2, h/2);
+        c.beginPath(); c.moveTo(x+radius, y); c.lineTo(x+w-radius, y);
+        c.quadraticCurveTo(x+w, y, x+w, y+radius); c.lineTo(x+w, y+h-radius);
+        c.quadraticCurveTo(x+w, y+h, x+w-radius, y+h); c.lineTo(x+radius, y+h);
+        c.quadraticCurveTo(x, y+h, x, y+h-radius); c.lineTo(x, y+radius);
+        c.quadraticCurveTo(x, y, x+radius, y); c.closePath();
+      }
+
+      function drawStickers(hideSelection) {
+        for (const s of placedStickers) {
+          ctx.save(); ctx.translate(s.x, s.y); ctx.rotate((s.rotation * Math.PI) / 180);
+          if (s.type === 'emoji') {
+            ctx.font = `${s.size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s.content, 0, 0);
+          } else if (s.type === 'image' && s.img && s.img.complete && s.img.naturalWidth > 0) {
+            const w = s.size, h = w / (s.img.naturalWidth / s.img.naturalHeight);
+            ctx.drawImage(s.img, -w/2, -h/2, w, h);
+          } else if (s.type === 'text') {
+            ctx.font = `800 ${s.size}px system-ui, sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            const tw = ctx.measureText(s.content).width, boxW = tw + 56, boxH = s.size * 1.45;
+            if (s.style === 'gold') {
+              ctx.fillStyle = '#f5c542'; drawRoundedRect(ctx, -boxW/2, -boxH/2, boxW, boxH, boxH/2); ctx.fill();
+              ctx.fillStyle = '#0f172a'; ctx.fillText(s.content, 0, 2);
+            } else if (s.style === 'pink') {
+              ctx.fillStyle = '#ec4899'; drawRoundedRect(ctx, -boxW/2, -boxH/2, boxW, boxH, boxH/2); ctx.fill();
+              ctx.fillStyle = '#fff'; ctx.fillText(s.content, 0, 2);
+            } else if (s.style === 'dark') {
+              ctx.fillStyle = 'rgba(15,23,42,0.84)'; drawRoundedRect(ctx, -boxW/2, -boxH/2, boxW, boxH, 20); ctx.fill();
+              ctx.strokeStyle = '#f5c542'; ctx.lineWidth = 4; ctx.stroke();
+              ctx.fillStyle = '#fff'; ctx.fillText(s.content, 0, 2);
+            } else {
+              ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(8, s.size * 0.16);
+              ctx.strokeStyle = 'rgba(15,23,42,0.88)'; ctx.strokeText(s.content, 0, 0);
+              ctx.fillStyle = '#fff'; ctx.fillText(s.content, 0, 0);
+            }
+          }
+          if (!hideSelection && s.id === selectedStickerId) {
+            const { hw, hh } = getStickerBounds(s);
+            ctx.strokeStyle = '#f5c542'; ctx.lineWidth = 5; ctx.setLineDash([14, 10]);
+            ctx.strokeRect(-hw - 8, -hh - 8, (hw + 8)*2, (hh + 8)*2); ctx.setLineDash([]);
+          }
+          ctx.restore();
+        }
+      }
+
+      toggleStickersBtn.addEventListener('click', () => { stickerPanel.classList.toggle('hidden'); aiBgPanel.classList.add('hidden'); });
+      stickerSizeSlider.addEventListener('input', (e) => { const s = getSelectedSticker(); if (s) { s.size = parseFloat(e.target.value); lastCaptured = null; if (!renderLoopId) draw(); } });
+      stickerRotateSlider.addEventListener('input', (e) => { const s = getSelectedSticker(); if (s) { s.rotation = parseFloat(e.target.value); lastCaptured = null; if (!renderLoopId) draw(); } });
+      deleteStickerBtn.addEventListener('click', () => { placedStickers = placedStickers.filter((s) => s.id !== selectedStickerId); lastCaptured = null; selectSticker(null); });
+      doneStickerBtn.addEventListener('click', () => selectSticker(null));
+      clearStickersBtn.addEventListener('click', () => { placedStickers = []; lastCaptured = null; selectSticker(null); showStatus('All stickers cleared.'); });
+      openTextStickerBtn.addEventListener('click', () => { textStickerInput.value = ''; textStickerModal.classList.add('open'); setTimeout(() => textStickerInput.focus(), 100); });
+      cancelTextStickerBtn.addEventListener('click', () => textStickerModal.classList.remove('open'));
+      document.querySelectorAll('.style-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.style-pill').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active'); chosenTextStyle = btn.dataset.style;
+        });
+      });
+      addTextStickerBtn.addEventListener('click', () => {
+        const txt = textStickerInput.value.trim(); if (!txt) return;
+        textStickerModal.classList.remove('open'); addTextSticker(txt, chosenTextStyle);
+      });
+
+      // ================= RENDERING HELPERS =================
+      function drawCoverImage(targetCtx, img, x, y, w, h) {
+        const iw = img.width || img.videoWidth, ih = img.height || img.videoHeight;
+        if (!iw || !ih) return;
+        const ir = iw / ih, tr = w / h;
+        let sx = 0, sy = 0, sw = iw, sh = ih;
+        if (ir > tr) { sw = ih * tr; sx = (iw - sw) / 2; }
+        else { sh = iw / tr; sy = (ih - sh) / 2; }
+        targetCtx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+      }
+
+      function drawCoverVideo(targetCtx, video, targetW, targetH, mirror) {
+        const vw = video.videoWidth, vh = video.videoHeight;
+        if (!vw || !vh) return;
+        const vr = vw / vh, tr = targetW / targetH;
+        let sx = 0, sy = 0, sw = vw, sh = vh;
+        if (vr > tr) { sw = vh * tr; sx = (vw - sw) / 2; }
+        else { sh = vw / tr; sy = (vh - sh) / 2; }
+        targetCtx.save();
+        if (mirror) { targetCtx.translate(targetW, 0); targetCtx.scale(-1, 1); }
+        targetCtx.drawImage(video, sx, sy, sw, sh, 0, 0, targetW, targetH);
+        targetCtx.restore();
+      }
+
+      function drawCenteredTitleBlock(targetCtx, text, centerX, startY, maxWidth, startSize = 32, minSingleSize = 22) {
+        const clean = String(text || 'VIRTUAL PHOTOBOOTH').trim();
+        targetCtx.save();
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+
+        let size = startSize;
+        while (size >= minSingleSize) {
+          targetCtx.font = `800 ${size}px system-ui, -apple-system, sans-serif`;
+          if (targetCtx.measureText(clean).width <= maxWidth) {
+            targetCtx.fillText(clean, centerX, startY + 14);
+            targetCtx.restore();
+            return startY + 52;
+          }
+          size -= 1;
+        }
+
+        const words = clean.split(/\s+/);
+        let line1 = clean, line2 = '';
+        if (words.length > 1) {
+          let bestDiff = Infinity;
+          for (let i = 1; i < words.length; i++) {
+            const a = words.slice(0, i).join(' '), b = words.slice(i).join(' ');
+            const diff = Math.abs(a.length - b.length);
+            if (diff < bestDiff) { bestDiff = diff; line1 = a; line2 = b; }
+          }
+        }
+        let wrapSize = Math.min(28, startSize - 4);
+        while (wrapSize > 16) {
+          targetCtx.font = `800 ${wrapSize}px system-ui, -apple-system, sans-serif`;
+          if (targetCtx.measureText(line1).width <= maxWidth && targetCtx.measureText(line2).width <= maxWidth) break;
+          wrapSize -= 1;
+        }
+        targetCtx.font = `800 ${wrapSize}px system-ui, -apple-system, sans-serif`;
+        targetCtx.fillText(line1, centerX, startY);
+        if (line2) targetCtx.fillText(line2, centerX, startY + wrapSize + 6);
+        targetCtx.restore();
+        return startY + wrapSize + 44;
+      }
+
+      function drawCenteredFittedLine(targetCtx, text, centerX, y, maxWidth, startSize = 20, minSize = 13, weight = '600') {
+        let size = startSize;
+        const clean = String(text || '').trim();
+        targetCtx.save();
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        while (size > minSize) {
+          targetCtx.font = `${weight} ${size}px system-ui, -apple-system, sans-serif`;
+          if (targetCtx.measureText(clean).width <= maxWidth) break;
+          size -= 1;
+        }
+        targetCtx.font = `${weight} ${size}px system-ui, -apple-system, sans-serif`;
+        targetCtx.fillText(clean, centerX, y);
+        targetCtx.restore();
+      }
+
+      function buildPhotoStripCanvas(shots) {
+        const sc = document.createElement('canvas');
+        sc.width = 600; sc.height = 1800;
+        const sctx = sc.getContext('2d');
+        const theme = currentEvent?.theme_color || '#0f172a';
+        const accent = currentEvent?.accent_color || '#f5c542';
+        const showBrand = currentEvent?.show_branding !== false;
+
+        const bg = sctx.createLinearGradient(0, 0, 0, 1800);
+        bg.addColorStop(0, theme);
+        bg.addColorStop(1, '#090d16');
+        sctx.fillStyle = bg;
+        sctx.fillRect(0, 0, 600, 1800);
+
+        sctx.strokeStyle = accent;
+        sctx.lineWidth = 5;
+        sctx.strokeRect(12, 12, 576, 1776);
+
+        const pad = 32, boxW = 600 - pad * 2, boxH = 486, gap = 24;
+        shots.slice(0, 3).forEach((shot, i) => {
+          const y = 32 + i * (boxH + gap);
+          sctx.save();
+          sctx.shadowColor = 'rgba(0,0,0,0.45)';
+          sctx.shadowBlur = 16;
+          sctx.shadowOffsetY = 6;
+          sctx.fillStyle = '#ffffff';
+          sctx.fillRect(pad - 7, y - 7, boxW + 14, boxH + 14);
+          sctx.restore();
+          drawCoverImage(sctx, shot, pad, y, boxW, boxH);
+        });
+
+        sctx.fillStyle = accent;
+        const nextY = drawCenteredTitleBlock(sctx, currentEvent?.title || 'VIRTUAL PHOTOBOOTH', 300, 1618, 536, 32, 22);
+        sctx.fillStyle = '#e2e8f0';
+        const dateStr = new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+        drawCenteredFittedLine(sctx, dateStr, 300, Math.min(nextY, 1712), 536, 20, 14, '600');
+        if (showBrand) {
+          sctx.fillStyle = 'rgba(255,255,255,0.72)';
+          drawCenteredFittedLine(sctx, BRAND_NAME, 300, Math.min(nextY + 34, 1750), 536, 16, 12, '600');
+        }
+        return sc;
+      }
+
+      function buildCollageCanvas(shots) {
+        const cc = document.createElement('canvas');
+        cc.width = 1080; cc.height = 1080;
+        const cctx = cc.getContext('2d');
+        const theme = currentEvent?.theme_color || '#0f172a';
+        const accent = currentEvent?.accent_color || '#f5c542';
+        const showBrand = currentEvent?.show_branding !== false;
+
+        const bg = cctx.createLinearGradient(0, 0, 1080, 1080);
+        bg.addColorStop(0, theme);
+        bg.addColorStop(1, '#090d16');
+        cctx.fillStyle = bg;
+        cctx.fillRect(0, 0, 1080, 1080);
+
+        cctx.strokeStyle = accent;
+        cctx.lineWidth = 6;
+        cctx.strokeRect(14, 14, 1052, 1052);
+
+        const pad = 34, gap = 24, cellW = 494, cellH = 406;
+        const coords = [
+          [pad, pad],
+          [pad + cellW + gap, pad],
+          [pad, pad + cellH + gap],
+          [pad + cellW + gap, pad + cellH + gap]
+        ];
+        coords.forEach(([x, y], i) => {
+          cctx.save();
+          cctx.shadowColor = 'rgba(0,0,0,0.4)';
+          cctx.shadowBlur = 14;
+          cctx.shadowOffsetY = 5;
+          cctx.fillStyle = '#ffffff';
+          cctx.fillRect(x - 6, y - 6, cellW + 12, cellH + 12);
+          cctx.restore();
+          drawCoverImage(cctx, shots[i % shots.length], x, y, cellW, cellH);
+        });
+
+        cctx.fillStyle = accent;
+        const nextY = drawCenteredTitleBlock(cctx, currentEvent?.title || 'VIRTUAL PHOTOBOOTH', 540, 926, 980, 42, 26);
+        cctx.fillStyle = '#e2e8f0';
+        const dateStr = new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+        const footerLine = showBrand ? `${dateStr}  •  ${BRAND_NAME}` : dateStr;
+        drawCenteredFittedLine(cctx, footerLine, 540, Math.min(nextY + 12, 1034), 980, 22, 14, '600');
+        return cc;
+      }
+
+      function drawStudioVignette(look) {
+        if (!look) return;
+        const w = canvas.width, h = canvas.height;
+        if (look.tint) {
+          ctx.save();
+          ctx.fillStyle = look.tint;
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+        }
+        if (look.vignette > 0) {
+          ctx.save();
+          const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, Math.min(w, h) * 0.28, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+          grad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+          grad.addColorStop(1, `rgba(0, 0, 0, ${look.vignette})`);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+        }
+      }
+
+      function drawFaceSafeGuide() {
+        const w = canvas.width, h = canvas.height;
+        const cx = w * 0.5;
+        const headY = h > w ? h * 0.39 : h * 0.42;
+        const rx = w * 0.21;
+        const ry = w * 0.27;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(245, 197, 66, 0.72)';
+        ctx.lineWidth = Math.max(4, w * 0.005);
+        ctx.setLineDash([18, 14]);
+
+        ctx.beginPath();
+        ctx.ellipse(cx, headY, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(cx, headY + ry * 1.48, rx * 1.65, ry * 0.75, 0, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const label = 'ALIGN FACE INSIDE GUIDE';
+        ctx.font = `700 ${Math.round(w * 0.028)}px system-ui, sans-serif`;
+        const tw = ctx.measureText(label).width;
+        const pw = tw + 44, ph = Math.round(w * 0.058);
+        const py = Math.max(26, headY - ry - ph - 20);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        drawRoundedRect(ctx, cx - pw / 2, py, pw, ph, ph / 2);
+        ctx.fill();
+        ctx.fillStyle = '#f5c542';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, cx, py + ph / 2);
+        ctx.restore();
+      }
+
+      function drawActiveEffect(effectType) {
+        const w = canvas.width, h = canvas.height;
+        if (effectType === 'snow') {
+          for (const s of snowflakes) {
+            s.ny += s.speedY; s.nx += s.drift;
+            if (s.ny > 1.02) { s.ny = -0.02; s.nx = Math.random(); }
+            if (s.nx > 1.02) s.nx = -0.02; if (s.nx < -0.02) s.nx = 1.02;
+            ctx.beginPath(); ctx.arc(s.nx * w, s.ny * h, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255,255,255,${s.alpha})`; ctx.fill();
+          }
+          for (let i = 0; i < 20; i++) {
+            const sp = goldSparkles[i];
+            sp.phase += sp.speed; const glow = (Math.sin(sp.phase) + 1) / 2;
+            ctx.save(); ctx.translate(sp.nx * w, sp.ny * h);
+            ctx.fillStyle = `rgba(255,232,140,${glow * 0.85})`;
+            ctx.beginPath(); ctx.ellipse(0, 0, sp.size * glow, 1.8, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, 0, 1.8, sp.size * glow, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+          }
+        } else if (effectType === 'sparkles') {
+          for (const sp of goldSparkles) {
+            sp.ny += sp.speedY;
+            if (sp.ny < -0.04) { sp.ny = 1.04; sp.nx = Math.random(); }
+            sp.phase += sp.speed;
+            const glow = (Math.sin(sp.phase) + 1) / 2;
+            ctx.save();
+            ctx.translate(sp.nx * w, sp.ny * h);
+            if (sp.isBokeh) {
+              ctx.beginPath();
+              ctx.arc(0, 0, sp.size * (0.7 + glow * 0.6), 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(245, 197, 66, ${0.15 + glow * 0.35})`;
+              ctx.fill();
+            } else {
+              ctx.fillStyle = `rgba(255, 240, 168, ${0.25 + glow * 0.75})`;
+              ctx.beginPath();
+              ctx.ellipse(0, 0, sp.size * (0.5 + glow), 2.2, 0, 0, Math.PI * 2);
+              ctx.ellipse(0, 0, 2.2, sp.size * (0.5 + glow), 0, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        } else if (effectType === 'confetti') {
+          for (const c of confettiPieces) {
+            c.ny += c.speedY; c.nx += c.drift; c.rot += c.rotSpeed;
+            if (c.ny > 1.04) { c.ny = -0.04; c.nx = Math.random(); }
+            if (c.nx > 1.04) c.nx = -0.04; if (c.nx < -0.04) c.nx = 1.04;
+            ctx.save();
+            ctx.translate(c.nx * w, c.ny * h);
+            ctx.rotate(c.rot);
+            ctx.fillStyle = c.color;
+            ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h * Math.max(0.35, Math.abs(Math.cos(c.rot))));
+            ctx.restore();
+          }
+        } else if (effectType === 'ribbons') {
+          for (const rb of ribbonParticles) {
+            rb.ny += rb.speedY;
+            rb.phase += 0.04;
+            rb.nx += Math.sin(rb.phase) * rb.sway;
+            if (rb.ny < -0.05) { rb.ny = 1.05; rb.nx = Math.random(); }
+            ctx.save();
+            ctx.translate(rb.nx * w, rb.ny * h);
+            ctx.rotate(rb.rot + Math.sin(rb.phase) * 0.18);
+            ctx.strokeStyle = rb.color;
+            ctx.lineWidth = Math.max(3.5, rb.size * 0.22);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            const s = rb.size;
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.45, s * 0.65);
+            ctx.quadraticCurveTo(s * 0.65, -s * 0.25, 0, -s * 0.65);
+            ctx.quadraticCurveTo(-s * 0.65, -s * 0.25, s * 0.45, s * 0.65);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      function draw(hideSelection = false, forcedAnimIdx = null) {
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const look = STUDIO_LOOKS[activeLookKey] || STUDIO_LOOKS.none;
+
+        ctx.save();
+        ctx.filter = look.filter || 'none';
+        if (isCameraOn && videoEl.readyState >= 2) {
+          drawCoverVideo(ctx, videoEl, canvas.width, canvas.height, facingMode === 'user');
+        } else if (isAnimMode() && animFrames.length > 0) {
+          const idx = forcedAnimIdx !== null ? forcedAnimIdx : getCurrentAnimFrameIndex();
+          drawCoverImage(ctx, animFrames[idx], 0, 0, canvas.width, canvas.height);
+        } else if (userImg) {
+          if (boothMode === 'strip' || boothMode === 'collage') {
+            ctx.drawImage(userImg, 0, 0, canvas.width, canvas.height);
+          } else {
+            ctx.translate(canvas.width / 2 + posX, canvas.height / 2 + posY);
+            ctx.rotate((rotation * Math.PI) / 180);
+            const w = userImg.width * scale, h = userImg.height * scale;
+            ctx.drawImage(userImg, -w / 2, -h / 2, w, h);
+          }
+        } else {
+          ctx.filter = 'none';
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = boothMode === 'strip' ? 'bold 28px system-ui' : 'bold 36px system-ui';
+          ctx.textAlign = 'center';
+          const prompts = {
+            single: 'Tap "Live Camera" or "From Gallery"',
+            strip: 'Snap 3 Shots or Pick 3 Photos',
+            collage: 'Snap 4 Shots or Pick 4 Photos',
+            boomerang: 'Open Camera to Record Boomerang',
+            gif3: 'Snap 3 Poses or Pick 3 Photos'
+          };
+          ctx.fillText(prompts[boothMode] || prompts.single, canvas.width / 2, canvas.height / 2);
+        }
+        ctx.restore();
+
+        if ((isCameraOn || hasCapture()) && usesEventOverlay()) {
+          drawStudioVignette(look);
+        }
+
+        if (usesEventOverlay()) {
+          const active = loadedFrames[activeFrameIndex];
+          if (active && active.img.complete && active.img.naturalWidth > 0) {
+            ctx.drawImage(active.img, 0, 0, canvas.width, canvas.height);
+          }
+        }
+
+        if (!isCameraOn && placedStickers.length) drawStickers(hideSelection);
+
+        const activeEff = getCurrentEffect();
+        if (activeEff !== 'none') drawActiveEffect(activeEff);
+
+        if (isCameraOn && showFaceGuide && !hideSelection && !isCountingDown && !isRecordingBurst) {
+          drawFaceSafeGuide();
+        }
+
+        if (isRecordingBurst && !hideSelection) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.92)';
+          drawRoundedRect(ctx, canvas.width / 2 - 150, 36, 300, 68, 34);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 32px system-ui';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('● RECORDING...', canvas.width / 2, 71);
+          ctx.restore();
+        }
+
+        if (countdownNum > 0 && !hideSelection) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(0,0,0,0.38)';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = '#fff';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          if (multiShotLabel) {
+            const labelSize = boothMode === 'strip' ? 28 : 40;
+            ctx.font = `800 ${labelSize}px system-ui`;
+            ctx.fillStyle = currentEvent?.accent_color || '#f5c542';
+            ctx.fillText(multiShotLabel, canvas.width / 2, canvas.height / 2 - 165);
+          }
+          ctx.fillStyle = '#fff';
+          ctx.font = boothMode === 'strip' ? '900 170px system-ui' : '900 220px system-ui';
+          ctx.fillText(String(countdownNum), canvas.width / 2, canvas.height / 2);
+          ctx.restore();
+        }
+      }
+
+      // ================= LIVE CAMERA (ALL 5 MODES) =================
+      async function startCamera(mode) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showStatus('Live camera blocked in this browser. Tap "From Gallery" or open in Safari/Chrome.');
+          return;
+        }
+        if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+        facingMode = mode || facingMode;
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: facingMode }, width: { ideal: 1080 }, height: { ideal: 1920 } },
+            audio: false
+          });
+          videoEl.srcObject = mediaStream; await videoEl.play();
+          isCameraOn = true; selectSticker(null);
+          sourceControls.classList.add('hidden');
+          camControls.classList.remove('hidden');
+          camOverlayTools.classList.remove('hidden');
+          adjustSliders.classList.add('hidden');
+          stickerPanel.classList.add('hidden');
+          aiBgPanel.classList.add('hidden');
+          flipCamBtn.textContent = facingMode === 'user' ? '🔄 Back Cam' : '🔄 Front Cam';
+          showStatus(boothMode === 'boomerang' ? 'Ready! Move around when recording starts.' : 'Align inside the guide & tap Snap!');
+          syncRenderLoop();
+        } catch {
+          showStatus('Camera permission denied or unavailable. Use "From Gallery" instead.');
+        }
+      }
+
+      function stopCamera() {
+        if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+        isCameraOn = false; countdownNum = 0; multiShotLabel = ''; isCountingDown = false; isRecordingBurst = false;
+        camControls.classList.add('hidden');
+        camOverlayTools.classList.add('hidden');
+        sourceControls.classList.remove('hidden');
+        adjustSliders.classList.toggle('hidden', boothMode !== 'single');
+        syncRenderLoop();
+      }
+
+      function grabCurrentVideoFrame(w, h) {
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        drawCoverVideo(c.getContext('2d'), videoEl, w, h, facingMode === 'user');
+        return c;
+      }
+
+      function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+      function runCountdown(seconds, label = '') {
+        return new Promise((resolve) => {
+          multiShotLabel = label;
+          countdownNum = seconds;
+          playBeep(720, 0.08, 0.11);
+          const timer = setInterval(() => {
+            countdownNum -= 1;
+            if (countdownNum > 0) {
+              playBeep(countdownNum === 1 ? 980 : 720, 0.08, 0.12);
+            } else {
+              clearInterval(timer);
+              multiShotLabel = '';
+              resolve();
+            }
+          }, 1000);
+        });
+      }
+
+      snapBtn.addEventListener('click', async () => {
+        if (!isCameraOn || isCountingDown) return;
+        getAudioCtx();
+        isCountingDown = true; snapBtn.disabled = true;
+
+        if (boothMode === 'strip') {
+          const prompts = ['POSE 1/3 • CLASSIC SMILE!', 'POSE 2/3 • FUN / PEACE!', 'POSE 3/3 • BEST FINALE!'];
+          const shots = [];
+          for (let i = 0; i < 3; i++) {
+            if (!isCameraOn) break;
+            await runCountdown(i === 0 ? 3 : 2, prompts[i]);
+            if (!isCameraOn) break;
+            shots.push(grabCurrentVideoFrame(600, 540));
+            triggerShutterFlash();
+            if (i < 2) await sleep(420);
+          }
+          if (shots.length === 3) {
+            rawUserImg = buildPhotoStripCanvas(shots); userImg = rawUserImg;
+            lastCaptured = null; backedUpThisShot = false;
+            stopCamera(); setPhotoLoadedUI(true); draw();
+            logAnalytics('photo_capture');
+            showStatus('🎞️ 3-Shot Strip ready! Try Studio Looks, stickers, or Save to Gallery.');
+          }
+        } else if (boothMode === 'collage') {
+          const prompts = ['POSE 1/4 • BIG SMILE!', 'POSE 2/4 • STRIKE A POSE!', 'POSE 3/4 • FUNNY / WINK!', 'POSE 4/4 • GRAND FINALE!'];
+          const shots = [];
+          for (let i = 0; i < 4; i++) {
+            if (!isCameraOn) break;
+            await runCountdown(i === 0 ? 3 : 2, prompts[i]);
+            if (!isCameraOn) break;
+            shots.push(grabCurrentVideoFrame(560, 480));
+            triggerShutterFlash();
+            if (i < 3) await sleep(420);
+          }
+          if (shots.length === 4) {
+            rawUserImg = buildCollageCanvas(shots); userImg = rawUserImg;
+            lastCaptured = null; backedUpThisShot = false;
+            stopCamera(); setPhotoLoadedUI(true); draw();
+            logAnalytics('photo_capture');
+            showStatus('🖼️ 4-Shot Collage ready! Add Studio Looks or stickers, then save.');
+          }
+        } else if (boothMode === 'boomerang') {
+          await runCountdown(3, 'GET READY TO MOVE!');
+          if (isCameraOn) {
+            playBeep(1120, 0.14, 0.14);
+            isRecordingBurst = true;
+            const frames = [];
+            const capW = canvas.height > canvas.width ? 450 : 540;
+            const capH = Math.round(capW * (canvas.height / canvas.width));
+            for (let i = 0; i < 15; i++) {
+              if (!isCameraOn) break;
+              frames.push(grabCurrentVideoFrame(capW, capH));
+              await sleep(85);
+            }
+            isRecordingBurst = false;
+            if (frames.length >= 4) {
+              triggerShutterFlash();
+              animFrames = frames; animStartTime = performance.now();
+              lastCaptured = null; backedUpThisShot = false;
+              stopCamera(); setPhotoLoadedUI(true); syncRenderLoop();
+              logAnalytics('photo_capture');
+              showStatus('🔁 Boomerang ready! Add Studio Looks/stickers, then Save Animated GIF or Video.');
+            }
+          }
+        } else if (boothMode === 'gif3') {
+          const frames = [];
+          const capW = canvas.height > canvas.width ? 450 : 540;
+          const capH = Math.round(capW * (canvas.height / canvas.width));
+          for (let i = 1; i <= 3; i++) {
+            if (!isCameraOn) break;
+            await runCountdown(i === 1 ? 3 : 2, `GIF POSE ${i} OF 3`);
+            if (!isCameraOn) break;
+            frames.push(grabCurrentVideoFrame(capW, capH));
+            triggerShutterFlash();
+            if (i < 3) await sleep(380);
+          }
+          if (frames.length === 3) {
+            animFrames = frames; animStartTime = performance.now();
+            lastCaptured = null; backedUpThisShot = false;
+            stopCamera(); setPhotoLoadedUI(true); syncRenderLoop();
+            logAnalytics('photo_capture');
+            showStatus('✨ 3-Frame GIF ready! Save as Animated GIF or Looping Video.');
+          }
+        } else {
+          await runCountdown(3, 'SMILE!');
+          if (isCameraOn) {
+            rawUserImg = grabCurrentVideoFrame(canvas.width, canvas.height); userImg = rawUserImg;
+            triggerShutterFlash();
+            lastCaptured = null; backedUpThisShot = false;
+            stopCamera(); setPhotoLoadedUI(true); resetTransform(1.0);
+            logAnalytics('photo_capture');
+            showStatus('Nice shot! Try Studio Looks, AI Remove BG, or stickers!');
+          }
+        }
+
+        snapBtn.disabled = false; isCountingDown = false;
+      });
+
+      openCamBtn.addEventListener('click', () => startCamera('user'));
+      flipCamBtn.addEventListener('click', () => { if (!isCountingDown) startCamera(facingMode === 'user' ? 'environment' : 'user'); });
+      closeCamBtn.addEventListener('click', stopCamera);
+
+      // ================= PHOTO STATE & GALLERY UPLOAD =================
+      function setPhotoLoadedUI(ready) {
+        const camLabels = {
+          single: ready ? '📷 Retake Photo' : '📷 Live Camera',
+          strip: ready ? '🎞️ Retake Strip' : '📷 Live Camera',
+          collage: ready ? '🖼️ Retake Collage' : '📷 Live Camera',
+          boomerang: ready ? '🔁 Redo Boomerang' : '📷 Record Boomerang',
+          gif3: ready ? '✨ Redo 3-Frame GIF' : '📷 Snap 3-Frame GIF'
+        };
+        const upLabels = {
+          single: ready ? '🔄 Change Photo' : '🖼️ From Gallery',
+          strip: ready ? '🔄 Pick 3 New' : '🖼️ Pick 3 Photos',
+          collage: ready ? '🔄 Pick 4 New' : '🖼️ Pick 4 Photos',
+          boomerang: ready ? '🔄 Pick New Photos' : '🖼️ From Gallery',
+          gif3: ready ? '🔄 Pick 3 New' : '🖼️ Pick 3 Photos'
+        };
+        openCamBtn.textContent = camLabels[boothMode];
+        uploadLabel.textContent = upLabels[boothMode];
+        downloadBtn.textContent = isAnimMode() ? '🎞️ Save Animated GIF' : 'Save to Gallery';
+
+        const singleReady = ready && boothMode === 'single';
+        zoomSlider.disabled = rotateSlider.disabled = !singleReady;
+        adjustSliders.classList.toggle('hidden', boothMode !== 'single');
+        toggleStickersBtn.disabled = !ready;
+        toggleAiBgBtn.disabled = !singleReady;
+        downloadBtn.disabled = shareBtn.disabled = wallPostBtn.disabled = videoBtn.disabled = clearPhotoBtn.disabled = !ready;
+        resetBtn.disabled = !singleReady;
+        syncVideoBtnVisibility();
+        if (!ready) { stickerPanel.classList.add('hidden'); aiBgPanel.classList.add('hidden'); }
+      }
+
+      function clearPhoto(silent = false) {
+        stopCamera();
+        rawUserImg = null; userImg = null; animFrames = [];
+        lastCaptured = null; backedUpThisShot = false;
+        placedStickers = []; selectSticker(null); photoInput.value = '';
+        baseScale = 1; scale = 1; rotation = 0; posX = 0; posY = 0;
+        zoomSlider.value = 1; rotateSlider.value = 0;
+        setPhotoLoadedUI(false);
+        syncRenderLoop();
+        if (!silent) showStatus('Cleared.');
+      }
+
+      function resetTransform(fitMultiplier = 0.78) {
+        if (!userImg || boothMode !== 'single') return;
+        baseScale = Math.max(canvas.width / userImg.width, canvas.height / userImg.height) * fitMultiplier;
+        scale = baseScale; rotation = 0; posX = 0; posY = 0;
+        zoomSlider.min = (baseScale * 0.4).toFixed(2);
+        zoomSlider.max = (baseScale * 3).toFixed(2);
+        zoomSlider.value = scale.toFixed(2);
+        rotateSlider.value = 0;
+        draw();
+      }
+
+      function readFileAsImage(file) {
+        return new Promise((resolve) => {
+          const r = new FileReader();
+          r.onload = (ev) => { const img = new Image(); img.onload = () => resolve(img); img.src = ev.target.result; };
+          r.readAsDataURL(file);
+        });
+      }
+
+      photoInput.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        stopCamera();
+
+        if (boothMode === 'strip') {
+          const imgs = await Promise.all(files.slice(0, 3).map(readFileAsImage));
+          while (imgs.length < 3) imgs.push(imgs[imgs.length - 1]);
+          rawUserImg = buildPhotoStripCanvas(imgs); userImg = rawUserImg;
+          lastCaptured = null; backedUpThisShot = false;
+          setPhotoLoadedUI(true); draw();
+          logAnalytics('photo_capture');
+          showStatus('🎞️ 3-Shot Strip built! Add Studio Looks or stickers, then save.');
+        } else if (boothMode === 'collage') {
+          const imgs = await Promise.all(files.slice(0, 4).map(readFileAsImage));
+          while (imgs.length < 4) imgs.push(imgs[imgs.length % imgs.length]);
+          rawUserImg = buildCollageCanvas(imgs); userImg = rawUserImg;
+          lastCaptured = null; backedUpThisShot = false;
+          setPhotoLoadedUI(true); draw();
+          logAnalytics('photo_capture');
+          showStatus('🖼️ 4-Shot Collage built! Add Studio Looks or stickers, then save.');
+        } else if (isAnimMode()) {
+          const maxPick = boothMode === 'boomerang' ? 8 : 4;
+          const imgs = await Promise.all(files.slice(0, maxPick).map(readFileAsImage));
+          if (imgs.length < 2) {
+            showStatus('Select at least 2 photos (or use Live Camera) to animate!');
+            photoInput.value = ''; return;
+          }
+          animFrames = imgs; animStartTime = performance.now();
+          lastCaptured = null; backedUpThisShot = false;
+          setPhotoLoadedUI(true); syncRenderLoop();
+          logAnalytics('photo_capture');
+          showStatus(boothMode === 'boomerang' ? '🔁 Boomerang ready! Save as Animated GIF or Video.' : '✨ Animated GIF ready! Save as GIF or Looping Video.');
+        } else {
+          const img = await readFileAsImage(files[0]);
+          rawUserImg = img; userImg = img;
+          lastCaptured = null; backedUpThisShot = false;
+          setPhotoLoadedUI(true); resetTransform(0.78);
+          logAnalytics('photo_capture');
+          showStatus('Drag/pinch to fit, or try Studio Looks, AI Remove BG & Stickers!');
+        }
+        photoInput.value = '';
+      });
+
+      zoomSlider.addEventListener('input', (e) => { scale = parseFloat(e.target.value); if (!renderLoopId) draw(); });
+      rotateSlider.addEventListener('input', (e) => { rotation = parseFloat(e.target.value); if (!renderLoopId) draw(); });
+      resetBtn.addEventListener('click', () => resetTransform(0.78));
+      clearPhotoBtn.addEventListener('click', () => clearPhoto(false));
+
+      copyCaptionBtn.addEventListener('click', async () => {
+        const text = currentEvent?.caption || currentEvent?.title || '';
+        try { await navigator.clipboard.writeText(text); showStatus('Hashtags copied!'); }
+        catch { showStatus('Copy failed — type hashtags manually.'); }
+      });
+
+      // ================= DRAG & PINCH =================
+      function getPt(cx, cy) {
+        const r = canvas.getBoundingClientRect();
+        return { x: (cx - r.left) * (canvas.width / r.width), y: (cy - r.top) * (canvas.height / r.height) };
+      }
+      function getDist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+
+      function beginSinglePointer(cx, cy) {
+        if (isCameraOn) return;
+        const p = getPt(cx, cy);
+        const hit = hitTestSticker(p.x, p.y);
+        if (hit) {
+          placedStickers = placedStickers.filter((s) => s.id !== hit.id);
+          placedStickers.push(hit); selectSticker(hit.id);
+          draggingSticker = hit; isDraggingPhoto = false;
+          startX = p.x - hit.x; startY = p.y - hit.y;
+          return;
+        }
+        if (selectedStickerId) selectSticker(null);
+        if (userImg && boothMode === 'single') {
+          isDraggingPhoto = true; draggingSticker = null;
+          startX = p.x - posX; startY = p.y - posY;
+        }
+      }
+      function moveSinglePointer(cx, cy) {
+        const p = getPt(cx, cy);
+        if (draggingSticker) { draggingSticker.x = p.x - startX; draggingSticker.y = p.y - startY; lastCaptured = null; if (!renderLoopId) draw(); }
+        else if (isDraggingPhoto) { posX = p.x - startX; posY = p.y - startY; if (!renderLoopId) draw(); }
+      }
+
+      canvas.addEventListener('mousedown', (e) => beginSinglePointer(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => { if (draggingSticker || isDraggingPhoto) moveSinglePointer(e.clientX, e.clientY); });
+      window.addEventListener('mouseup', () => { draggingSticker = null; isDraggingPhoto = false; });
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (isCameraOn) return;
+        if (e.touches.length === 1) beginSinglePointer(e.touches[0].clientX, e.touches[0].clientY);
+        else if (e.touches.length === 2) {
+          draggingSticker = null; isDraggingPhoto = false;
+          initialPinchDist = getDist(e.touches);
+          const sel = getSelectedSticker();
+          initialPinchVal = sel ? sel.size : scale;
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (isCameraOn || (!draggingSticker && !isDraggingPhoto && !initialPinchDist)) return;
+        e.preventDefault();
+        if (e.touches.length === 1) moveSinglePointer(e.touches[0].clientX, e.touches[0].clientY);
+        else if (e.touches.length === 2 && initialPinchDist) {
+          const factor = getDist(e.touches) / initialPinchDist;
+          const sel = getSelectedSticker();
+          if (sel) {
+            sel.size = Math.min(parseFloat(stickerSizeSlider.max), Math.max(parseFloat(stickerSizeSlider.min), initialPinchVal * factor));
+            stickerSizeSlider.value = sel.size.toFixed(0); lastCaptured = null;
+          } else if (userImg && boothMode === 'single') {
+            scale = Math.min(parseFloat(zoomSlider.max), Math.max(parseFloat(zoomSlider.min), initialPinchVal * factor));
+            zoomSlider.value = scale.toFixed(2);
+          }
+          if (!renderLoopId) draw();
+        }
+      }, { passive: false });
+      canvas.addEventListener('touchend', () => { draggingSticker = null; isDraggingPhoto = false; initialPinchDist = null; });
+
+      // ================= EXPORT (JPEG + ANIMATED GIF + LOOPING VIDEO) =================
+      function captureJpegSync() {
+        try {
+          draw(true);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
+          if (!renderLoopId) draw(false);
+          const byteStr = atob(dataUrl.split(',')[1]);
+          const buf = new ArrayBuffer(byteStr.length);
+          const arr = new Uint8Array(buf);
+          for (let i = 0; i < byteStr.length; i++) arr[i] = byteStr.charCodeAt(i);
+          const blob = new Blob([arr], { type: 'image/jpeg' });
+          const fileName = `${currentEvent.slug}-${boothMode}-${Date.now()}.jpg`;
+          const file = new File([blob], fileName, { type: 'image/jpeg' });
+          lastCaptured = { dataUrl, blob, file, fileName, isGif: false };
+          return lastCaptured;
+        } catch {
+          if (!renderLoopId) draw(false);
+          showStatus('Export blocked by browser security. Refresh and try again.');
+          return null;
+        }
+      }
+
+      function captureAnimatedGifSync() {
+        if (lastCaptured && lastCaptured.isGif) return lastCaptured;
+        try {
+          const seq = getPlaybackSequence();
+          const gifW = canvas.height > canvas.width ? 340 : 440;
+          const gifH = Math.round(gifW * (canvas.height / canvas.width));
+          const rendered = [];
+
+          for (const frameIdx of seq) {
+            draw(true, frameIdx);
+            const tmp = document.createElement('canvas');
+            tmp.width = gifW; tmp.height = gifH;
+            tmp.getContext('2d').drawImage(canvas, 0, 0, gifW, gifH);
+            rendered.push(tmp);
+          }
+
+          const delayMs = boothMode === 'boomerang' ? 75 : 460;
+          const blob = encodeGifFromCanvases(rendered, delayMs);
+          const fileName = `${currentEvent.slug}-${boothMode}-${Date.now()}.gif`;
+          const file = new File([blob], fileName, { type: 'image/gif' });
+          const dataUrl = URL.createObjectURL(blob);
+          lastCaptured = { dataUrl, blob, file, fileName, isGif: true };
+          return lastCaptured;
+        } catch (err) {
+          showStatus('GIF export error: ' + (err.message || 'Try Save Looping Video instead.'));
+          return null;
+        }
+      }
+
+      function captureCurrentOutput() {
+        return isAnimMode() ? captureAnimatedGifSync() : captureJpegSync();
+      }
+
+      function logExportInBackground() {
+        if (!currentEvent) return;
+        db.rpc('record_download', { target_slug: currentEvent.slug }).then(({ data }) => {
+          if (data && !data.allowed) showLocked(currentEvent.title, data.reason);
+        }).catch(() => {});
+      }
+
+      function backupToGoogleDrive(guestName = '', force = false) {
+        if (typeof DRIVE_BACKUP_URL === 'undefined' || !DRIVE_BACKUP_URL || !currentEvent) return;
+        if (backedUpThisShot && !force) return;
+        backedUpThisShot = true;
+        try {
+          draw(true);
+          const maxW = 1080, ratio = Math.min(1, maxW / canvas.width);
+          const tmp = document.createElement('canvas');
+          tmp.width = Math.round(canvas.width * ratio); tmp.height = Math.round(canvas.height * ratio);
+          tmp.getContext('2d').drawImage(canvas, 0, 0, tmp.width, tmp.height);
+          if (!renderLoopId) draw(false);
+          const base64 = tmp.toDataURL('image/jpeg', 0.85).split(',')[1];
+          fetch(DRIVE_BACKUP_URL, {
+            method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ eventSlug: currentEvent.slug, guestName: guestName || 'guest', imageBase64: base64 })
+          }).catch(() => {});
+        } catch {}
+      }
+
+      function triggerBlobDownload(cap) {
+        const url = URL.createObjectURL(cap.blob);
+        const a = document.createElement('a'); a.href = url; a.download = cap.fileName;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      }
+
+      function openManualSaveModal(cap) {
+        const c = cap || lastCaptured || captureCurrentOutput();
+        if (!c) return;
+        previewImg.src = c.dataUrl; saveModal.classList.add('open');
+      }
+
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isInAppBrowser = /FBAN|FBAV|Instagram|Messenger|Line\/|TikTok|Snapchat|\bwv\)/i.test(ua);
+
+      function executeDownload() {
+        if (!hasCapture()) return;
+        if (isAnimMode()) showStatus('Creating Animated GIF...');
+        const cap = captureCurrentOutput(); if (!cap) return;
+        logExportInBackground(); logAnalytics('photo_export'); backupToGoogleDrive();
+
+        if (isInAppBrowser) { openManualSaveModal(cap); return; }
+        if (isIOS) {
+          if (navigator.canShare && navigator.canShare({ files: [cap.file] })) {
+            navigator.share({ files: [cap.file], title: currentEvent.title })
+              .then(() => showStatus(cap.isGif ? 'Animated GIF shared/saved!' : 'Done! Check your iPhone Photos app.', true))
+              .catch((err) => { if (err && err.name !== 'AbortError') openManualSaveModal(cap); });
+            return;
+          }
+          openManualSaveModal(cap); return;
+        }
+        triggerBlobDownload(cap);
+        showStatus(cap.isGif ? 'Animated GIF saved! Check your Gallery or Downloads.' : 'Saved as JPG! Check your Gallery or Downloads.', true);
+      }
+
+      function executeShare() {
+        if (!hasCapture()) return;
+        const cap = captureCurrentOutput(); if (!cap) return;
+        logExportInBackground(); logAnalytics('share_click'); backupToGoogleDrive();
+        if (navigator.clipboard && currentEvent?.caption) navigator.clipboard.writeText(currentEvent.caption).catch(() => {});
+        if (navigator.canShare && navigator.canShare({ files: [cap.file] })) {
+          navigator.share({ files: [cap.file], title: currentEvent.title, text: currentEvent.caption || '' })
+            .then(() => showStatus('Shared! Hashtags copied if you want to paste them.'))
+            .catch((err) => { if (err && err.name !== 'AbortError') openManualSaveModal(cap); });
+          return;
+        }
+        if (isInAppBrowser || isIOS) openManualSaveModal(cap);
+        else { triggerBlobDownload(cap); showStatus('Saved & hashtags copied! Opening Facebook...', true); setTimeout(() => window.open('https://www.facebook.com/', '_blank'), 900); }
+      }
+
+      function executeVideoExport() {
+        if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+          return showStatus('Video recording not supported here — use Save Animated GIF.');
+        }
+        logExportInBackground(); logAnalytics('photo_export', { mode: `${boothMode}_video` }); backupToGoogleDrive();
+        isRecordingVideo = true;
+        const stream = canvas.captureStream(30);
+        const mimeType = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm';
+        const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+        const chunks = [], rec = new MediaRecorder(stream, { mimeType });
+        rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+        rec.onstop = () => {
+          isRecordingVideo = false;
+          const url = URL.createObjectURL(new Blob(chunks, { type: mimeType }));
+          const a = document.createElement('a'); a.href = url; a.download = `${currentEvent.slug}-${boothMode}.${ext}`;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          videoBtn.disabled = false;
+          syncVideoBtnVisibility();
+          showStatus('Looping video saved — ready for FB Story or Reels!');
+        };
+        const recordMs = boothMode === 'boomerang' ? 3200 : 4000;
+        videoBtn.disabled = true; videoBtn.textContent = 'Recording Looping Video...';
+        rec.start(); setTimeout(() => rec.stop(), recordMs);
+      }
+
+      downloadBtn.addEventListener('click', () => { if (hasCapture()) requireLeadThen(executeDownload); });
+      modalDownloadBtn.addEventListener('click', () => { if (lastCaptured) triggerBlobDownload(lastCaptured); });
+      document.getElementById('closeModalBtn').addEventListener('click', () => saveModal.classList.remove('open'));
+      shareBtn.addEventListener('click', () => { if (hasCapture()) requireLeadThen(executeShare); });
+      videoBtn.addEventListener('click', () => { if (hasCapture()) requireLeadThen(executeVideoExport); });
+
+      function getWallJpegBlob() {
+        return new Promise((resolve) => {
+          draw(true);
+          const maxW = 720, scaleRatio = maxW / canvas.width;
+          const tmp = document.createElement('canvas');
+          tmp.width = maxW; tmp.height = Math.round(canvas.height * scaleRatio);
+          tmp.getContext('2d').drawImage(canvas, 0, 0, tmp.width, tmp.height);
+          if (!renderLoopId) draw(false);
+          tmp.toBlob((blob) => resolve(blob), 'image/jpeg', 0.82);
+        });
+      }
+
+      wallPostBtn.addEventListener('click', () => {
+        if (!hasCapture()) return;
+        requireLeadThen(() => wallSendModal.classList.add('open'));
+      });
+      document.getElementById('cancelWallSendBtn').addEventListener('click', () => wallSendModal.classList.remove('open'));
+      document.getElementById('confirmWallSendBtn').addEventListener('click', async () => {
+        const confirmBtn = document.getElementById('confirmWallSendBtn');
+        confirmBtn.disabled = true; confirmBtn.textContent = 'Sending...';
+        try {
+          logExportInBackground();
+          let uploadBlob, ext = 'jpg', mime = 'image/jpeg';
+
+          if (isAnimMode()) {
+            const gifCap = captureAnimatedGifSync();
+            if (gifCap) { uploadBlob = gifCap.blob; ext = 'gif'; mime = 'image/gif'; }
+          }
+          if (!uploadBlob) uploadBlob = await getWallJpegBlob();
+
+          let path = `${currentEvent.id}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.${ext}`;
+          let { error: upErr } = await db.storage.from('wall_photos').upload(path, uploadBlob, { contentType: mime, cacheControl: '3600' });
+
+          if (upErr && ext === 'gif') {
+            uploadBlob = await getWallJpegBlob();
+            path = `${currentEvent.id}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;
+            ({ error: upErr } = await db.storage.from('wall_photos').upload(path, uploadBlob, { contentType: 'image/jpeg', cacheControl: '3600' }));
+          }
+          if (upErr) throw upErr;
+
+          const { data: { publicUrl } } = db.storage.from('wall_photos').getPublicUrl(path);
+          const guestName = guestNameInput.value.trim();
+          backupToGoogleDrive(guestName, true);
+
+          const autoApprove = !Boolean(currentEvent.require_approval);
+          const { error: insErr } = await db.from('wall_photos').insert({
+            event_id: currentEvent.id,
+            image_url: publicUrl,
+            guest_name: guestName,
+            is_approved: autoApprove
+          });
+          if (insErr) throw insErr;
+
+          logAnalytics('wall_post');
+          guestNameInput.value = ''; wallSendModal.classList.remove('open');
+          showStatus(
+            autoApprove
+              ? '🎉 Sent to the Live Wall, Mosaic & Event Gallery!'
+              : '✅ Submitted! Your photo will appear on the Live Wall & Stream once approved by the host.'
+          );
+
+          if (currentEvent.wheel_enabled && !getSavedWheelWin()) {
+            setTimeout(() => openWheelModal(), 700);
+          }
+        } catch (err) {
+          showStatus('Could not post: ' + (err.message || 'Try again.'));
+        } finally {
+          confirmBtn.disabled = false; confirmBtn.textContent = 'Send Now 📺';
+        }
+      });
+
+      initEvent();
+    }
+  </script>
+
+  <!-- Auto Breakout for Facebook / Messenger / In-App Browsers (Only on ?event= links) -->
+  <script>
+    (function () {
+      const hasEvent = new URLSearchParams(window.location.search).has('event');
+      const ua = navigator.userAgent || '';
+      const inApp = /FBAN|FBAV|Instagram|Messenger|Line\/|TikTok|Snapchat|\bwv\)/i.test(ua);
+      if (!inApp || !hasEvent) return;
+      const isAndroid = /Android/i.test(ua), isIOS = /iPad|iPhone|iPod/.test(ua);
+      const cleanUrl = window.location.href.replace(/^https?:\/\//, '');
+      const chromeIntent = `intent://${cleanUrl}#Intent;scheme=https;package=com.android.chrome;end`;
+      const overlay = document.createElement('div');
+      overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.94);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;color:#f8fafc;font-family:system-ui,sans-serif;';
+      const box = document.createElement('div');
+      box.style.cssText = 'background:#1e293b;border:1px solid rgba(255,255,255,0.2);border-radius:18px;padding:22px;max-width:360px;width:100%;text-align:center;';
+      if (isAndroid) {
+        box.innerHTML = `<h2 style="margin:0 0 8px;font-size:1.15rem;color:#f5c542;">Open in Chrome for Best Experience</h2><p style="margin:0 0 16px;font-size:0.88rem;color:#cbd5e1;">Facebook and Messenger's built-in browser limits live camera and gallery saving.</p><a href="${chromeIntent}" style="display:block;width:100%;padding:13px;border-radius:10px;background:#10b981;color:#fff;font-weight:700;text-decoration:none;margin-bottom:10px;">🚀 Open in Chrome</a><button id="dismissInAppBtn" type="button" style="width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,0.12);color:#e2e8f0;border:none;font-weight:600;cursor:pointer;">Continue Here Anyway</button>`;
+        if (!sessionStorage.getItem('chromeBreakoutTried')) { sessionStorage.setItem('chromeBreakoutTried', '1'); setTimeout(() => { window.location.href = chromeIntent; }, 250); }
+      } else if (isIOS) {
+        box.innerHTML = `<h2 style="margin:0 0 8px;font-size:1.15rem;color:#f5c542;">Open in Safari for Best Experience</h2><p style="margin:0 0 14px;font-size:0.88rem;color:#cbd5e1;line-height:1.5;">1. Tap <strong>•••</strong><br>2. Tap <strong>Open in Safari</strong></p><button id="copyBoothUrlBtn" type="button" style="width:100%;padding:12px;border-radius:10px;background:#3b82f6;color:#fff;border:none;font-weight:700;margin-bottom:10px;cursor:pointer;">📋 Copy Link for Safari</button><button id="dismissInAppBtn" type="button" style="width:100%;padding:10px;border-radius:10px;background:rgba(255,255,255,0.12);color:#e2e8f0;border:none;font-weight:600;cursor:pointer;">Continue Here Anyway</button>`;
+      } else return;
+      overlay.appendChild(box); document.body.appendChild(overlay);
+      const dBtn = document.getElementById('dismissInAppBtn'); if (dBtn) dBtn.onclick = () => overlay.remove();
+      const cBtn = document.getElementById('copyBoothUrlBtn');
+      if (cBtn) cBtn.onclick = async () => { try { await navigator.clipboard.writeText(window.location.href); cBtn.textContent = '✅ Link Copied! Paste in Safari'; } catch { prompt('Copy this link:', window.location.href); } };
+    })();
   </script>
 </body>
 </html>
