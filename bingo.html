@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Photo Human Bingo</title>
+  <link rel="icon" type="image/jpeg" href="logo.jpg" />
+  <link rel="apple-touch-icon" href="logo.jpg" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --bg-top: #090d16;
+      --bg-bottom: #1e3a5f;
+      --accent: #f5c542;
+      --green: #10b981;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, var(--bg-bottom), var(--bg-top) 78%);
+      color: #f8fafc;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ================= CONFETTI OVERLAY ================= */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 2000;
+    }
+
+    /* ================= MOBILE GAME VIEW ================= */
+    .game-wrap {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 14px 12px 36px;
+    }
+
+    .game-header {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+      border-radius: 18px;
+      padding: 16px 14px;
+      margin-bottom: 12px;
+    }
+
+    .pill-tag {
+      display: inline-block;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(245, 197, 66, 0.18);
+      border: 1px solid rgba(245, 197, 66, 0.45);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+
+    .game-header h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.15rem, 4.5vw, 1.5rem);
+      line-height: 1.2;
+    }
+
+    .game-header p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      backdrop-filter: blur(10px);
+    }
+
+    .join-card { text-align: center; padding: 24px 18px; }
+    .join-card h2 { margin: 0 0 6px; font-size: 1.2rem; color: var(--accent); }
+    .join-card p { margin: 0 0 14px; font-size: 0.86rem; color: #cbd5e1; line-height: 1.45; }
+
+    .text-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(9, 13, 22, 0.85);
+      color: #fff;
+      font-size: 0.96rem;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      padding: 11px 14px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-accent { background: linear-gradient(135deg, var(--accent), #d97706); color: #0f172a; }
+    .btn-green { background: #10b981; color: #fff; }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-pink { background: linear-gradient(135deg, #ec4899, #be185d); color: #fff; }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .btn-danger { background: #ef4444; color: #fff; }
+
+    .player-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .player-meta strong { display: block; font-size: 0.96rem; color: #fff; }
+    .player-meta span { font-size: 0.78rem; color: var(--accent); font-weight: 700; }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, var(--accent), #10b981);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Winner Banner */
+    .winner-banner {
+      background: linear-gradient(135deg, rgba(245, 197, 66, 0.22), rgba(16, 185, 129, 0.22));
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 28px rgba(245, 197, 66, 0.2);
+    }
+    .winner-banner h2 { margin: 0 0 4px; font-size: 1.15rem; color: var(--accent); }
+    .winner-banner p { margin: 0 0 8px; font-size: 0.82rem; color: #e2e8f0; }
+    .win-code-pill {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 900;
+      letter-spacing: 1px;
+      font-size: 0.96rem;
+    }
+
+    /* Bingo Grid */
+    .bingo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .bingo-grid.grid-4 {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .bingo-tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(30, 41, 59, 0.82);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bingo-tile:active { transform: scale(0.96); }
+
+    .bingo-tile .tile-cam {
+      font-size: 1.15rem;
+      margin-bottom: 4px;
+      opacity: 0.85;
+    }
+    .bingo-tile .tile-text {
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.24;
+      color: #f1f5f9;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .bingo-grid.grid-4 .bingo-tile { padding: 5px 4px; border-radius: 10px; }
+    .bingo-grid.grid-4 .bingo-tile .tile-cam { font-size: 0.9rem; margin-bottom: 2px; }
+    .bingo-grid.grid-4 .bingo-tile .tile-text { font-size: 0.62rem; line-height: 1.18; }
+
+    .bingo-tile.done {
+      padding: 0;
+      border-color: #10b981;
+      background: #090d16;
+    }
+    .bingo-tile.done img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .tile-check {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #10b981;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+    .tile-overlay-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 12px 5px 4px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.86));
+      color: #fff;
+      font-size: 0.6rem;
+      font-weight: 700;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bingo-tile.free-space {
+      background: linear-gradient(135deg, rgba(245, 197, 66, 0.25), rgba(217, 119, 6, 0.28));
+      border-color: var(--accent);
+      cursor: default;
+    }
+    .bingo-tile.free-space .free-star { font-size: 1.7rem; margin-bottom: 2px; }
+    .bingo-tile.free-space .tile-text { color: var(--accent); font-weight: 900; letter-spacing: 0.4px; }
+
+    .bingo-tile.win-line {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.55), 0 0 18px rgba(245, 197, 66, 0.4);
+    }
+
+    .action-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .status-line {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--accent);
+      min-height: 18px;
+      margin-top: 6px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+    footer a { color: var(--accent); text-decoration: none; font-weight: 700; }
+
+    /* ================= MODALS ================= */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      z-index: 1000;
+      padding: 14px;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+    }
+    .modal.open { display: flex; }
+
+    .modal-box {
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 18px;
+      padding: 16px;
+      width: 100%;
+      max-width: 410px;
+      text-align: center;
+    }
+
+    .modal-box h3 { margin: 0 0 4px; font-size: 1.05rem; color: var(--accent); }
+    .prompt-callout {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(245, 197, 66, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #fff;
+      margin: 8px 0 12px;
+    }
+
+    .cam-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #090d16;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cam-stage video,
+    .cam-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .cam-stage video.mirrored { transform: scaleX(-1); }
+
+    .check-inline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin: 8px 0 12px;
+      cursor: pointer;
+    }
+    .check-inline input { width: auto; }
+
+    .mini-lb-list {
+      text-align: left;
+      max-height: 55vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .mini-lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 9px 12px;
+    }
+    .mini-lb-row.winner { border-color: var(--accent); background: rgba(245, 197, 66, 0.12); }
+
+    /* ================= TV / PROJECTOR / OBS LEADERBOARD MODE ================= */
+    body.mode-leaderboard {
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tv-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .tv-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 28px;
+      background: rgba(0, 0, 0, 0.4);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      gap: 14px;
+    }
+    .tv-header h1 { margin: 0; font-size: clamp(1.3rem, 2.3vw, 2rem); }
+    .tv-header p { margin: 3px 0 0; font-size: 0.92rem; color: var(--accent); font-weight: 700; }
+
+    .tv-right-head { display: flex; align-items: center; gap: 12px; }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%; background: #ef4444;
+      animation: pulse 1.3s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.25); } }
+
+    .tv-main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 22px;
+      padding: 20px 28px;
+      min-height: 0;
+    }
+
+    @media (max-width: 920px) {
+      body.mode-leaderboard { height: auto; overflow: auto; }
+      .tv-main { grid-template-columns: 1fr; }
+    }
+
+    .tv-panel {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .tv-panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .tv-lb-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    .tv-lb-row {
+      display: grid;
+      grid-template-columns: 44px 1.2fr 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+    }
+    .tv-lb-row.is-win {
+      border-color: var(--accent);
+      background: linear-gradient(90deg, rgba(245, 197, 66, 0.2), rgba(15, 23, 42, 0.8));
+    }
+    .tv-rank { font-size: 1.25rem; font-weight: 900; text-align: center; }
+    .tv-name { font-size: 1.05rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tv-sub { font-size: 0.78rem; color: #cbd5e1; margin-top: 2px; }
+    .tv-bar { height: 10px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; }
+    .tv-bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, var(--accent)); border-radius: 999px; }
+    .tv-score { font-weight: 900; font-size: 0.92rem; color: var(--accent); white-space: nowrap; }
+
+    .tv-feed-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-auto-rows: minmax(140px, 1fr);
+      gap: 12px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .tv-photo-card {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #090d16;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      animation: popIn 0.4s ease;
+    }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+    .tv-photo-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tv-photo-cap {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 18px 10px 8px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.88));
+    }
+    .tv-photo-cap strong { display: block; font-size: 0.86rem; color: var(--accent); }
+    .tv-photo-cap span { display: block; font-size: 0.74rem; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .tv-qr-banner {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .tv-qr-banner canvas {
+      background: #fff;
+      padding: 6px;
+      border-radius: 10px;
+      width: 104px;
+      height: 104px;
+      flex-shrink: 0;
+    }
+
+    .winner-toast {
+      position: fixed;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-140%);
+      z-index: 1500;
+      background: linear-gradient(135deg, #f5c542, #ea580c);
+      color: #0f172a;
+      padding: 14px 28px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 1.15rem;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+    .winner-toast.show { transform: translateX(-50%) translateY(0); }
+
+    body.mode-broadcast .fs-only { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas" class="hidden"></canvas>
+  <div id="winnerToast" class="winner-toast">🏆 BINGO WINNER!</div>
+
+  <!-- ================= MOBILE GUEST GAME VIEW ================= -->
+  <div id="guestView" class="game-wrap hidden">
+    <header class="game-header">
+      <div class="pill-tag">🎯 PHOTO HUMAN BINGO</div>
+      <h1 id="evTitle">Loading Game...</h1>
+      <p id="evRuleSub">Tap a square, snap a proof photo &amp; complete a line to win!</p>
+    </header>
+
+    <!-- Locked / Disabled State -->
+    <div id="lockedBox" class="card join-card hidden">
+      <h2 id="lockedHeading">Game Not Active</h2>
+      <p id="lockedText">Photo Human Bingo is not enabled for this event yet.</p>
+      <a id="lockedBoothLink" class="btn btn-accent" href="#">📸 Open Virtual Photobooth</a>
+    </div>
+
+    <!-- Join Card -->
+    <div id="joinBox" class="card join-card hidden">
+      <h2>Get Your Shuffled Bingo Card!</h2>
+      <p id="joinInstructions">Enter your name or team to generate your unique Photo Human Bingo grid. Every guest gets a different layout!</p>
+      <input id="playerNameInput" class="text-input" type="text" maxlength="36" placeholder="Your Name or Team (e.g. Maria / Table 4)" />
+      <button id="joinGameBtn" class="btn btn-accent" style="width:100%;" type="button">🎯 Deal My Bingo Card</button>
+      <div id="joinErr" class="status-line"></div>
+    </div>
+
+    <!-- Active Bingo Board -->
+    <div id="boardBox" class="hidden">
+      <div id="winnerBanner" class="winner-banner hidden">
+        <h2>🏆 BINGO! YOU DID IT!</h2>
+        <p id="winnerDesc">Show this code to the host or tap Share Card to post your winning grid!</p>
+        <div id="winCodePill" class="win-code-pill">BINGO-XXXX</div>
+      </div>
+
+      <div class="card" style="padding:12px;">
+        <div class="player-bar">
+          <div class="player-meta">
+            <strong id="playerDisplayName">Player</strong>
+            <span id="playerProgressText">0 / 8 photos • 0 lines</span>
+          </div>
+          <button id="openMiniLbBtn" class="btn btn-ghost" style="padding:7px 11px;font-size:0.76rem;" type="button">🏆 Leaderboard</button>
+        </div>
+        <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+
+        <div id="bingoGrid" class="bingo-grid"></div>
+
+        <div class="action-grid-2">
+          <button id="shareCardBtn" class="btn btn-accent" type="button">📤 Share My Card</button>
+          <a id="backToBoothBtn" class="btn btn-ghost" href="#">📸 Photobooth</a>
+        </div>
+        <div class="action-grid-2">
+          <a id="wheelPromoBtn" class="btn btn-pink hidden" href="#">🎡 Spin Prize Wheel</a>
+          <a id="galleryLinkBtn" class="btn btn-ghost" href="#">🖼️ Event Gallery</a>
+          <button id="resetCardBtn" class="btn btn-ghost" type="button">🔄 New Player</button>
+        </div>
+
+        <div id="gameStatus" class="status-line"></div>
+      </div>
+    </div>
+
+    <footer id="brandFooter">
+      <a id="brandLink" href="#" target="_blank"></a>
+    </footer>
+  </div>
+
+  <!-- ================= LIVE TV / OBS LEADERBOARD VIEW ================= -->
+  <div id="tvView" class="tv-wrap hidden">
+    <header class="tv-header">
+      <div>
+        <h1 id="tvTitle">Live Photo Human Bingo</h1>
+        <p id="tvSub">Scan the QR code to play &amp; compete live on the big screen!</p>
+      </div>
+      <div class="tv-right-head">
+        <div class="live-pill"><span class="dot"></span> LIVE (<span id="tvPlayerCount">0</span> PLAYERS)</div>
+        <button id="tvFsBtn" class="btn btn-ghost fs-only" style="padding:8px 14px;" type="button">⛶ Fullscreen</button>
+      </div>
+    </header>
+
+    <main class="tv-main">
+      <section class="tv-panel">
+        <div class="tv-panel-title">
+          <span>🏆 Live Standings</span>
+          <span id="tvGoalPill" style="font-size:0.84rem;color:#cbd5e1;">Goal: 1 Line</span>
+        </div>
+        <div id="tvLbList" class="tv-lb-list"></div>
+      </section>
+
+      <section class="tv-panel">
+        <div class="tv-panel-title">
+          <span>📸 Live Proof Photos</span>
+          <span id="tvSnapCount" style="font-size:0.84rem;color:#cbd5e1;">0 snapped</span>
+        </div>
+        <div id="tvFeedGrid" class="tv-feed-grid"></div>
+        <div class="tv-qr-banner">
+          <canvas id="tvQrCanvas"></canvas>
+          <div>
+            <strong style="display:block;font-size:1.1rem;color:var(--accent);margin-bottom:3px;">Scan to Play Human Bingo!</strong>
+            <span style="display:block;font-size:0.88rem;color:#e2e8f0;line-height:1.35;">Snap proof selfies for each square to climb the leaderboard &amp; win!</span>
+            <small id="tvBrand" style="display:block;margin-top:5px;color:#94a3b8;font-size:0.76rem;"></small>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= TILE CAPTURE MODAL ================= -->
+  <div id="captureModal" class="modal">
+    <div class="modal-box">
+      <h3 id="capModalHeading">📸 Snap Proof Photo</h3>
+      <div id="capPromptText" class="prompt-callout">Prompt goes here</div>
+
+      <div class="cam-stage">
+        <video id="tileVideo" autoplay playsinline muted class="hidden mirrored"></video>
+        <img id="tilePreviewImg" class="hidden" alt="Tile preview" />
+        <div id="camIdleMsg" style="padding:20px;color:#94a3b8;font-size:0.86rem;">
+          Tap <strong>Live Camera</strong> or <strong>Camera / Gallery</strong> below to snap your proof photo!
+        </div>
+      </div>
+
+      <div id="capSourceRow" class="action-grid-2">
+        <button id="openTileCamBtn" class="btn btn-accent" type="button">📷 Live Camera</button>
+        <label class="btn btn-blue" for="tileFileInput" style="margin:0;">🖼️ Camera / Gallery</label>
+      </div>
+      <input id="tileFileInput" type="file" accept="image/*" style="display:none;" />
+
+      <div id="capLiveRow" class="action-grid-2 hidden">
+        <button id="flipTileCamBtn" class="btn btn-ghost" type="button">🔄 Flip</button>
+        <button id="snapTileCamBtn" class="btn btn-green" type="button">📸 Snap Now!</button>
+      </div>
+
+      <div id="capConfirmRow" class="action-grid-2 hidden">
+        <button id="retakeTileBtn" class="btn btn-ghost" type="button">↩️ Retake</button>
+        <button id="submitTileBtn" class="btn btn-green" type="button">✅ Use This Photo</button>
+      </div>
+
+      <label id="postWallOpt" class="check-inline">
+        <input id="postToWallCheck" type="checkbox" checked />
+        <span>Also share photo to Live Wall &amp; Mosaic</span>
+      </label>
+
+      <div id="capStatus" class="status-line" style="margin-bottom:8px;"></div>
+      <button id="closeCapModalBtn" class="btn btn-ghost" style="width:100%;" type="button">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ================= MINI LEADERBOARD MODAL ================= -->
+  <div id="miniLbModal" class="modal">
+    <div class="modal-box">
+      <h3>🏆 Live Bingo Standings</h3>
+      <div id="miniLbList" class="mini-lb-list"></div>
+      <button id="closeMiniLbBtn" class="btn btn-blue" style="width:100%;" type="button">Close</button>
+    </div>
+  </div>
+
+  <!-- ================= SHAREABLE CARD PREVIEW MODAL ================= -->
+  <div id="shareCardModal" class="modal">
+    <div class="modal-box">
+      <h3>📤 Your Photo Bingo Card</h3>
+      <p style="font-size:0.8rem;color:#cbd5e1;margin:0 0 8px;">Long-press the image or tap Save / Share to post on TikTok, FB Story, or IG!</p>
+      <img id="exportedCardImg" alt="Exported Bingo Card" style="width:100%;max-height:58vh;object-fit:contain;border-radius:12px;margin-bottom:10px;display:block;" />
+      <div class="action-grid-2">
+        <button id="dlExportedCardBtn" class="btn btn-green" type="button">⬇️ Save Image</button>
+        <button id="closeExportModalBtn" class="btn btn-ghost" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const params = new URLSearchParams(window.location.search);
+    const slug = (params.get('event') || (typeof DEFAULT_EVENT_SLUG !== 'undefined' ? DEFAULT_EVENT_SLUG : '') || '').trim();
+    const viewMode = (params.get('view') || 'play').toLowerCase();
+    const broadcastMode = (params.get('mode') || '').toLowerCase() === 'broadcast';
+
+    const DEFAULT_PROMPTS = [
+      'Selfie with someone wearing red or gold',
+      'Group peace sign with 3+ people',
+      'Best wacky face with a friend',
+      'Photo with someone you just met today',
+      'Holding holiday food or a drink',
+      'Selfie beside the event decor or tree',
+      'Someone with a December birthday',
+      'Twin pose with a buddy',
+      'Showing off a big heart hand sign',
+      'Photo with the event host or organizer',
+      'Someone wearing glasses',
+      'Candid laughing moment',
+      'Selfie with a family member or relative',
+      'Best red-carpet / pageant pose',
+      'Thumbs up with someone from another table',
+      'Group jump or celebration cheer'
+    ];
+
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function getBrandName() {
+      return typeof BRAND_NAME !== 'undefined' && BRAND_NAME ? BRAND_NAME : 'Virtual Photobooth';
+    }
+
+    function getGoalLabel(mode) {
+      if (mode === 'blackout') return 'Full Blackout (All Tiles)';
+      if (mode === 'two_lines') return 'Complete Any 2 Lines';
+      return 'Complete Any 1 Line (Row, Column, or Diagonal)';
+    }
+
+    function getShortGoal(mode) {
+      if (mode === 'blackout') return 'Goal: Blackout';
+      if (mode === 'two_lines') return 'Goal: 2 Lines';
+      return 'Goal: 1 Line';
+    }
+
+    function isFreeTileIndex(idx, gridSize, freeCenterEnabled) {
+      return gridSize % 2 === 1 && freeCenterEnabled && idx === Math.floor((gridSize * gridSize) / 2);
+    }
+
+    function getTotalPhotoTiles(gridSize, freeCenterEnabled) {
+      const total = gridSize * gridSize;
+      return (gridSize % 2 === 1 && freeCenterEnabled) ? total - 1 : total;
+    }
+
+    function computeWinningLines(gridSize, markedSet) {
+      const lines = [];
+      for (let r = 0; r < gridSize; r++) {
+        const row = [];
+        for (let c = 0; c < gridSize; c++) row.push(r * gridSize + c);
+        if (row.every((i) => markedSet.has(i))) lines.push(row);
+      }
+      for (let c = 0; c < gridSize; c++) {
+        const col = [];
+        for (let r = 0; r < gridSize; r++) col.push(r * gridSize + c);
+        if (col.every((i) => markedSet.has(i))) lines.push(col);
+      }
+      const d1 = [], d2 = [];
+      for (let i = 0; i < gridSize; i++) {
+        d1.push(i * gridSize + i);
+        d2.push(i * gridSize + (gridSize - 1 - i));
+      }
+      if (d1.every((i) => markedSet.has(i))) lines.push(d1);
+      if (d2.every((i) => markedSet.has(i))) lines.push(d2);
+      return lines;
+    }
+
+    function playWinFanfare() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ac = new AC();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, ac.currentTime + i * 0.11);
+          g.gain.setValueAtTime(0.14, ac.currentTime + i * 0.11);
+          g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + i * 0.11 + 0.35);
+          osc.connect(g); g.connect(ac.destination);
+          osc.start(ac.currentTime + i * 0.11);
+          osc.stop(ac.currentTime + i * 0.11 + 0.36);
+        });
+      } catch {}
+    }
+
+    function fireConfetti() {
+      const c = document.getElementById('confettiCanvas');
+      c.classList.remove('hidden');
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+      const ctx = c.getContext('2d');
+      const colors = ['#f5c542', '#10b981', '#ec4899', '#3b82f6', '#ffffff', '#f97316'];
+      const pieces = Array.from({ length: 130 }, () => ({
+        x: Math.random() * c.width,
+        y: -20 - Math.random() * 240,
+        vx: (Math.random() - 0.5) * 6,
+        vy: Math.random() * 5 + 3,
+        w: Math.random() * 11 + 6,
+        h: Math.random() * 7 + 4,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function step() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        for (const p of pieces) {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+        frames++;
+        if (frames < 170) requestAnimationFrame(step);
+        else { ctx.clearRect(0, 0, c.width, c.height); c.classList.add('hidden'); }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function generateBingoCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let s = '';
+      for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
+      return `BINGO-${s}`;
+    }
+
+    function shuffleCopy(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildShuffledCard(promptPool, gridSize, freeCenter) {
+      const total = gridSize * gridSize;
+      const cleanPool = (Array.isArray(promptPool) ? promptPool : [])
+        .map((p) => String(p || '').trim())
+        .filter(Boolean);
+      const source = cleanPool.length ? cleanPool : DEFAULT_PROMPTS;
+      let bag = shuffleCopy(source);
+      const cards = [];
+      for (let i = 0; i < total; i++) {
+        if (isFreeTileIndex(i, gridSize, freeCenter)) {
+          cards.push('FREE SPACE');
+        } else {
+          if (!bag.length) bag = shuffleCopy(source);
+          cards.push(bag.pop());
+        }
+      }
+      return cards;
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function wrapLines(ctx, text, maxW, maxLines) {
+      const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+      const lines = [];
+      let cur = '';
+      for (const w of words) {
+        const test = cur ? `${cur} ${w}` : w;
+        if (ctx.measureText(test).width <= maxW) cur = test;
+        else {
+          if (cur) lines.push(cur);
+          cur = w;
+          if (lines.length === maxLines - 1) break;
+        }
+      }
+      if (cur && lines.length < maxLines) lines.push(cur);
+      return lines;
+    }
+
+    async function boot() {
+      if (!slug) {
+        document.getElementById('guestView').classList.remove('hidden');
+        document.getElementById('evTitle').textContent = 'Event Not Specified';
+        document.getElementById('lockedBox').classList.remove('hidden');
+        document.getElementById('lockedHeading').textContent = 'Missing Event Link';
+        document.getElementById('lockedText').textContent = 'Scan your event QR code to open Photo Human Bingo.';
+        document.getElementById('lockedBoothLink').href = './';
+        return;
+      }
+
+      const { data: ev, error } = await db.from('events').select('*').eq('slug', slug).single();
+      if (error || !ev) {
+        document.getElementById('guestView').classList.remove('hidden');
+        document.getElementById('evTitle').textContent = 'Event Not Found';
+        document.getElementById('lockedBox').classList.remove('hidden');
+        document.getElementById('lockedBoothLink').href = './';
+        return;
+      }
+
+      document.documentElement.style.setProperty('--bg-bottom', ev.theme_color || '#1e3a5f');
+      document.documentElement.style.setProperty('--accent', ev.accent_color || '#f5c542');
+
+      if (viewMode === 'leaderboard') {
+        initLeaderboardView(ev);
+      } else {
+        initGuestGameView(ev);
+      }
+    }
+
+    /* ============================================================
+       TV / PROJECTOR / OBS LEADERBOARD MODE
+       ============================================================ */
+    async function initLeaderboardView(ev) {
+      document.body.classList.add('mode-leaderboard');
+      if (broadcastMode) document.body.classList.add('mode-broadcast');
+      document.title = `Live Bingo Leaderboard — ${ev.title}`;
+      document.getElementById('tvView').classList.remove('hidden');
+
+      const gridSize = ev.bingo_grid_size === 4 ? 4 : 3;
+      const freeCenter = ev.bingo_free_center !== false;
+      const totalPhotoTiles = getTotalPhotoTiles(gridSize, freeCenter);
+      const winMode = ev.bingo_win_mode || 'line';
+
+      document.getElementById('tvTitle').textContent = `${ev.title} — Photo Human Bingo`;
+      document.getElementById('tvSub').textContent = getGoalLabel(winMode);
+      document.getElementById('tvGoalPill').textContent = getShortGoal(winMode);
+      if (ev.show_branding !== false) {
+        document.getElementById('tvBrand').textContent = `Powered by ${getBrandName()}`;
+      }
+
+      document.getElementById('tvFsBtn').onclick = () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      };
+
+      const joinUrl = `${window.location.href.split('?')[0]}?event=${encodeURIComponent(ev.slug)}`;
+      new QRious({
+        element: document.getElementById('tvQrCanvas'),
+        value: joinUrl,
+        size: 220,
+        level: 'H'
+      });
+
+      let players = [];
+      let submissions = [];
+      const knownWinners = new Set();
+
+      function showWinnerAlert(name, code) {
+        const toast = document.getElementById('winnerToast');
+        toast.textContent = `🏆 BINGO! ${name} (${code || 'WINNER'})`;
+        toast.classList.add('show');
+        fireConfetti();
+        setTimeout(() => toast.classList.remove('show'), 6500);
+      }
+
+      function renderTvLeaderboard() {
+        document.getElementById('tvPlayerCount').textContent = players.length;
+        const sorted = players.slice().sort((a, b) => {
+          if (Boolean(b.has_bingo) !== Boolean(a.has_bingo)) return b.has_bingo ? 1 : -1;
+          if (a.has_bingo && b.has_bingo && a.won_at && b.won_at) {
+            return new Date(a.won_at) - new Date(b.won_at);
+          }
+          if ((b.bingo_lines || 0) !== (a.bingo_lines || 0)) return (b.bingo_lines || 0) - (a.bingo_lines || 0);
+          if ((b.completed_count || 0) !== (a.completed_count || 0)) return (b.completed_count || 0) - (a.completed_count || 0);
+          return new Date(a.created_at) - new Date(b.created_at);
+        });
+
+        const list = document.getElementById('tvLbList');
+        if (!sorted.length) {
+          list.innerHTML = `<div style="text-align:center;padding:42px 16px;color:#cbd5e1;font-size:1rem;">Scan the QR code on the right to be the first player on the board! 🎯</div>`;
+          return;
+        }
+
+        const medals = ['🥇', '🥈', '🥉'];
+        list.innerHTML = sorted.slice(0, 10).map((p, idx) => {
+          const pTotal = getTotalPhotoTiles(p.grid_size || gridSize, freeCenter);
+          const pct = Math.min(100, Math.round(((p.completed_count || 0) / Math.max(1, pTotal)) * 100));
+          const rankLabel = idx < 3 ? medals[idx] : `#${idx + 1}`;
+          return `
+            <div class="tv-lb-row ${p.has_bingo ? 'is-win' : ''}">
+              <div class="tv-rank">${rankLabel}</div>
+              <div style="min-width:0;">
+                <div class="tv-name">${esc(p.player_name)}</div>
+                <div class="tv-sub">${p.has_bingo ? `🏆 BINGO WINNER • ${esc(p.bingo_code || '')}` : `${p.bingo_lines || 0} line${(p.bingo_lines || 0) === 1 ? '' : 's'} completed`}</div>
+              </div>
+              <div class="tv-bar"><div class="tv-bar-fill" style="width:${pct}%;"></div></div>
+              <div class="tv-score">${p.completed_count || 0} / ${pTotal}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderTvFeed() {
+        const playerMap = {};
+        players.forEach((p) => { playerMap[p.id] = p.player_name; });
+        document.getElementById('tvSnapCount').textContent = `${submissions.length} snapped`;
+        const feed = document.getElementById('tvFeedGrid');
+        if (!submissions.length) {
+          feed.innerHTML = `<div style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;color:#94a3b8;text-align:center;padding:24px;">Proof photos will appear live here as guests fill their bingo squares! 📸</div>`;
+          return;
+        }
+        feed.innerHTML = submissions.slice(0, 4).map((s) => `
+          <div class="tv-photo-card">
+            <img src="${s.image_url}" alt="Bingo proof" />
+            <div class="tv-photo-cap">
+              <strong>${esc(playerMap[s.player_id] || 'Player')}</strong>
+              <span>${esc(s.prompt_text || 'Bingo Square')}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      async function loadTvData(initial = false) {
+        const [pRes, sRes] = await Promise.all([
+          db.from('bingo_players').select('*').eq('event_id', String(ev.id)).limit(120),
+          db.from('bingo_submissions').select('*').eq('event_id', String(ev.id)).order('created_at', { ascending: false }).limit(24)
+        ]);
+        players = pRes.data || [];
+        submissions = sRes.data || [];
+        if (initial) {
+          players.filter((p) => p.has_bingo).forEach((p) => knownWinners.add(p.id));
+        }
+        renderTvLeaderboard();
+        renderTvFeed();
+      }
+
+      await loadTvData(true);
+
+      db.channel(`bingo-tv-${ev.id}`)
+        .on('postgres_changes', {
+          event: '*',
+          schema: 'public',
+          table: 'bingo_players',
+          filter: `event_id=eq.${String(ev.id)}`
+        }, (payload) => {
+          const row = payload.new;
+          if (payload.eventType === 'DELETE') {
+            players = players.filter((p) => p.id !== payload.old.id);
+          } else if (row) {
+            const idx = players.findIndex((p) => p.id === row.id);
+            if (idx === -1) players.push(row);
+            else players[idx] = row;
+            if (row.has_bingo && !knownWinners.has(row.id)) {
+              knownWinners.add(row.id);
+              showWinnerAlert(row.player_name, row.bingo_code);
+            }
+          }
+          renderTvLeaderboard();
+        })
+        .on('postgres_changes', {
+          event: '*',
+          schema: 'public',
+          table: 'bingo_submissions',
+          filter: `event_id=eq.${String(ev.id)}`
+        }, (payload) => {
+          if (payload.eventType === 'DELETE') {
+            submissions = submissions.filter((s) => s.id !== payload.old.id);
+          } else if (payload.new) {
+            submissions = [payload.new, ...submissions.filter((s) => s.id !== payload.new.id)].slice(0, 24);
+          }
+          renderTvFeed();
+        })
+        .subscribe();
+    }
+
+    /* ============================================================
+       MOBILE GUEST GAME MODE
+       ============================================================ */
+    async function initGuestGameView(ev) {
+      document.title = `Human Bingo — ${ev.title}`;
+      document.getElementById('guestView').classList.remove('hidden');
+      document.getElementById('evTitle').textContent = ev.title;
+
+      const brandLink = document.getElementById('brandLink');
+      brandLink.textContent = getBrandName();
+      brandLink.href = typeof BRAND_BOOKING_URL !== 'undefined' ? BRAND_BOOKING_URL : '#';
+      if (ev.show_branding === false) document.getElementById('brandFooter').classList.add('hidden');
+
+      const boothUrl = `./?event=${encodeURIComponent(ev.slug)}`;
+      const galleryUrl = `gallery.html?event=${encodeURIComponent(ev.slug)}`;
+      document.getElementById('lockedBoothLink').href = boothUrl;
+      document.getElementById('backToBoothBtn').href = boothUrl;
+      document.getElementById('galleryLinkBtn').href = galleryUrl;
+      if (ev.wheel_enabled) {
+        const wp = document.getElementById('wheelPromoBtn');
+        wp.href = boothUrl;
+        wp.classList.remove('hidden');
+      }
+
+      if (!ev.is_active || !ev.bingo_enabled) {
+        document.getElementById('lockedBox').classList.remove('hidden');
+        document.getElementById('lockedHeading').textContent = !ev.is_active ? 'Event Paused' : 'Human Bingo Not Enabled';
+        document.getElementById('lockedText').textContent = !ev.is_active
+          ? 'This event is currently paused.'
+          : 'The host has not turned on Photo Human Bingo for this event yet. Head back to the photobooth to snap framed photos!';
+        return;
+      }
+
+      const gridSize = ev.bingo_grid_size === 4 ? 4 : 3;
+      const freeCenter = ev.bingo_free_center !== false;
+      const winMode = ev.bingo_win_mode || 'line';
+      document.getElementById('evRuleSub').textContent = `${gridSize}×${gridSize} Photo Bingo • ${getGoalLabel(winMode)}`;
+
+      const storageKey = `vp_bingo_token_${ev.slug}`;
+      let player = null;
+      let tilePhotos = {}; // tileIndex -> imageUrl
+      let activeTileIndex = null;
+      let tileStream = null;
+      let tileFacing = 'user';
+      let pendingTileBlob = null;
+      let pendingTileDataUrl = null;
+      let lastExportedCard = null;
+
+      function logBingoAnalytics(eventType, detail = '') {
+        db.from('event_analytics').insert({
+          event_id: String(ev.id),
+          event_type: eventType,
+          mode: 'bingo',
+          frame_name: detail
+        }).then(() => {}).catch(() => {});
+      }
+
+      // Check returning player session
+      const savedToken = localStorage.getItem(storageKey);
+      if (savedToken) {
+        const { data: existingPlayer } = await db
+          .from('bingo_players')
+          .select('*')
+          .eq('player_token', savedToken)
+          .eq('event_id', String(ev.id))
+          .maybeSingle();
+
+        if (existingPlayer) {
+          player = existingPlayer;
+          const { data: subs } = await db
+            .from('bingo_submissions')
+            .select('*')
+            .eq('player_id', player.id);
+          (subs || []).forEach((s) => { tilePhotos[s.tile_index] = s.image_url; });
+          showBoard();
+        } else {
+          localStorage.removeItem(storageKey);
+        }
+      }
+
+      if (!player) {
+        try {
+          const leadRaw = sessionStorage.getItem(`vp_lead_${ev.slug}`);
+          if (leadRaw) {
+            const parsed = JSON.parse(leadRaw);
+            if (parsed?.name) document.getElementById('playerNameInput').value = parsed.name;
+          }
+        } catch {}
+        document.getElementById('joinBox').classList.remove('hidden');
+      }
+
+      document.getElementById('joinGameBtn').onclick = async () => {
+        const name = document.getElementById('playerNameInput').value.trim();
+        const errEl = document.getElementById('joinErr');
+        if (!name) { errEl.textContent = 'Please enter your name or team name first!'; return; }
+        errEl.textContent = 'Dealing your shuffled Bingo card...';
+
+        const btn = document.getElementById('joinGameBtn');
+        btn.disabled = true;
+
+        const token = `bg-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+        const cardPrompts = buildShuffledCard(ev.bingo_prompts, gridSize, freeCenter);
+
+        const { data: inserted, error: insErr } = await db
+          .from('bingo_players')
+          .insert({
+            event_id: String(ev.id),
+            player_token: token,
+            player_name: name,
+            card_prompts: cardPrompts,
+            grid_size: gridSize,
+            completed_count: 0,
+            bingo_lines: 0,
+            has_bingo: false,
+            bingo_code: ''
+          })
+          .select('*')
+          .single();
+
+        btn.disabled = false;
+        if (insErr || !inserted) {
+          errEl.textContent = 'Could not start card: ' + (insErr?.message || 'Try again.');
+          return;
+        }
+
+        player = inserted;
+        tilePhotos = {};
+        localStorage.setItem(storageKey, token);
+        logBingoAnalytics('bingo_join', name);
+        document.getElementById('joinBox').classList.add('hidden');
+        showBoard();
+      };
+
+      function getMarkedSet() {
+        const pGrid = player.grid_size || gridSize;
+        const set = new Set();
+        Object.keys(tilePhotos).forEach((k) => set.add(parseInt(k, 10)));
+        if (pGrid % 2 === 1 && freeCenter) set.add(Math.floor((pGrid * pGrid) / 2));
+        return set;
+      }
+
+      function evaluateProgress() {
+        const pGrid = player.grid_size || gridSize;
+        const marked = getMarkedSet();
+        const winLines = computeWinningLines(pGrid, marked);
+        const winningIndices = new Set(winLines.flat());
+        const totalPhotoTiles = getTotalPhotoTiles(pGrid, freeCenter);
+        const completedCount = Object.keys(tilePhotos).length;
+        const meetsGoal = winMode === 'blackout'
+          ? completedCount >= totalPhotoTiles
+          : winMode === 'two_lines'
+            ? winLines.length >= 2
+            : winLines.length >= 1;
+        return { pGrid, winLines, winningIndices, totalPhotoTiles, completedCount, meetsGoal };
+      }
+
+      function showBoard() {
+        document.getElementById('boardBox').classList.remove('hidden');
+        renderBoard();
+      }
+
+      function renderBoard() {
+        const { pGrid, winLines, winningIndices, totalPhotoTiles, completedCount } = evaluateProgress();
+        document.getElementById('playerDisplayName').textContent = player.player_name;
+        document.getElementById('playerProgressText').textContent =
+          `${completedCount} / ${totalPhotoTiles} photos • ${winLines.length} line${winLines.length === 1 ? '' : 's'}`;
+        document.getElementById('progressFill').style.width = `${Math.min(100, Math.round((completedCount / Math.max(1, totalPhotoTiles)) * 100))}%`;
+
+        const winBanner = document.getElementById('winnerBanner');
+        if (player.has_bingo) {
+          winBanner.classList.remove('hidden');
+          document.getElementById('winCodePill').textContent = player.bingo_code || 'BINGO WINNER';
+        } else {
+          winBanner.classList.add('hidden');
+        }
+
+        const gridEl = document.getElementById('bingoGrid');
+        gridEl.className = `bingo-grid ${pGrid === 4 ? 'grid-4' : ''}`;
+
+        const prompts = Array.isArray(player.card_prompts) ? player.card_prompts : [];
+        gridEl.innerHTML = prompts.map((promptText, idx) => {
+          const isFree = isFreeTileIndex(idx, pGrid, freeCenter);
+          const isWinTile = winningIndices.has(idx);
+          if (isFree) {
+            return `
+              <div class="bingo-tile free-space ${isWinTile ? 'win-line' : ''}">
+                <div class="free-star">⭐</div>
+                <div class="tile-text">FREE SPACE</div>
+              </div>
+            `;
+          }
+          const photoUrl = tilePhotos[idx];
+          if (photoUrl) {
+            return `
+              <div class="bingo-tile done ${isWinTile ? 'win-line' : ''}" data-idx="${idx}">
+                <img src="${photoUrl}" alt="${esc(promptText)}" />
+                <span class="tile-check">✓</span>
+                <div class="tile-overlay-caption">${esc(promptText)}</div>
+              </div>
+            `;
+          }
+          return `
+            <div class="bingo-tile" data-idx="${idx}">
+              <div class="tile-cam">📸</div>
+              <div class="tile-text">${esc(promptText)}</div>
+            </div>
+          `;
+        }).join('');
+
+        gridEl.querySelectorAll('.bingo-tile[data-idx]').forEach((el) => {
+          el.onclick = () => openCaptureModal(parseInt(el.dataset.idx, 10));
+        });
+      }
+
+      /* ================= TILE CAPTURE MODAL ================= */
+      const captureModal = document.getElementById('captureModal');
+      const tileVideo = document.getElementById('tileVideo');
+      const tilePreviewImg = document.getElementById('tilePreviewImg');
+      const camIdleMsg = document.getElementById('camIdleMsg');
+      const capSourceRow = document.getElementById('capSourceRow');
+      const capLiveRow = document.getElementById('capLiveRow');
+      const capConfirmRow = document.getElementById('capConfirmRow');
+      const tileFileInput = document.getElementById('tileFileInput');
+      const capStatus = document.getElementById('capStatus');
+      const postWallOpt = document.getElementById('postWallOpt');
+      const postToWallCheck = document.getElementById('postToWallCheck');
+
+      if (ev.wall_enabled === false) {
+        postWallOpt.classList.add('hidden');
+        postToWallCheck.checked = false;
+      }
+
+      function stopTileCamera() {
+        if (tileStream) {
+          tileStream.getTracks().forEach((t) => t.stop());
+          tileStream = null;
+        }
+        tileVideo.srcObject = null;
+        tileVideo.classList.add('hidden');
+      }
+
+      function openCaptureModal(idx) {
+        activeTileIndex = idx;
+        pendingTileBlob = null;
+        pendingTileDataUrl = null;
+        capStatus.textContent = '';
+        stopTileCamera();
+
+        const promptText = (player.card_prompts || [])[idx] || 'Snap a photo!';
+        document.getElementById('capPromptText').textContent = promptText;
+        document.getElementById('capModalHeading').textContent = tilePhotos[idx]
+          ? '🔄 Replace Proof Photo'
+          : '📸 Snap Proof Photo';
+
+        capSourceRow.classList.remove('hidden');
+        capLiveRow.classList.add('hidden');
+        capConfirmRow.classList.add('hidden');
+
+        if (tilePhotos[idx]) {
+          tilePreviewImg.src = tilePhotos[idx];
+          tilePreviewImg.classList.remove('hidden');
+          camIdleMsg.classList.add('hidden');
+        } else {
+          tilePreviewImg.classList.add('hidden');
+          camIdleMsg.classList.remove('hidden');
+        }
+
+        captureModal.classList.add('open');
+      }
+
+      function closeCaptureModal() {
+        stopTileCamera();
+        captureModal.classList.remove('open');
+      }
+
+      document.getElementById('closeCapModalBtn').onclick = closeCaptureModal;
+
+      async function startTileCamera(facing) {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          capStatus.textContent = 'Live camera blocked here — tap "Camera / Gallery" instead.';
+          return;
+        }
+        stopTileCamera();
+        tileFacing = facing || tileFacing;
+        capStatus.textContent = 'Opening camera...';
+        try {
+          tileStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: tileFacing }, width: { ideal: 960 }, height: { ideal: 960 } },
+            audio: false
+          });
+          tileVideo.srcObject = tileStream;
+          tileVideo.classList.toggle('mirrored', tileFacing === 'user');
+          await tileVideo.play();
+          tilePreviewImg.classList.add('hidden');
+          camIdleMsg.classList.add('hidden');
+          tileVideo.classList.remove('hidden');
+          capSourceRow.classList.add('hidden');
+          capConfirmRow.classList.add('hidden');
+          capLiveRow.classList.remove('hidden');
+          capStatus.textContent = 'Frame your shot and tap Snap Now!';
+        } catch {
+          capStatus.textContent = 'Camera permission denied — use "Camera / Gallery" instead.';
+        }
+      }
+
+      function cropSourceToSquareBlob(srcEl, mirror = false) {
+        return new Promise((resolve) => {
+          const sw = srcEl.videoWidth || srcEl.naturalWidth || srcEl.width;
+          const sh = srcEl.videoHeight || srcEl.naturalHeight || srcEl.height;
+          const side = Math.min(sw, sh);
+          const sx = (sw - side) / 2;
+          const sy = (sh - side) / 2;
+          const c = document.createElement('canvas');
+          c.width = 640;
+          c.height = 640;
+          const ctx = c.getContext('2d');
+          ctx.save();
+          if (mirror) { ctx.translate(640, 0); ctx.scale(-1, 1); }
+          ctx.drawImage(srcEl, sx, sy, side, side, 0, 0, 640, 640);
+          ctx.restore();
+          const dataUrl = c.toDataURL('image/jpeg', 0.84);
+          c.toBlob((blob) => resolve({ blob, dataUrl }), 'image/jpeg', 0.84);
+        });
+      }
+
+      document.getElementById('openTileCamBtn').onclick = () => startTileCamera('user');
+      document.getElementById('flipTileCamBtn').onclick = () => startTileCamera(tileFacing === 'user' ? 'environment' : 'user');
+
+      document.getElementById('snapTileCamBtn').onclick = async () => {
+        if (tileVideo.readyState < 2) return;
+        const { blob, dataUrl } = await cropSourceToSquareBlob(tileVideo, tileFacing === 'user');
+        pendingTileBlob = blob;
+        pendingTileDataUrl = dataUrl;
+        stopTileCamera();
+        tilePreviewImg.src = dataUrl;
+        tilePreviewImg.classList.remove('hidden');
+        capLiveRow.classList.add('hidden');
+        capConfirmRow.classList.remove('hidden');
+        capStatus.textContent = 'Looking good! Tap "Use This Photo" to stamp this square.';
+      };
+
+      tileFileInput.onchange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evReader) => {
+          const img = new Image();
+          img.onload = async () => {
+            const { blob, dataUrl } = await cropSourceToSquareBlob(img, false);
+            pendingTileBlob = blob;
+            pendingTileDataUrl = dataUrl;
+            stopTileCamera();
+            camIdleMsg.classList.add('hidden');
+            tilePreviewImg.src = dataUrl;
+            tilePreviewImg.classList.remove('hidden');
+            capSourceRow.classList.add('hidden');
+            capLiveRow.classList.add('hidden');
+            capConfirmRow.classList.remove('hidden');
+            capStatus.textContent = 'Tap "Use This Photo" to stamp this square!';
+          };
+          img.src = evReader.target.result;
+        };
+        reader.readAsDataURL(file);
+        tileFileInput.value = '';
+      };
+
+      document.getElementById('retakeTileBtn').onclick = () => {
+        pendingTileBlob = null;
+        pendingTileDataUrl = null;
+        tilePreviewImg.classList.add('hidden');
+        camIdleMsg.classList.remove('hidden');
+        capConfirmRow.classList.add('hidden');
+        capSourceRow.classList.remove('hidden');
+        capStatus.textContent = '';
+      };
+
+      document.getElementById('submitTileBtn').onclick = async () => {
+        if (!pendingTileBlob || activeTileIndex === null) return;
+        const btn = document.getElementById('submitTileBtn');
+        btn.disabled = true;
+        btn.textContent = 'Uploading...';
+        capStatus.textContent = 'Saving your proof photo...';
+
+        try {
+          const path = `${ev.id}/bingo-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+          const { error: upErr } = await db.storage
+            .from('wall_photos')
+            .upload(path, pendingTileBlob, { contentType: 'image/jpeg', cacheControl: '3600' });
+          if (upErr) throw upErr;
+
+          const { data: { publicUrl } } = db.storage.from('wall_photos').getPublicUrl(path);
+          const promptText = (player.card_prompts || [])[activeTileIndex] || '';
+
+          const prevWon = Boolean(player.has_bingo);
+          tilePhotos[activeTileIndex] = publicUrl;
+          const prog = evaluateProgress();
+          const newCode = (!prevWon && prog.meetsGoal) ? generateBingoCode() : (player.bingo_code || '');
+
+          const { data: rpcRes, error: rpcErr } = await db.rpc('submit_bingo_tile', {
+            p_player_token: player.player_token,
+            p_tile_index: activeTileIndex,
+            p_prompt_text: promptText,
+            p_image_url: publicUrl,
+            p_completed_count: prog.completedCount,
+            p_bingo_lines: prog.winLines.length,
+            p_has_bingo: prog.meetsGoal,
+            p_bingo_code: newCode
+          });
+
+          if (rpcErr || !rpcRes?.ok) throw new Error(rpcErr?.message || rpcRes?.error || 'Could not update card.');
+
+          player.completed_count = rpcRes.completed_count;
+          player.bingo_lines = rpcRes.bingo_lines;
+          player.has_bingo = rpcRes.has_bingo;
+          player.bingo_code = rpcRes.bingo_code;
+          player.won_at = rpcRes.won_at;
+
+          logBingoAnalytics('bingo_tile', promptText.slice(0, 50));
+
+          // Auto-feed to Live Wall, Photo Mosaic & Public Gallery
+          if (ev.wall_enabled !== false && postToWallCheck.checked) {
+            const label = `🎯 ${player.player_name}: ${promptText}`.slice(0, 70);
+            db.from('wall_photos').insert({
+              event_id: ev.id,
+              image_url: publicUrl,
+              guest_name: label,
+              is_approved: !Boolean(ev.require_approval),
+              media_type: 'image'
+            }).then(() => {}).catch(() => {});
+          }
+
+          closeCaptureModal();
+          renderBoard();
+
+          if (!prevWon && player.has_bingo) {
+            logBingoAnalytics('bingo_win', player.bingo_code);
+            playWinFanfare();
+            fireConfetti();
+            document.getElementById('gameStatus').textContent = `🏆 BINGO! Your verification code is ${player.bingo_code}!`;
+          } else {
+            document.getElementById('gameStatus').textContent = '✅ Square stamped! Keep going!';
+          }
+        } catch (err) {
+          capStatus.textContent = 'Upload failed: ' + (err.message || 'Try again.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '✅ Use This Photo';
+        }
+      };
+
+      /* ================= MINI LEADERBOARD MODAL ================= */
+      document.getElementById('openMiniLbBtn').onclick = async () => {
+        const list = document.getElementById('miniLbList');
+        list.innerHTML = '<small style="color:#94a3b8;">Loading live standings...</small>';
+        document.getElementById('miniLbModal').classList.add('open');
+
+        const { data: rows } = await db
+          .from('bingo_players')
+          .select('*')
+          .eq('event_id', String(ev.id))
+          .order('has_bingo', { ascending: false })
+          .order('bingo_lines', { ascending: false })
+          .order('completed_count', { ascending: false })
+          .limit(20);
+
+        if (!rows || !rows.length) {
+          list.innerHTML = '<small style="color:#94a3b8;">No players yet.</small>';
+          return;
+        }
+        const medals = ['🥇', '🥈', '🥉'];
+        list.innerHTML = rows.map((r, i) => {
+          const pTot = getTotalPhotoTiles(r.grid_size || gridSize, freeCenter);
+          return `
+            <div class="mini-lb-row ${r.has_bingo ? 'winner' : ''}">
+              <div>
+                <strong>${i < 3 ? medals[i] : `#${i + 1}`} ${esc(r.player_name)}</strong>
+                <div style="font-size:0.74rem;color:#94a3b8;">
+                  ${r.has_bingo ? `🏆 BINGO (${esc(r.bingo_code)})` : `${r.bingo_lines || 0} line(s)`}
+                </div>
+              </div>
+              <strong style="color:var(--accent);">${r.completed_count || 0}/${pTot}</strong>
+            </div>
+          `;
+        }).join('');
+      };
+      document.getElementById('closeMiniLbBtn').onclick = () => document.getElementById('miniLbModal').classList.remove('open');
+
+      /* ================= RESET / SWITCH PLAYER ================= */
+      document.getElementById('resetCardBtn').onclick = () => {
+        if (!confirm('Start a brand-new Bingo card for a different player on this phone?')) return;
+        localStorage.removeItem(storageKey);
+        window.location.reload();
+      };
+
+      /* ================= VIRAL 1080x1350 SHAREABLE CARD EXPORT ================= */
+      function loadCorsImg(url) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          const sep = url.includes('?') ? '&' : '?';
+          img.src = `${url}${sep}cors=1`;
+        });
+      }
+
+      document.getElementById('shareCardBtn').onclick = async () => {
+        const btn = document.getElementById('shareCardBtn');
+        const orig = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '⏳ Rendering Card...';
+
+        try {
+          const { pGrid, winningIndices, totalPhotoTiles, completedCount } = evaluateProgress();
+          const W = 1080, H = 1350;
+          const c = document.createElement('canvas');
+          c.width = W; c.height = H;
+          const ctx = c.getContext('2d');
+
+          const theme = ev.theme_color || '#1e3a5f';
+          const accent = ev.accent_color || '#f5c542';
+
+          const bg = ctx.createRadialGradient(W * 0.5, H * 0.15, 60, W * 0.5, H * 0.5, H * 0.85);
+          bg.addColorStop(0, theme);
+          bg.addColorStop(1, '#090d16');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, W, H);
+
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 8;
+          ctx.strokeRect(24, 24, W - 48, H - 48);
+
+          // Header Badge
+          drawRoundedRect(ctx, W / 2 - 210, 52, 420, 44, 22);
+          ctx.fillStyle = accent;
+          ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '900 22px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🎯 PHOTO HUMAN BINGO', W / 2, 75);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '800 38px system-ui, sans-serif';
+          const titleLines = wrapLines(ctx, ev.title, W - 120, 2);
+          let ty = 132;
+          titleLines.forEach((line) => { ctx.fillText(line, W / 2, ty); ty += 44; });
+
+          ctx.fillStyle = accent;
+          ctx.font = '800 26px system-ui, sans-serif';
+          const subLine = player.has_bingo
+            ? `🏆 ${player.player_name} • BINGO WINNER (${player.bingo_code})`
+            : `${player.player_name} • ${completedCount} / ${totalPhotoTiles} Squares Completed`;
+          ctx.fillText(subLine, W / 2, ty + 14);
+
+          // Load all tile photos concurrently
+          const prompts = Array.isArray(player.card_prompts) ? player.card_prompts : [];
+          const imgs = await Promise.all(prompts.map((_, i) => tilePhotos[i] ? loadCorsImg(tilePhotos[i]) : Promise.resolve(null)));
+
+          const gridPadX = 64;
+          const gridTopY = Math.max(250, ty + 54);
+          const gridSizePx = W - gridPadX * 2;
+          const gap = pGrid === 4 ? 14 : 18;
+          const cellSize = (gridSizePx - gap * (pGrid - 1)) / pGrid;
+
+          for (let i = 0; i < pGrid * pGrid; i++) {
+            const col = i % pGrid;
+            const row = Math.floor(i / pGrid);
+            const x = gridPadX + col * (cellSize + gap);
+            const y = gridTopY + row * (cellSize + gap);
+            const isFree = isFreeTileIndex(i, pGrid, freeCenter);
+            const isWin = winningIndices.has(i);
+            const img = imgs[i];
+            const promptText = prompts[i] || '';
+
+            ctx.save();
+            drawRoundedRect(ctx, x, y, cellSize, cellSize, 18);
+            ctx.clip();
+
+            if (isFree) {
+              ctx.fillStyle = 'rgba(245, 197, 66, 0.25)';
+              ctx.fillRect(x, y, cellSize, cellSize);
+              ctx.fillStyle = accent;
+              ctx.font = `900 ${Math.round(cellSize * 0.24)}px system-ui`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('⭐', x + cellSize / 2, y + cellSize * 0.38);
+              ctx.font = `900 ${Math.round(cellSize * 0.11)}px system-ui`;
+              ctx.fillText('FREE SPACE', x + cellSize / 2, y + cellSize * 0.66);
+            } else if (img) {
+              ctx.drawImage(img, x, y, cellSize, cellSize);
+              const grad = ctx.createLinearGradient(0, y + cellSize * 0.65, 0, y + cellSize);
+              grad.addColorStop(0, 'rgba(0,0,0,0)');
+              grad.addColorStop(1, 'rgba(0,0,0,0.88)');
+              ctx.fillStyle = grad;
+              ctx.fillRect(x, y + cellSize * 0.62, cellSize, cellSize * 0.38);
+
+              ctx.fillStyle = '#ffffff';
+              ctx.font = `700 ${pGrid === 4 ? 15 : 19}px system-ui`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'bottom';
+              const pLines = wrapLines(ctx, promptText, cellSize - 18, 2);
+              pLines.forEach((l, li) => {
+                ctx.fillText(l, x + cellSize / 2, y + cellSize - 10 - (pLines.length - 1 - li) * (pGrid === 4 ? 18 : 22));
+              });
+            } else {
+              ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
+              ctx.fillRect(x, y, cellSize, cellSize);
+              ctx.fillStyle = '#cbd5e1';
+              ctx.font = `700 ${pGrid === 4 ? 17 : 23}px system-ui`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              const pLines = wrapLines(ctx, promptText, cellSize - 24, 4);
+              const lh = pGrid === 4 ? 22 : 28;
+              const startY = y + cellSize / 2 - ((pLines.length - 1) * lh) / 2;
+              pLines.forEach((l, li) => ctx.fillText(l, x + cellSize / 2, startY + li * lh));
+            }
+            ctx.restore();
+
+            drawRoundedRect(ctx, x, y, cellSize, cellSize, 18);
+            ctx.lineWidth = isWin ? 7 : 3;
+            ctx.strokeStyle = isWin ? accent : (img ? '#10b981' : 'rgba(255,255,255,0.22)');
+            ctx.stroke();
+          }
+
+          // Footer
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          if (ev.caption) {
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '600 20px system-ui';
+            ctx.fillText(ev.caption.slice(0, 68), W / 2, H - 92);
+          }
+          if (ev.show_branding !== false) {
+            ctx.fillStyle = accent;
+            ctx.font = '700 22px system-ui';
+            ctx.fillText(getBrandName(), W / 2, H - 56);
+          }
+
+          const blob = await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.93));
+          const dataUrl = c.toDataURL('image/jpeg', 0.93);
+          const fileName = `${ev.slug}-bingo-${Date.now()}.jpg`;
+          const file = new File([blob], fileName, { type: 'image/jpeg' });
+          lastExportedCard = { blob, dataUrl, file, fileName };
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: `${ev.title} — Photo Human Bingo`,
+                text: ev.caption || `My Photo Human Bingo card at ${ev.title}!`
+              });
+              btn.disabled = false;
+              btn.textContent = orig;
+              return;
+            } catch (e) {
+              if (e?.name === 'AbortError') { btn.disabled = false; btn.textContent = orig; return; }
+            }
+          }
+
+          document.getElementById('exportedCardImg').src = dataUrl;
+          document.getElementById('shareCardModal').classList.add('open');
+        } catch (err) {
+          document.getElementById('gameStatus').textContent = 'Could not export card: ' + (err.message || err);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = orig;
+        }
+      };
+
+      document.getElementById('dlExportedCardBtn').onclick = () => {
+        if (!lastExportedCard) return;
+        const url = URL.createObjectURL(lastExportedCard.blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = lastExportedCard.fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 8000);
+      };
+      document.getElementById('closeExportModalBtn').onclick = () => document.getElementById('shareCardModal').classList.remove('open');
+    }
+
+    boot();
+  </script>
+</body>
+</html>
