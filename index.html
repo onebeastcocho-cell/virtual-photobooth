@@ -176,7 +176,7 @@
     .secondary-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .cam-controls { display: grid; grid-template-columns: 1fr 1.55fr 0.8fr; gap: 10px; }
 
-    .booth-card button, .upload-btn, .ghost-link {
+    .booth-card button, .upload-btn, .ghost-link, .btn-bingo {
       padding: 12px 10px; border: none; border-radius: 10px; font-weight: 700;
       font-size: 0.86rem; cursor: pointer; text-align: center; text-decoration: none;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -210,6 +210,12 @@
       color: #0f172a;
       width: 100%;
       box-shadow: 0 8px 22px rgba(245, 197, 66, 0.28);
+    }
+    .btn-bingo {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      width: 100%;
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.32);
     }
     #downloadBtn { background: var(--green); color: #fff; }
     #shareBtn { background: var(--fb); color: #fff; }
@@ -338,7 +344,7 @@
       <div class="hero-pill">✨ AI-Powered Browser Photobooth • Zero App Needed</div>
       <h1 id="landingBrandTitle">Virtual Photobooth by John</h1>
       <p>
-        Turn every guest's smartphone into an AI-powered studio photobooth, Generative AI Magazine Cover creator, 15-second Video Guestbook, live Photo Mosaic contributor, and interactive Facebook Live experience.
+        Turn every guest's smartphone into an AI-powered studio photobooth, Photo Human Bingo icebreaker game, Generative AI Magazine Cover creator, 15-second Video Guestbook, live Photo Mosaic, and interactive Facebook Live experience.
       </p>
       <div class="hero-cta-row">
         <a id="heroBookBtn" class="cta-primary" href="#" target="_blank">📅 Book Your Event Now</a>
@@ -349,9 +355,9 @@
     <h2 class="section-title">Why Event Hosts &amp; Brands Love It</h2>
     <div class="feature-grid">
       <div class="feature-card"><div class="feature-icon">🤖</div><h3>Generative AI Studio</h3><p>Turn guest selfies into Luxury Magazine Covers, VIP Trading Cards, 3D Avatars &amp; Royal Gala Portraits in seconds.</p></div>
-      <div class="feature-card"><div class="feature-icon">👑</div><h3>AR Props, Auto-Smile &amp; Video</h3><p>Live face-tracked crowns &amp; shades, hands-free Auto-Smile capture, 3-strips, Boomerangs &amp; 15s Video Guestbook.</p></div>
+      <div class="feature-card"><div class="feature-icon">🎯</div><h3>Photo Human Bingo</h3><p>Trending QR selfie icebreaker with shuffled cards, live TV leaderboard, confetti win codes &amp; TikTok/Story card export.</p></div>
       <div class="feature-card"><div class="feature-icon">🧩</div><h3>Live Photo Mosaic Wall</h3><p>Every guest photo color-matches live to build a giant LGU seal, couple portrait, or brand emblem—printable in HD.</p></div>
-      <div class="feature-card"><div class="feature-icon">🎥</div><h3>FB Live, OBS &amp; ROI Reports</h3><p>16:9 Live Video frames, remote lower-thirds, Spin-to-Win prize wheel, lead CSVs &amp; printable post-event ROI reports.</p></div>
+      <div class="feature-card"><div class="feature-icon">🎥</div><h3>AR, Video &amp; FB Live Suite</h3><p>AR face props, Auto-Smile, 15s Video Guestbook, 16:9 OBS frames, Spin-to-Win prize wheel &amp; post-event ROI reports.</p></div>
     </div>
 
     <h2 class="section-title">Event Packages</h2>
@@ -375,11 +381,11 @@
         <div>
           <h3>Celebration Pro</h3>
           <div class="price-amount">₱2,499</div>
-          <div class="price-sub">Weddings, Debuts &amp; School Reunions</div>
+          <div class="price-sub">Weddings, Debuts, Christmas Parties &amp; Reunions</div>
           <ul class="price-list">
             <li>Up to 3 custom frames (Square + FB Story)</li>
-            <li>Custom PNG sticker pack + AI BG Removal</li>
-            <li>Animated sparkles, confetti, snow or ribbons included</li>
+            <li>Photo Human Bingo Game + Live TV Leaderboard</li>
+            <li>Custom PNG stickers, AI BG Removal &amp; animated effects</li>
             <li>Live Public Gallery &amp; Client ZIP Backup (30 days)</li>
           </ul>
         </div>
@@ -392,7 +398,7 @@
           <div class="price-sub">Town Fiestas, Pageants, LGUs &amp; Brand Activations</div>
           <ul class="price-list">
             <li>Generative AI Studio (Magazine Covers, 3D Avatars &amp; Cards)</li>
-            <li>Real-Time Digital Photo Mosaic Wall (HD Printable)</li>
+            <li>Real-Time Photo Mosaic Wall + Photo Human Bingo</li>
             <li>16:9 FB Live Frame, OBS Overlay &amp; Remote Lower-Thirds</li>
             <li>Spin-to-Win Prize Wheel, Lead CSV &amp; Event ROI Report</li>
           </ul>
@@ -405,7 +411,7 @@
       <h3>Already at an Event?</h3>
       <p>Enter your event code below to open your party's photobooth:</p>
       <form id="joinEventForm" class="join-form">
-        <input id="joinSlugInput" type="text" placeholder="e.g. dupax-christmas-2026" required />
+        <input id="joinSlugInput" type="text" placeholder="e.g. st-anne-simbang-gabi-2026" required />
         <button type="submit">Open Booth</button>
       </form>
     </div>
@@ -558,6 +564,9 @@
 
       <!-- Spin-to-Win Prize Wheel Trigger -->
       <button id="openWheelBtn" class="btn-wheel hidden" type="button">🎡 Spin-to-Win Event Prize!</button>
+
+      <!-- Photo Human Bingo Trigger (Batch 6) -->
+      <a id="playBingoBtn" class="btn-bingo hidden" href="#">🎯 Play Photo Human Bingo!</a>
 
       <div class="secondary-row">
         <button id="copyCaptionBtn" class="ghost-btn" type="button">Copy Hashtags</button>
@@ -920,6 +929,7 @@
       const shareBtn = document.getElementById('shareBtn');
       const wallPostBtn = document.getElementById('wallPostBtn');
       const openWheelBtn = document.getElementById('openWheelBtn');
+      const playBingoBtn = document.getElementById('playBingoBtn');
       const videoBtn = document.getElementById('videoBtn');
       const resetBtn = document.getElementById('resetBtn');
       const clearPhotoBtn = document.getElementById('clearPhotoBtn');
@@ -982,6 +992,7 @@
 
       document.getElementById('eventGalleryLink').href = `gallery.html?event=${encodeURIComponent(slug)}`;
       document.getElementById('eventMosaicLink').href = `mosaic.html?event=${encodeURIComponent(slug)}`;
+      playBingoBtn.href = `bingo.html?event=${encodeURIComponent(slug)}`;
 
       const BUILTIN_STICKERS = ['🎅', '🎄', '❄️', '🦌', '🎁', '⭐', '👑', '🕶️', '❤️', '✨', '🎉', '🥂', '🎀', '🔥'];
 
@@ -2090,6 +2101,7 @@
 
         if (ev.show_branding === false) brandFooter.classList.add('hidden');
         if (ev.mosaic_target_url) document.getElementById('eventMosaicLink').classList.remove('hidden');
+        if (ev.bingo_enabled) playBingoBtn.classList.remove('hidden');
         if (ev.video_guestbook_enabled === false) modeGuestbookBtn.classList.add('hidden');
 
         if (ev.default_look && STUDIO_LOOKS[ev.default_look]) setStudioLook(ev.default_look);
