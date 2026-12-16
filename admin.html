@@ -40,6 +40,7 @@
     .btn-gold { background: #f5c542; color: #0f172a; }
     .btn-purple { background: #8b5cf6; color: #fff; }
     .btn-violet { background: linear-gradient(135deg, #7c3aed, #db2777); color: #fff; }
+    .btn-sky { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; }
     .btn-rose { background: #e11d48; color: #fff; }
     .btn-amber { background: #d97706; color: #fff; }
     .btn-cyan { background: #0891b2; color: #fff; }
@@ -65,6 +66,7 @@
     .badge-cyan { background: #164e63; color: #a5f3fc; }
     .badge-fuchsia { background: #701a75; color: #f5d0fe; }
     .badge-violet { background: #4c1d95; color: #ddd6fe; }
+    .badge-bingo { background: #0c4a6e; color: #bae6fd; }
     .badge-orange { background: #7c2d12; color: #fed7aa; }
     .badge-warn { background: #451a03; color: #fdba74; border: 1px solid #9a3412; }
     .badge-ratio { background: #334155; color: #e2e8f0; margin-top: 4px; font-size: 0.7rem; }
@@ -218,7 +220,7 @@
       <div class="top-bar">
         <div>
           <h1 style="margin:0;">Photobooth SaaS Admin</h1>
-          <small style="color:#94a3b8;">Manage events, frames, AI Studio credits, 16:9 Live Broadcasts, Photo Mosaics &amp; ROI Reports</small>
+          <small style="color:#94a3b8;">Manage events, frames, AI Studio, Photo Human Bingo, 16:9 Live Broadcasts, Photo Mosaics &amp; ROI Reports</small>
         </div>
         <button id="logoutBtn" class="btn-ghost">Sign Out</button>
       </div>
@@ -280,6 +282,100 @@
       </div>
 
       <div id="eventsContainer"></div>
+    </div>
+  </div>
+
+  <!-- Photo Human Bingo Setup & Live Standings Modal (Batch 6) -->
+  <div id="bingoModal" class="modal hidden">
+    <div class="modal-card modal-wide" style="max-width:740px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <h3 id="bingoModalTitle" style="margin:0;">🎯 Photo Human Bingo Setup</h3>
+        <button type="button" class="btn-ghost" onclick="closeBingoModal()">Close</button>
+      </div>
+      <div id="bingoStatusMsg" class="msg" style="min-height:18px;"></div>
+
+      <div class="control-section">
+        <div class="control-head">
+          <h4>⚙️ Game Rules &amp; Layout</h4>
+          <label class="check-label">
+            <input type="checkbox" id="bingoEnabledCheck" />
+            <strong>Enable Photo Human Bingo for Guests</strong>
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Grid Size</label>
+            <select id="bingoGridSize">
+              <option value="3">3×3 Fast Party (9 Tiles)</option>
+              <option value="4">4×4 Grand Mix &amp; Mingle (16 Tiles)</option>
+            </select>
+          </div>
+          <div>
+            <label>Winning Condition</label>
+            <select id="bingoWinMode">
+              <option value="line">First Line (Row, Column, or Diagonal)</option>
+              <option value="two_lines">Any 2 Lines</option>
+              <option value="blackout">Full Blackout (Every Tile Filled)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="check-row">
+          <label class="check-label">
+            <input type="checkbox" id="bingoFreeCenter" checked />
+            Include Center ⭐ FREE SPACE (on 3×3 grids)
+          </label>
+        </div>
+
+        <div class="btn-row" style="margin-top:12px;">
+          <button type="button" class="btn-sky" onclick="openCurrentBingoLink('bingoUrl')">🎯 Open Bingo Game</button>
+          <button type="button" class="btn-ghost" onclick="copyCurrentBingoLink('bingoUrl', 'Photo Human Bingo link')">📋 Copy Game Link</button>
+          <button type="button" class="btn-purple" onclick="openCurrentBingoLink('bingoTvUrl')">📺 Open TV Leaderboard</button>
+          <button type="button" class="btn-ghost" onclick="copyCurrentBingoLink('bingoObsUrl', 'OBS Bingo Leaderboard link (1920×1080 Browser Source)')">🎥 Copy OBS Leaderboard</button>
+        </div>
+      </div>
+
+      <div class="control-section">
+        <div class="control-head">
+          <h4>📝 Challenge Prompts Pool (Shuffled Uniquely Per Guest)</h4>
+          <span style="font-size:0.75rem;color:#94a3b8;">One prompt per line (8–24 prompts recommended)</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <button type="button" class="btn-ghost" style="font-size:0.75rem;padding:6px 10px;" onclick="applyBingoPreset('christmas')">🎄 Christmas Party</button>
+          <button type="button" class="btn-ghost" style="font-size:0.75rem;padding:6px 10px;" onclick="applyBingoPreset('parish')">⛪ Parish / Simbang Gabi</button>
+          <button type="button" class="btn-ghost" style="font-size:0.75rem;padding:6px 10px;" onclick="applyBingoPreset('wedding')">💍 Wedding Reception</button>
+          <button type="button" class="btn-ghost" style="font-size:0.75rem;padding:6px 10px;" onclick="applyBingoPreset('lgu')">🏛️ LGU / Fiesta / Seminar</button>
+        </div>
+        <textarea id="bingoPromptsInput" style="min-height:165px;" placeholder="Selfie with someone wearing red&#10;Group peace sign with 3+ people&#10;Best wacky face with a friend"></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+          <button type="button" class="btn-green" onclick="saveBingoSettings()">💾 Save Human Bingo Settings</button>
+        </div>
+      </div>
+
+      <div class="control-section">
+        <div class="control-head">
+          <h4>🏆 Live Players &amp; Verified Winners (<span id="bingoPlayerCount">0</span>)</h4>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn-ghost" style="padding:6px 10px;font-size:0.76rem;" onclick="refreshBingoPlayers()">🔄 Refresh</button>
+            <button type="button" class="btn-danger" style="padding:6px 10px;font-size:0.76rem;" onclick="resetBingoRound()">🗑️ Reset Bingo Round</button>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height:220px;overflow-y:auto;">
+          <table class="leads-table">
+            <thead>
+              <tr>
+                <th>Player / Team</th>
+                <th>Progress</th>
+                <th>Lines</th>
+                <th>Status / Code</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="bingoPlayersBody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -537,7 +633,7 @@
         <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end;">
           <div>
             <label>Moderator PIN (4–12 characters, leave blank to disable)</label>
-            <input type="text" id="scModPin" maxlength="12" placeholder="e.g. 2026 or HIV2026" />
+            <input type="text" id="scModPin" maxlength="12" placeholder="e.g. 2026 or SG2026" />
           </div>
           <button type="button" class="btn-gold" onclick="saveModPin()">💾 Save PIN</button>
           <button type="button" class="btn-cyan" onclick="copyCurrentModLink()">📋 Copy Mod Link</button>
@@ -653,6 +749,7 @@
     let currentShowEventId = null;
     let currentEngEventId = null;
     let currentAiEventId = null;
+    let currentBingoEventId = null;
     let currentAiCreditsUsed = 0;
     let currentAnalyticsEventId = null;
     let currentAnalyticsData = { ev: null, rows: [], leads: [], wallCount: 0, summary: null };
@@ -698,6 +795,81 @@
         '🎟️ Grand Draw Entry',
         '💳 ₱100 Gift Code',
         '✨ Try Again'
+      ]
+    };
+
+    const BINGO_PRESETS = {
+      christmas: [
+        'Selfie with someone wearing red or gold',
+        'Group peace sign with 3+ people',
+        'Best wacky face with a friend',
+        'Photo with someone you just met today',
+        'Holding holiday food or a drink',
+        'Selfie beside the Christmas tree or decor',
+        'Someone with a December birthday',
+        'Twin pose with a buddy',
+        'Showing off a big heart hand sign',
+        'Photo with the event host or organizer',
+        'Someone wearing glasses',
+        'Candid laughing moment',
+        'Selfie with a family member or relative',
+        'Best red-carpet / pageant pose',
+        'Thumbs up with someone from another table',
+        'Group jump or celebration cheer'
+      ],
+      parish: [
+        'Selfie with a Lolo or Lola',
+        'Photo beside the church Christmas tree',
+        'By the Parish Belen / Nativity display',
+        'With someone from another barangay',
+        'Holding a glowing parol or lantern',
+        'With a choir member or altar server',
+        'Family heart-sign photo at the patio',
+        'With your Simbang Gabi buddy / barkada',
+        'Enjoying bibingka, puto bumbong, or coffee',
+        'Selfie with a youth volunteer (PYM/SocCom)',
+        'Someone wearing white or gold',
+        'Three generations in one photo',
+        'Peace sign with 4+ parishioners',
+        'Smiling by the church bell tower or facade',
+        'Photo with a neighbor you greeted today',
+        'Warm Christmas wave for OFW loved ones'
+      ],
+      wedding: [
+        'Caught genuinely laughing',
+        'Someone from Groom & Bride side together',
+        'Holding a toast or celebration drink',
+        'Best dance floor move',
+        'Selfie with the newlyweds’ parents',
+        'Showing off wedding rings or outfits',
+        'Group heart hands at your table',
+        'Photo with a bridesmaid or groomsman',
+        'Someone who traveled far to attend',
+        'Best dramatic rom-com pose',
+        'With the floral backdrop or stage',
+        'Sweet couple pose (any couple!)',
+        'Selfie with someone you just met',
+        'Someone wearing a necktie or bow tie',
+        'Holding a wedding favor / souvenir',
+        'Big cheer for the newlyweds'
+      ],
+      lgu: [
+        'With someone from another barangay or office',
+        'Showing off your event lanyard or shirt',
+        'Photo with a speaker or local official',
+        'Holding a local product or event souvenir',
+        'Group thumbs-up with 3+ participants',
+        'By the official event tarpaulin or stage',
+        'Someone wearing glasses',
+        'Best professional power pose',
+        'Selfie with a new connection you met today',
+        'Candid smile during break time',
+        'Peace sign with your team or table',
+        'Someone wearing blue, white, or gold',
+        'Showing off a seminar kit or certificate',
+        'Photo with the event organizing staff',
+        'Big heart sign for Dupax del Norte',
+        'Celebration cheer with your group'
       ]
     };
 
@@ -753,7 +925,7 @@
     }
 
     async function removeStorageFiles(bucket, urls) {
-      const paths = urls.map((u) => extractStoragePath(u, bucket)).filter(Boolean);
+      const paths = [...new Set(urls.map((u) => extractStoragePath(u, bucket)).filter(Boolean))];
       if (!paths.length) return;
       for (let i = 0; i < paths.length; i += 100) {
         const { error } = await db.storage.from(bucket).remove(paths.slice(i, i + 100));
@@ -873,6 +1045,9 @@
         const mosaicUrl = `${baseUrl}mosaic.html?event=${encodeURIComponent(ev.slug)}`;
         const mosaicBroadcastUrl = `${mosaicUrl}&mode=broadcast`;
         const modUrl = `${baseUrl}mod.html?event=${encodeURIComponent(ev.slug)}`;
+        const bingoUrl = `${baseUrl}bingo.html?event=${encodeURIComponent(ev.slug)}`;
+        const bingoTvUrl = `${bingoUrl}&view=leaderboard`;
+        const bingoObsUrl = `${bingoTvUrl}&mode=broadcast`;
         const modPin = pinsByEvent[String(ev.id)] || '';
         const limitText = ev.max_downloads > 0 ? `${ev.download_count} / ${ev.max_downloads}` : `${ev.download_count} / Unlimited`;
         const frames = (ev.event_frames || []).sort((a, b) => (a.sort_order - b.sort_order) || (a.created_at || '').localeCompare(b.created_at || ''));
@@ -896,7 +1071,8 @@
         eventLookup[ev.id] = {
           ...ev, frames, stickers,
           eventUrl, galleryUrl, wallUrl, fbLiveUrl, obsOverlayUrl,
-          mosaicUrl, mosaicBroadcastUrl, modUrl, modPin
+          mosaicUrl, mosaicBroadcastUrl, modUrl, modPin,
+          bingoUrl, bingoTvUrl, bingoObsUrl
         };
         frames.forEach(f => { frameLookup[f.id] = f; });
         stickers.forEach(s => { stickerLookup[s.id] = s; });
@@ -912,6 +1088,11 @@
                 <div class="link-line">
                   <strong>Public Gallery:</strong> <a href="${galleryUrl}" target="_blank">${galleryUrl}</a>
                 </div>
+                ${ev.bingo_enabled ? `
+                  <div class="link-line">
+                    <strong>Human Bingo:</strong> <a href="${bingoUrl}" target="_blank">${bingoUrl}</a>
+                  </div>
+                ` : ''}
                 <div style="font-size:0.82rem;color:#cbd5e1;margin-top:6px;">
                   Exports: <strong>${limitText}</strong> &nbsp;|&nbsp;
                   Expires: <strong>${ev.expires_at || 'Never'}</strong> &nbsp;|&nbsp;
@@ -920,6 +1101,7 @@
                 </div>
               </div>
               <div class="badges-col">
+                ${ev.bingo_enabled ? `<span class="badge badge-bingo">🎯 BINGO ON (${ev.bingo_grid_size === 4 ? '4×4' : '3×3'})</span>` : ''}
                 ${ev.ai_enabled ? `<span class="badge badge-violet">🤖 AI ON (${aiUsed}/${aiLim})</span>` : ''}
                 ${ev.lead_capture_enabled ? '<span class="badge badge-orange">📋 LEADS ON</span>' : ''}
                 ${ev.wheel_enabled ? '<span class="badge badge-orange">🎡 WHEEL ON</span>' : ''}
@@ -943,6 +1125,8 @@
               <button class="btn-gold" onclick="downloadStandee('${ev.id}')">🖨️ Printable QR Standee</button>
               <button class="btn-purple" onclick="openEventUrl('${ev.id}', 'wallUrl')">📺 Projector Wall</button>
               <button class="btn-fuchsia" onclick="openEventUrl('${ev.id}', 'mosaicUrl')">🧩 Photo Mosaic</button>
+              <button class="btn-sky" onclick="openBingoModal('${ev.id}')">🎯 Human Bingo</button>
+              ${ev.bingo_enabled ? `<button class="btn-purple" onclick="openEventUrl('${ev.id}', 'bingoTvUrl')">🏆 Bingo Leaderboard</button>` : ''}
               <button class="btn-rose" onclick="openEventUrl('${ev.id}', 'fbLiveUrl')">🎥 FB Live Broadcast</button>
               <button class="btn-ghost" onclick="copyEventUrl('${ev.id}', 'fbLiveUrl', 'FB Live / OBS Broadcast link (1920×1080 Browser Source)')">Copy FB Live Link</button>
               <button class="btn-ghost" onclick="copyEventUrl('${ev.id}', 'obsOverlayUrl', 'Transparent OBS PiP + 16:9 Live Frame link (1920×1080 Browser Source)')">🎬 Copy OBS Overlay</button>
@@ -1117,6 +1301,144 @@
     };
 
     /* ===============================
+       PHOTO HUMAN BINGO MODAL (BATCH 6)
+       =============================== */
+    window.openBingoModal = async (eventId) => {
+      const ev = eventLookup[eventId];
+      if (!ev) return;
+      currentBingoEventId = eventId;
+      document.getElementById('bingoModalTitle').textContent = `🎯 Photo Human Bingo — ${ev.title}`;
+      document.getElementById('bingoStatusMsg').textContent = '';
+      document.getElementById('bingoEnabledCheck').checked = Boolean(ev.bingo_enabled);
+      document.getElementById('bingoGridSize').value = String(ev.bingo_grid_size === 4 ? 4 : 3);
+      document.getElementById('bingoWinMode').value = ev.bingo_win_mode || 'line';
+      document.getElementById('bingoFreeCenter').checked = ev.bingo_free_center !== false;
+
+      const prompts = Array.isArray(ev.bingo_prompts) && ev.bingo_prompts.length >= 4
+        ? ev.bingo_prompts
+        : BINGO_PRESETS.christmas;
+      document.getElementById('bingoPromptsInput').value = prompts.join('\n');
+
+      document.getElementById('bingoModal').classList.remove('hidden');
+      await refreshBingoPlayers();
+    };
+
+    window.closeBingoModal = () => {
+      document.getElementById('bingoModal').classList.add('hidden');
+    };
+
+    window.applyBingoPreset = (key) => {
+      const list = BINGO_PRESETS[key] || BINGO_PRESETS.christmas;
+      document.getElementById('bingoPromptsInput').value = list.join('\n');
+      document.getElementById('bingoStatusMsg').textContent = `Loaded ${list.length} prompts — click "Save Human Bingo Settings" to apply.`;
+    };
+
+    window.openCurrentBingoLink = (key) => {
+      const ev = eventLookup[currentBingoEventId];
+      if (ev && ev[key]) window.open(ev[key], '_blank');
+    };
+
+    window.copyCurrentBingoLink = async (key, label) => {
+      const ev = eventLookup[currentBingoEventId];
+      if (!ev || !ev[key]) return;
+      await navigator.clipboard.writeText(ev[key]);
+      document.getElementById('bingoStatusMsg').textContent = `📋 Copied ${label}!`;
+    };
+
+    window.saveBingoSettings = async () => {
+      const ev = eventLookup[currentBingoEventId];
+      if (!ev) return;
+      const bingo_enabled = document.getElementById('bingoEnabledCheck').checked;
+      const bingo_grid_size = document.getElementById('bingoGridSize').value === '4' ? 4 : 3;
+      const bingo_win_mode = document.getElementById('bingoWinMode').value || 'line';
+      const bingo_free_center = document.getElementById('bingoFreeCenter').checked;
+      const prompts = document.getElementById('bingoPromptsInput').value
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 40);
+
+      const minNeeded = bingo_grid_size === 4 ? 16 : (bingo_free_center ? 8 : 9);
+      if (bingo_enabled && prompts.length < minNeeded) {
+        document.getElementById('bingoStatusMsg').textContent =
+          `Please enter at least ${minNeeded} prompts for a ${bingo_grid_size}×${bingo_grid_size} card (currently ${prompts.length}).`;
+        return;
+      }
+
+      const { error } = await db.from('events').update({
+        bingo_enabled,
+        bingo_grid_size,
+        bingo_win_mode,
+        bingo_free_center,
+        bingo_prompts: prompts.length ? prompts : BINGO_PRESETS.christmas
+      }).eq('id', currentBingoEventId);
+
+      if (error) {
+        document.getElementById('bingoStatusMsg').textContent = 'Save failed: ' + error.message;
+        return;
+      }
+
+      document.getElementById('bingoStatusMsg').textContent = '✅ Photo Human Bingo settings saved!';
+      loadEvents();
+    };
+
+    window.refreshBingoPlayers = async () => {
+      const ev = eventLookup[currentBingoEventId];
+      if (!ev) return;
+      const tbody = document.getElementById('bingoPlayersBody');
+      tbody.innerHTML = `<tr><td colspan="5" style="color:#94a3b8;text-align:center;padding:12px;">Loading players...</td></tr>`;
+
+      const { data: rows, error } = await db
+        .from('bingo_players')
+        .select('*')
+        .eq('event_id', String(ev.id))
+        .order('has_bingo', { ascending: false })
+        .order('bingo_lines', { ascending: false })
+        .order('completed_count', { ascending: false })
+        .limit(100);
+
+      if (error) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:#fca5a5;text-align:center;">Error: ${esc(error.message)}</td></tr>`;
+        return;
+      }
+
+      document.getElementById('bingoPlayerCount').textContent = (rows || []).length;
+      if (!rows || !rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:#64748b;text-align:center;padding:16px;">No players have joined yet.</td></tr>`;
+        return;
+      }
+
+      const freeCenter = ev.bingo_free_center !== false;
+      tbody.innerHTML = rows.map((p) => {
+        const g = p.grid_size === 4 ? 4 : 3;
+        const total = (g === 3 && freeCenter) ? 8 : g * g;
+        return `
+          <tr>
+            <td><strong>${esc(p.player_name)}</strong></td>
+            <td>${p.completed_count || 0} / ${total}</td>
+            <td>${p.bingo_lines || 0}</td>
+            <td>${p.has_bingo ? `<span class="code-chip">🏆 ${esc(p.bingo_code || 'WINNER')}</span>` : '<span style="color:#94a3b8;">Playing</span>'}</td>
+            <td style="color:#94a3b8;white-space:nowrap;">${p.won_at ? new Date(p.won_at).toLocaleTimeString() : new Date(p.created_at).toLocaleTimeString()}</td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    window.resetBingoRound = async () => {
+      const ev = eventLookup[currentBingoEventId];
+      if (!ev) return;
+      if (!confirm(`Reset ALL Photo Human Bingo player cards and winners for "${ev.title}"?\n\nUse this to start a fresh round.`)) return;
+
+      const { error } = await db.from('bingo_players').delete().eq('event_id', String(ev.id));
+      if (error) {
+        document.getElementById('bingoStatusMsg').textContent = 'Reset failed: ' + error.message;
+        return;
+      }
+      document.getElementById('bingoStatusMsg').textContent = '🔄 Bingo round reset! Players can deal fresh cards now.';
+      refreshBingoPlayers();
+    };
+
+    /* ===============================
        GENERATIVE AI STUDIO & CREDITS MODAL
        =============================== */
     window.updateAiMeterPreview = () => {
@@ -1276,7 +1598,8 @@
     function computeAnalyticsSummary(ev, rows, leads, wallCount) {
       const counts = {
         booth_open: 0, photo_capture: 0, photo_export: 0, share_click: 0,
-        wall_post: 0, lead_submit: 0, wheel_spin: 0, gallery_view: 0, gallery_download: 0, ai_transform: 0
+        wall_post: 0, lead_submit: 0, wheel_spin: 0, gallery_view: 0, gallery_download: 0,
+        ai_transform: 0, bingo_join: 0, bingo_tile: 0, bingo_win: 0
       };
       const hourCounts = {};
       const modeCounts = {};
@@ -1289,7 +1612,7 @@
           const hrLabel = `${(hr % 12) || 12}:00 ${hr >= 12 ? 'PM' : 'AM'}`;
           hourCounts[hrLabel] = (hourCounts[hrLabel] || 0) + 1;
         }
-        if ((r.event_type === 'photo_capture' || r.event_type === 'photo_export') && r.mode && r.mode !== 'gallery') {
+        if ((r.event_type === 'photo_capture' || r.event_type === 'photo_export' || r.event_type === 'bingo_tile') && r.mode && r.mode !== 'gallery') {
           const m = r.mode.replace('_video', ' (Video)');
           modeCounts[m] = (modeCounts[m] || 0) + 1;
         }
@@ -1352,8 +1675,9 @@
           [wallCount, 'Wall / Mosaic'],
           [summary.counts.gallery_view, 'Gallery Views'],
           [summary.aiCount, 'AI Portraits'],
+          [summary.counts.bingo_tile, 'Bingo Snaps'],
           [summary.leadsCount, 'Captured Leads'],
-          [summary.winnersCount, 'Prize Winners']
+          [summary.winnersCount + summary.counts.bingo_win, 'Prize / Bingo Wins']
         ].map(([v, l]) => `
           <div class="kpi-card">
             <div class="kpi-val">${v}</div>
@@ -1486,8 +1810,8 @@
     <div class="kpi"><strong>${summary.wallCount}</strong><span>Live Wall / Mosaic Posts</span></div>
     <div class="kpi"><strong>${summary.counts.gallery_view}</strong><span>Public Gallery Views</span></div>
     <div class="kpi"><strong>${summary.aiCount}</strong><span>AI Studio Portraits</span></div>
+    <div class="kpi"><strong>${summary.counts.bingo_tile}</strong><span>Human Bingo Snaps</span></div>
     <div class="kpi"><strong>${summary.leadsCount}</strong><span>Captured Guest Leads</span></div>
-    <div class="kpi"><strong>${summary.winnersCount}</strong><span>Spin-to-Win Prizes</span></div>
   </div>
 
   <div class="cols">
@@ -1974,7 +2298,7 @@
       const steps = [
         { num: '1', title: 'SCAN THE QR CODE', desc: 'Open your phone camera and tap the booth link' },
         { num: '2', title: 'SNAP OR UPLOAD', desc: 'Take a live booth photo or pick from your gallery' },
-        { num: '3', title: 'STYLE & DECORATE', desc: 'Choose frames, AI looks, and event stickers' },
+        { num: '3', title: 'STYLE & PLAY', desc: 'Try frames, stickers, AI looks & Human Bingo' },
         { num: '4', title: 'SAVE & SHARE!', desc: 'Download HD keepsakes & post to the Live Wall' }
       ];
 
@@ -2192,7 +2516,7 @@
 
       if (!confirm(
         `PERMANENTLY DELETE "${ev.title}"?\n\n` +
-        `This deletes the event AND wipes all its Frames, 16:9 Live Frame, Mosaic Target, Stickers, Leads, Analytics, and Live Wall photos.\n\n` +
+        `This deletes the event AND wipes all its Frames, 16:9 Live Frame, Mosaic Target, Stickers, Human Bingo cards/photos, Leads, Analytics, and Live Wall photos.\n\n` +
         `Tip: Click "📦 Download Client ZIP" first if you need a USB or Google Drive backup!`
       )) return;
 
@@ -2200,19 +2524,27 @@
       if (btn) { btn.disabled = true; btn.textContent = 'Wiping files...'; }
 
       try {
-        const { data: wallPhotos } = await db.from('wall_photos').select('image_url').eq('event_id', eventId);
+        const [{ data: wallPhotos }, { data: bingoSubs }] = await Promise.all([
+          db.from('wall_photos').select('image_url').eq('event_id', eventId),
+          db.from('bingo_submissions').select('image_url').eq('event_id', String(eventId))
+        ]);
         const frameUrls = [
           ...(ev.frames || []).map(f => f.image_url),
           ...(ev.stickers || []).map(s => s.image_url),
           ...(ev.live_frame_url ? [ev.live_frame_url] : []),
           ...(ev.mosaic_target_url ? [ev.mosaic_target_url] : [])
         ];
+        const wallUrls = [
+          ...(wallPhotos || []).map(p => p.image_url),
+          ...(bingoSubs || []).map(b => b.image_url)
+        ];
         await removeStorageFiles('frames', frameUrls);
-        await removeStorageFiles('wall_photos', (wallPhotos || []).map(p => p.image_url));
+        await removeStorageFiles('wall_photos', wallUrls);
         await Promise.all([
           db.from('event_mod_pins').delete().eq('event_id', String(eventId)),
           db.from('event_leads').delete().eq('event_id', String(eventId)),
-          db.from('event_analytics').delete().eq('event_id', String(eventId))
+          db.from('event_analytics').delete().eq('event_id', String(eventId)),
+          db.from('bingo_players').delete().eq('event_id', String(eventId))
         ]);
         const { error } = await db.from('events').delete().eq('id', eventId);
         if (error) throw error;
