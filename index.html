@@ -6,6 +6,7 @@
   <title>Virtual Event Photobooth</title>
   <link rel="icon" type="image/jpeg" href="logo.jpg" />
   <link rel="apple-touch-icon" href="logo.jpg" />
+
   <!-- Open Graph / Facebook & Messenger Link Preview -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Virtual Photobooth by John" />
@@ -20,6 +21,7 @@
   <meta name="twitter:title" content="Virtual Photobooth by John — AI Photobooth, Photo Mosaic & Human Bingo" />
   <meta name="twitter:description" content="Browser-based AI event photobooth, Live Photo Mosaic, 16:9 FB Live Broadcasts & Photo Human Bingo. Zero app download needed." />
   <meta name="twitter:image" content="https://johnphotobooth.com/logo.jpg" />
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <style>
@@ -425,7 +427,7 @@
       <h3>Already at an Event?</h3>
       <p>Enter your event code below to open your party's photobooth:</p>
       <form id="joinEventForm" class="join-form">
-        <input id="joinSlugInput" type="text" placeholder="e.g. st-anne-simbang-gabi-2026" required />
+        <input id="joinSlugInput" type="text" placeholder="e.g. congressmans-night-2026" required />
         <button type="submit">Open Booth</button>
       </form>
     </div>
@@ -924,6 +926,7 @@
       const toggleSmileBtn = document.getElementById('toggleSmileBtn');
       const arPropBar = document.getElementById('arPropBar');
       const arStatusPill = document.getElementById('arStatusPill');
+      const modeCollageBtn = document.getElementById('modeCollageBtn');
       const modeGuestbookBtn = document.getElementById('modeGuestbookBtn');
 
       const videoEl = document.getElementById('liveVideo');
@@ -958,7 +961,7 @@
       const guestNameInput = document.getElementById('guestNameInput');
       const brandFooter = document.getElementById('brandFooter');
 
-      // Generative AI Studio Elements (Batch 5)
+      // Generative AI Studio Elements
       const toggleAiMagicBtn = document.getElementById('toggleAiMagicBtn');
       const aiMagicPanel = document.getElementById('aiMagicPanel');
       const aiStyleGrid = document.getElementById('aiStyleGrid');
@@ -1009,6 +1012,13 @@
       playBingoBtn.href = `bingo.html?event=${encodeURIComponent(slug)}`;
 
       const BUILTIN_STICKERS = ['🎅', '🎄', '❄️', '🦌', '🎁', '⭐', '👑', '🕶️', '❤️', '✨', '🎉', '🥂', '🎀', '🔥'];
+
+      // 3-Shot Collage Overlay Slot Coordinates (1080x1080: Top-Right, Bottom-Left, Bottom-Right)
+      const COLLAGE_3SHOT_SLOTS = [
+        [542, 22, 518, 504],
+        [20, 528, 518, 492],
+        [542, 528, 518, 492]
+      ];
 
       const AI_STYLE_CATALOG = {
         magazine:     { label: '📰 Magazine Cover', title: 'Luxury Magazine Cover' },
@@ -1100,10 +1110,21 @@
       let wheelAngle = 0;
       let isWheelSpinning = false;
 
+      // ================= 3-SHOT COLLAGE FRAME HELPERS =================
+      function isCollageFrame(frame) {
+        return Boolean(frame && /3[\s-]*shot|collage/i.test(frame.name || ''));
+      }
+
+      function getCollageOverlayFrame() {
+        return loadedFrames.find(isCollageFrame) || null;
+      }
+
       // ================= ROI ANALYTICS LOGGER =================
       function logAnalytics(eventType, extra = {}) {
         if (!currentEvent) return;
-        const activeFrame = loadedFrames[activeFrameIndex];
+        const activeFrame = (boothMode === 'collage' && getCollageOverlayFrame())
+          ? getCollageOverlayFrame()
+          : loadedFrames[activeFrameIndex];
         db.from('event_analytics').insert({
           event_id: String(currentEvent.id),
           event_type: eventType,
@@ -1113,7 +1134,7 @@
         }).then(() => {}).catch(() => {});
       }
 
-      // ================= GENERATIVE AI STUDIO (BATCH 5) =================
+      // ================= GENERATIVE AI STUDIO =================
       function getAiRemaining() {
         if (!currentEvent || !currentEvent.ai_enabled) return 0;
         const limit = parseInt(currentEvent.ai_credit_limit ?? 0, 10);
@@ -1912,7 +1933,13 @@
         if (frame.effect_type && frame.effect_type !== 'none') return frame.effect_type;
         return frame.is_animated ? 'snow' : 'none';
       }
-      function getCurrentEffect() { return usesEventOverlay() ? getFrameEffect(loadedFrames[activeFrameIndex]) : 'none'; }
+      function getCurrentEffect() {
+        if (boothMode === 'collage') {
+          const cf = getCollageOverlayFrame();
+          return cf ? getFrameEffect(cf) : 'none';
+        }
+        return usesEventOverlay() ? getFrameEffect(loadedFrames[activeFrameIndex]) : 'none';
+      }
       function isAnimMode() { return boothMode === 'boomerang' || boothMode === 'gif3'; }
       function isGuestbookMode() { return boothMode === 'guestbook'; }
       function usesEventOverlay() { return boothMode === 'single' || isAnimMode() || isGuestbookMode(); }
@@ -1963,6 +1990,8 @@
         selectSticker(null);
         canvasWrap.classList.remove('story-mode', 'strip-mode');
 
+        const has3ShotOverlay = Boolean(getCollageOverlayFrame());
+
         if (mode === 'strip') {
           frameTabs.classList.add('hidden');
           canvasWrap.classList.add('strip-mode');
@@ -1972,8 +2001,10 @@
         } else if (mode === 'collage') {
           frameTabs.classList.add('hidden');
           canvas.width = 1080; canvas.height = 1080;
-          snapBtn.textContent = '🖼️ Snap 4 Shots';
-          showStatus('4-Shot Collage Mode! Snap 4 guided poses or pick 4 photos from your gallery.');
+          snapBtn.textContent = has3ShotOverlay ? '🖼️ Snap 3 Shots' : '🖼️ Snap 4 Shots';
+          showStatus(has3ShotOverlay
+            ? '3-Shot Collage Frame! Snap 3 guided poses or pick 3 photos from your gallery.'
+            : '4-Shot Collage Mode! Snap 4 guided poses or pick 4 photos from your gallery.');
         } else if (mode === 'boomerang') {
           if (loadedFrames.length > 1) frameTabs.classList.remove('hidden');
           snapBtn.textContent = '🔁 Record Boomerang';
@@ -2158,6 +2189,10 @@
           return { ...f, img };
         });
 
+        if (getCollageOverlayFrame()) {
+          modeCollageBtn.textContent = '🖼️ 3-Shot Collage';
+        }
+
         if (loadedFrames.length > 1) {
           frameTabs.classList.remove('hidden');
           frameTabs.innerHTML = loadedFrames.map((f, i) => {
@@ -2175,8 +2210,15 @@
         }
 
         loadEventStickers(ev.id);
-        selectFrame(0);
-        setPhotoLoadedUI(false);
+
+        if (loadedFrames.length > 0 && loadedFrames.every(isCollageFrame)) {
+          setBoothMode('collage');
+        } else {
+          const firstSingleIdx = loadedFrames.findIndex((f) => !isCollageFrame(f));
+          selectFrame(firstSingleIdx >= 0 ? firstSingleIdx : 0);
+          setPhotoLoadedUI(false);
+        }
+
         logAnalytics('booth_open');
       }
 
@@ -2208,6 +2250,10 @@
       }
 
       function selectFrame(idx) {
+        if (isCollageFrame(loadedFrames[idx]) && boothMode === 'single') {
+          setBoothMode('collage');
+          return;
+        }
         activeFrameIndex = idx;
         if (!usesEventOverlay()) return;
         const frame = loadedFrames[idx];
@@ -2467,6 +2513,18 @@
         const cc = document.createElement('canvas');
         cc.width = 1080; cc.height = 1080;
         const cctx = cc.getContext('2d');
+
+        // 3-Shot PNG Overlay Mode (Top-Right, Bottom-Left, Bottom-Right windows; PNG overlays cleanly in draw())
+        if (getCollageOverlayFrame()) {
+          cctx.fillStyle = currentEvent?.theme_color || '#0b1a38';
+          cctx.fillRect(0, 0, 1080, 1080);
+          COLLAGE_3SHOT_SLOTS.forEach(([x, y, w, h], i) => {
+            drawCoverImage(cctx, shots[i % shots.length], x, y, w, h);
+          });
+          return cc;
+        }
+
+        // Standard 4-Shot Auto-Generated Collage
         const theme = currentEvent?.theme_color || '#0f172a';
         const accent = currentEvent?.accent_color || '#f5c542';
         const showBrand = currentEvent?.show_branding !== false;
@@ -2598,6 +2656,7 @@
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         const look = STUDIO_LOOKS[activeLookKey] || STUDIO_LOOKS.none;
+        const collageOverlay = boothMode === 'collage' ? getCollageOverlayFrame() : null;
 
         ctx.save();
         ctx.filter = look.filter || 'none';
@@ -2617,18 +2676,33 @@
           }
         } else {
           ctx.filter = 'none';
-          ctx.fillStyle = '#94a3b8';
-          ctx.font = boothMode === 'strip' ? 'bold 28px system-ui' : 'bold 34px system-ui';
-          ctx.textAlign = 'center';
-          const prompts = {
-            single: 'Tap "Live Camera" or "From Gallery"',
-            strip: 'Snap 3 Shots or Pick 3 Photos',
-            collage: 'Snap 4 Shots or Pick 4 Photos',
-            boomerang: 'Open Camera to Record Boomerang',
-            gif3: 'Snap 3 Poses or Pick 3 Photos',
-            guestbook: 'Tap "Record Greeting" (Up to 15s + Audio)'
-          };
-          ctx.fillText(prompts[boothMode] || prompts.single, canvas.width / 2, canvas.height / 2);
+          if (collageOverlay) {
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            COLLAGE_3SHOT_SLOTS.forEach(([x, y, w, h], idx) => {
+              ctx.fillStyle = '#0f172a';
+              ctx.fillRect(x, y, w, h);
+              ctx.fillStyle = 'rgba(245, 197, 66, 0.88)';
+              ctx.font = '800 34px system-ui';
+              ctx.fillText(`📸 PHOTO ${idx + 1}`, x + w / 2, y + h / 2 - 14);
+              ctx.fillStyle = '#94a3b8';
+              ctx.font = '600 22px system-ui';
+              ctx.fillText('Live Camera or Pick 3', x + w / 2, y + h / 2 + 28);
+            });
+          } else {
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = boothMode === 'strip' ? 'bold 28px system-ui' : 'bold 34px system-ui';
+            ctx.textAlign = 'center';
+            const prompts = {
+              single: 'Tap "Live Camera" or "From Gallery"',
+              strip: 'Snap 3 Shots or Pick 3 Photos',
+              collage: 'Snap 4 Shots or Pick 4 Photos',
+              boomerang: 'Open Camera to Record Boomerang',
+              gif3: 'Snap 3 Poses or Pick 3 Photos',
+              guestbook: 'Tap "Record Greeting" (Up to 15s + Audio)'
+            };
+            ctx.fillText(prompts[boothMode] || prompts.single, canvas.width / 2, canvas.height / 2);
+          }
         }
         ctx.restore();
 
@@ -2636,7 +2710,7 @@
           drawArPropsOnContext(ctx, canvas.width, canvas.height);
         }
 
-        if ((isCameraOn || hasCapture()) && usesEventOverlay()) {
+        if ((isCameraOn || hasCapture()) && (usesEventOverlay() || collageOverlay)) {
           drawStudioVignette(look);
         }
 
@@ -2645,6 +2719,8 @@
           if (active && active.img.complete && active.img.naturalWidth > 0) {
             ctx.drawImage(active.img, 0, 0, canvas.width, canvas.height);
           }
+        } else if (collageOverlay && !isCameraOn && collageOverlay.img.complete && collageOverlay.img.naturalWidth > 0) {
+          ctx.drawImage(collageOverlay.img, 0, 0, canvas.width, canvas.height);
         }
 
         if (!isCameraOn && placedStickers.length) drawStickers(hideSelection);
@@ -2941,22 +3017,28 @@
             showStatus('🎞️ 3-Shot Strip ready! Try Studio Looks, stickers, or Save to Gallery.');
           }
         } else if (boothMode === 'collage') {
-          const prompts = ['POSE 1/4 • BIG SMILE!', 'POSE 2/4 • STRIKE A POSE!', 'POSE 3/4 • FUNNY / WINK!', 'POSE 4/4 • GRAND FINALE!'];
+          const has3Shot = Boolean(getCollageOverlayFrame());
+          const prompts = has3Shot
+            ? ['POSE 1/3 • BIG SMILE!', 'POSE 2/3 • STRIKE A POSE!', 'POSE 3/3 • GRAND FINALE!']
+            : ['POSE 1/4 • BIG SMILE!', 'POSE 2/4 • STRIKE A POSE!', 'POSE 3/4 • FUNNY / WINK!', 'POSE 4/4 • GRAND FINALE!'];
+          const totalShots = prompts.length;
           const shots = [];
-          for (let i = 0; i < 4; i++) {
+          for (let i = 0; i < totalShots; i++) {
             if (!isCameraOn) break;
             await runCountdown(i === 0 ? 3 : 2, prompts[i]);
             if (!isCameraOn) break;
-            shots.push(grabCurrentVideoFrame(560, 480));
+            shots.push(grabCurrentVideoFrame(560, has3Shot ? 560 : 480));
             triggerShutterFlash();
-            if (i < 3) await sleep(420);
+            if (i < totalShots - 1) await sleep(420);
           }
-          if (shots.length === 4) {
+          if (shots.length === totalShots) {
             rawUserImg = buildCollageCanvas(shots); userImg = rawUserImg; activeAiStyleKey = '';
             lastCaptured = null; backedUpThisShot = false;
-            stopCamera(); setPhotoLoadedUI(true); draw();
+            stopCamera(); setPhotoLoadedUI(true); syncRenderLoop();
             logAnalytics('photo_capture');
-            showStatus('🖼️ 4-Shot Collage ready! Add Studio Looks or stickers, then save.');
+            showStatus(has3Shot
+              ? '🖼️ 3-Shot Collage ready! Add Studio Looks or stickers, then save or post to Live Wall!'
+              : '🖼️ 4-Shot Collage ready! Add Studio Looks or stickers, then save.');
           }
         } else if (boothMode === 'boomerang') {
           await runCountdown(3, 'GET READY TO MOVE!');
@@ -3023,6 +3105,7 @@
 
       // ================= PHOTO STATE & GALLERY UPLOAD =================
       function setPhotoLoadedUI(ready) {
+        const has3Shot = Boolean(getCollageOverlayFrame());
         const camLabels = {
           single: ready ? '📷 Retake Photo' : '📷 Live Camera',
           strip: ready ? '🎞️ Retake Strip' : '📷 Live Camera',
@@ -3034,7 +3117,9 @@
         const upLabels = {
           single: ready ? '🔄 Change Photo' : '🖼️ From Gallery',
           strip: ready ? '🔄 Pick 3 New' : '🖼️ Pick 3 Photos',
-          collage: ready ? '🔄 Pick 4 New' : '🖼️ Pick 4 Photos',
+          collage: has3Shot
+            ? (ready ? '🔄 Pick 3 New' : '🖼️ Pick 3 Photos')
+            : (ready ? '🔄 Pick 4 New' : '🖼️ Pick 4 Photos'),
           boomerang: ready ? '🔄 Pick New Photos' : '🖼️ From Gallery',
           gif3: ready ? '🔄 Pick 3 New' : '🖼️ Pick 3 Photos',
           guestbook: '🖼️ From Gallery'
@@ -3118,13 +3203,17 @@
           logAnalytics('photo_capture');
           showStatus('🎞️ 3-Shot Strip built! Add Studio Looks or stickers, then save.');
         } else if (boothMode === 'collage') {
-          const imgs = await Promise.all(files.slice(0, 4).map(readFileAsImage));
-          while (imgs.length < 4) imgs.push(imgs[imgs.length % imgs.length]);
+          const has3Shot = Boolean(getCollageOverlayFrame());
+          const needed = has3Shot ? 3 : 4;
+          const imgs = await Promise.all(files.slice(0, needed).map(readFileAsImage));
+          while (imgs.length < needed) imgs.push(imgs[imgs.length % imgs.length]);
           rawUserImg = buildCollageCanvas(imgs); userImg = rawUserImg; activeAiStyleKey = '';
           lastCaptured = null; backedUpThisShot = false;
-          setPhotoLoadedUI(true); draw();
+          setPhotoLoadedUI(true); syncRenderLoop();
           logAnalytics('photo_capture');
-          showStatus('🖼️ 4-Shot Collage built! Add Studio Looks or stickers, then save.');
+          showStatus(has3Shot
+            ? '🖼️ 3-Shot Collage built! Add Studio Looks or stickers, then save or post to Live Wall!'
+            : '🖼️ 4-Shot Collage built! Add Studio Looks or stickers, then save.');
         } else if (isAnimMode()) {
           const maxPick = boothMode === 'boomerang' ? 8 : 4;
           const imgs = await Promise.all(files.slice(0, maxPick).map(readFileAsImage));
