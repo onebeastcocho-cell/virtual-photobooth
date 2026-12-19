@@ -932,10 +932,10 @@
         if (error) console.warn(`Storage cleanup warning (${bucket}):`, error.message);
       }
     }
-
-    function getBoothBaseUrl() {
+function getBoothBaseUrl() {
   return window.location.href.replace(/admin(?:\.html)?\/?(?:[?#].*)?$/i, '');
 }
+    
 
     function getFrameEffect(frame) {
       if (frame.effect_type && frame.effect_type !== 'none') return frame.effect_type;
